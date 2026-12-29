@@ -1206,7 +1206,7 @@
         </div>
 
         <!-- PART B: SPECIALTY-ADAPTIVE QUESTIONS (Dynamically Rendered via DOM) -->
-        <div>
+        <div id="adaptive-section-wrapper">
           <div class="pb-3 mb-5 border-b border-[#E2E2E0]">
             <span class="font-label text-[11px] font-bold text-[#0A0A0A]" id="adaptive-section-label">B. PROJECT SPECIFICATIONS</span>
             <p class="text-xs text-[#666662] mt-0.5">Tailored to the specific design service you selected.</p>
@@ -2680,6 +2680,7 @@
           durationMin: 45,
           priceLabel: 'Free Consultation',
           briefTrack: 'poster',
+          defaultBudgetUsd: 400,
           description: 'High-impact print and digital posters for events, concerts, campaigns, and exhibitions.'
         },
         {
@@ -2689,6 +2690,7 @@
           durationMin: 45,
           priceLabel: 'Free Consultation',
           briefTrack: 'album_cover',
+          defaultBudgetUsd: 600,
           description: 'Custom cover art engineered for singles, EPs, full albums, mixtapes, and streaming releases.'
         },
         {
@@ -2698,6 +2700,7 @@
           durationMin: 45,
           priceLabel: 'Free Consultation',
           briefTrack: 'box_art',
+          defaultBudgetUsd: 850,
           description: 'Distinctive box art and key visuals crafted for movies, series, games, and physical or digital packaging.'
         },
         {
@@ -2707,6 +2710,7 @@
           durationMin: 45,
           priceLabel: 'Free Consultation',
           briefTrack: 'branding',
+          defaultBudgetUsd: 1500,
           description: 'Comprehensive brand guidelines defining your logo usage, typography, color system, and visual standards.'
         },
         {
@@ -2716,6 +2720,7 @@
           durationMin: 45,
           priceLabel: 'Free Consultation',
           briefTrack: 'mockups',
+          defaultBudgetUsd: 750,
           description: 'Studio-grade presentations of your brand across packaging, apparel, products, and print collateral.'
         },
         {
@@ -2725,6 +2730,7 @@
           durationMin: 45,
           priceLabel: 'Free Consultation',
           briefTrack: 'custom',
+          defaultBudgetUsd: 0,
           description: 'Planning a multi-asset campaign or custom creative package? Book this to scope your full project.'
         }
       ];
@@ -3753,6 +3759,17 @@
         state.selectedService = svc;
         if (changed) {
           state.adaptiveAnswers = {};
+          // Apply this service's configured default starting project budget (or default to Quote if 0)
+          const defBudget = svc.defaultBudgetUsd !== undefined ? Number(svc.defaultBudgetUsd) : 500;
+          if (!isNaN(defBudget) && defBudget >= 50) {
+            state.budgetNeedsQuote = false;
+            state.budgetAmount = Math.min(5000, Math.round(defBudget / 50) * 50);
+            const sliderEl = document.getElementById('slider-budget');
+            if (sliderEl) sliderEl.value = String(state.budgetAmount);
+          } else if (defBudget === 0) {
+            state.budgetNeedsQuote = true;
+          }
+          syncBudgetUi();
         }
         renderSpecialtyIndex();
         document.getElementById('step1-selected-summary').textContent = `${svc.index} · ${svc.title}`;
@@ -3762,6 +3779,14 @@
       /* =======================================================================
          8. STEP 02: RENDER SPECIALTY-ADAPTIVE BRIEF FIELDS & LINKS
          ======================================================================= */
+      function getQuestionsForService(svc) {
+        if (!svc) return [];
+        if (Array.isArray(svc.customQuestions)) {
+          return svc.customQuestions;
+        }
+        return ADAPTIVE_TRACKS[svc.briefTrack] || ADAPTIVE_TRACKS.custom || [];
+      }
+
       function populateBriefForService() {
         const svc = state.selectedService;
         if (!svc) return;
@@ -3769,10 +3794,14 @@
         document.getElementById('brief-duration-stamp').textContent = `${svc.durationMin} MIN · ${svc.priceLabel.toUpperCase()}`;
         document.getElementById('adaptive-section-label').textContent = `B. PROJECT SPECIFICATIONS — ${svc.title.toUpperCase()}`;
 
+        const wrapperSection = document.getElementById('adaptive-section-wrapper');
         const container = document.getElementById('adaptive-fields-container');
         clearNode(container);
 
-        const fields = ADAPTIVE_TRACKS[svc.briefTrack] || ADAPTIVE_TRACKS.custom;
+        const fields = getQuestionsForService(svc);
+        if (wrapperSection) {
+          wrapperSection.classList.toggle('hidden', fields.length === 0);
+        }
 
         fields.forEach((field) => {
           const wrapper = el('div', field.type === 'textarea' ? 'sm:col-span-2' : '');
@@ -3790,12 +3819,13 @@
             const select = el('select', 'mme-input');
             select.id = inputId;
             select.dataset.adaptiveKey = field.key;
-            field.options.forEach((optText) => {
+            const opts = Array.isArray(field.options) && field.options.length > 0 ? field.options : ['Standard'];
+            opts.forEach((optText) => {
               const opt = el('option', '', optText);
               opt.value = optText;
               select.appendChild(opt);
             });
-            select.value = state.adaptiveAnswers[field.key] || field.options[0];
+            select.value = state.adaptiveAnswers[field.key] || opts[0];
             state.adaptiveAnswers[field.key] = select.value;
             select.addEventListener('change', () => {
               state.adaptiveAnswers[field.key] = select.value;
@@ -4233,7 +4263,7 @@
         addRow('Estimated Budget', state.budget);
         if (state.discoverySource) addRow('Heard About Us Via', state.discoverySource);
 
-        const trackFields = ADAPTIVE_TRACKS[svc.briefTrack] || [];
+        const trackFields = getQuestionsForService(svc);
         trackFields.forEach((f) => {
           const ans = state.adaptiveAnswers[f.key];
           if (ans) addRow(f.label, ans);
@@ -4338,7 +4368,8 @@
          ======================================================================= */
       function populateConfirmedPass(bookingResult) {
         const safeMeetCheck = normalizeAndValidateHttpsUrl(bookingResult.meetUrl);
-        const safeMeetUrl = safeMeetCheck.valid ? safeMeetCheck.normalized : 'https://meet.google.com';
+        const hasRealMeet = safeMeetCheck.valid && /^https:\/\/meet\.google\.com\/[a-z0-9-]+/i.test(safeMeetCheck.normalized);
+        const safeMeetUrl = hasRealMeet ? safeMeetCheck.normalized : '';
 
         const safeBooking = {
           ...bookingResult,
@@ -4370,7 +4401,12 @@
         document.getElementById('pass-client-name').textContent = `Client: ${state.client.name}`;
 
         const meetLink = document.getElementById('pass-meet-link');
-        meetLink.href = safeMeetUrl;
+        if (hasRealMeet) {
+          meetLink.href = safeMeetUrl;
+          meetLink.classList.remove('hidden');
+        } else {
+          meetLink.classList.add('hidden');
+        }
 
         // Build Google Calendar quick-add URL
         const gcalStart = safeBooking.slotStartIso.replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
@@ -4379,8 +4415,8 @@
           action: 'TEMPLATE',
           text: `Minimalistic Me Consultation — ${state.selectedService.title}`,
           dates: `${gcalStart}/${gcalEnd}`,
-          details: `Booking Reference: ${safeBooking.bookingId}\nGoogle Meet: ${safeMeetUrl}\nAgency: Minimalistic Me Design Agency (Design That Discovers You)`,
-          location: safeMeetUrl
+          details: `Booking Reference: ${safeBooking.bookingId}` + (hasRealMeet ? `\nGoogle Meet: ${safeMeetUrl}` : '') + `\nAgency: Minimalistic Me Design Agency (Design That Discovers You)`,
+          location: hasRealMeet ? safeMeetUrl : 'Google Meet'
         });
         document.getElementById('pass-gcal-link').href = `https://calendar.google.com/calendar/render?${gcalParams.toString()}`;
       }
@@ -5112,6 +5148,15 @@
           verifyLabel.textContent = 'Confirming...';
 
           try {
+            const activeTrackFields = getQuestionsForService(state.selectedService);
+            const adaptiveLabeledPayload = activeTrackFields
+              .map((f) => ({
+                key: f.key,
+                label: f.label,
+                value: state.adaptiveAnswers[f.key] || ''
+              }))
+              .filter((item) => item.value);
+
             const bookingRes = await apiCall('verifyAndCommitBooking', {
               pin,
               pendingToken: state.otp.pendingToken,
@@ -5135,6 +5180,7 @@
                 discoverySource: state.discoverySource,
                 goals: state.goals,
                 adaptiveAnswers: state.adaptiveAnswers,
+                adaptiveLabeled: adaptiveLabeledPayload,
                 inspirationLinks: state.inspirationLinks
               }
             });

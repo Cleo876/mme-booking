@@ -710,6 +710,19 @@
     <!-- Main Content Viewport -->
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 flex-1">
 
+      <!-- Calendar v3 / Google Meet Diagnostic Alert (Hidden automatically once enabled) -->
+      <div id="calendar-v3-alert" class="hidden mb-6 border-2 border-[#FF0000] bg-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="font-label text-[10px] font-bold text-[#FF0000] mb-1">ACTION REQUIRED FOR AUTO GOOGLE MEET LINKS</div>
+          <p class="text-xs text-[#0A0A0A] m-0 leading-relaxed">
+            <strong>Google Calendar API (v3)</strong> is not yet enabled in your Apps Script project. In Apps Script, click <strong>Services (+) &rarr; Google Calendar API &rarr; Add</strong>, then click <strong>Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version &rarr; Deploy</strong> so every new booking automatically creates a unique Google Meet room and direct Calendar link.
+          </p>
+        </div>
+        <button type="button" id="btn-dismiss-calv3-alert" class="mme-segment-btn shrink-0 font-label text-[10px] font-bold border-[#0A0A0A]">
+          DISMISS
+        </button>
+      </div>
+
       <!-- =====================================================================
            TAB 01: STUDIO CALL SHEET (Bookings, Dossiers, Notes & Cancellation)
            ===================================================================== -->
@@ -1471,17 +1484,129 @@
       }
 
       function buildGoogleCalendarEventUrl(booking, ownerEmail) {
-        if (booking && booking.calendarEventId && ownerEmail) {
+        // 1. Always prefer Google's official htmlLink returned by Calendar v3 (zero 500 errors!)
+        if (booking && booking.calendarHtmlLink) {
+          const safe = normalizeAndValidateHttpsUrl(booking.calendarHtmlLink);
+          if (safe.valid) return safe.normalized;
+        }
+        // 2. Only build eid= when calendarEventId is a real Calendar v3 ID (NEVER an @google.com iCal UID)
+        if (booking && booking.calendarEventId && !String(booking.calendarEventId).includes('@') && ownerEmail) {
           try {
             const eid = btoa(`${booking.calendarEventId} ${ownerEmail}`).replace(/=+$/, '');
             return `https://calendar.google.com/calendar/event?eid=${encodeURIComponent(eid)}`;
           } catch (_e) {}
         }
+        // 3. Safe fallback to that exact Jamaica date in Google Calendar
         const p = booking && booking.slotStartIso ? getJamaicaDateParts(booking.slotStartIso) : null;
         if (p) {
           return `https://calendar.google.com/calendar/u/0/r/day/${p.year}/${p.month + 1}/${p.day}`;
         }
         return 'https://calendar.google.com/calendar/u/0/r';
+      }
+
+      const ADAPTIVE_LABEL_MAP = {
+        musicReleaseFormat: 'Music Release Type',
+        streamingPlatforms: 'Primary Release Platforms',
+        targetReleaseDate: 'Target Release Date',
+        boxArtFormat: 'Box Art / Key Art Format',
+        distributionChannel: 'Where Will It Be Featured?',
+        targetLaunchDate: 'Target Release / Premiere Date',
+        brandStage: 'Current Brand Stage',
+        eventDate: 'Event or Campaign Launch Date',
+        mockupDeliverables: 'Key Mockup Surfaces Needed',
+        existingAssets: 'Vector Logos Available?',
+        deliverableScope: 'Estimated Deliverables Needed',
+        projectStage: 'Current Readiness'
+      };
+
+      const SERVICE_QUESTION_PRESETS = {
+        poster: [
+          { key: 'eventDate', label: 'Event or Campaign Launch Date', type: 'date', required: false, placeholder: '', options: [] }
+        ],
+        album_cover: [
+          { key: 'musicReleaseFormat', label: 'Music Release Type', type: 'select', required: true, placeholder: '', options: ['Single Cover', 'EP / Mixtape Cover', 'Full Album Cover + Tracklist', 'Deluxe / Vinyl Edition'] },
+          { key: 'streamingPlatforms', label: 'Primary Release Platforms', type: 'text', required: true, placeholder: 'e.g. Spotify, Apple Music, Audiomack, YouTube', options: [] },
+          { key: 'targetReleaseDate', label: 'Target Release Date', type: 'date', required: false, placeholder: '', options: [] }
+        ],
+        box_art: [
+          { key: 'boxArtFormat', label: 'Box Art / Key Art Format', type: 'select', required: true, placeholder: '', options: ['Movie / Film Key Art', 'TV / Streaming Series Art', 'Game / Physical Box Packaging', 'Digital Product Box Art'] },
+          { key: 'distributionChannel', label: 'Where Will It Be Featured?', type: 'text', required: true, placeholder: 'e.g. Theatrical, YouTube, Streaming, Retail Packaging', options: [] },
+          { key: 'targetLaunchDate', label: 'Target Release / Premiere Date', type: 'date', required: false, placeholder: '', options: [] }
+        ],
+        branding: [
+          { key: 'brandStage', label: 'Current Brand Stage', type: 'select', required: true, placeholder: '', options: ['New Brand Launch', 'Full Rebrand', 'Visual Identity Refresh'] }
+        ],
+        mockups: [
+          { key: 'mockupDeliverables', label: 'Key Mockup Surfaces Needed', type: 'text', required: true, placeholder: 'e.g. Apparel, product boxes, billboards, stationery', options: [] },
+          { key: 'existingAssets', label: 'Do You Already Have Vector Logos?', type: 'select', required: true, placeholder: '', options: ['Yes — Ready in AI / SVG / PDF', 'Partially — Need Cleanup', 'No — Need Logo Design Too'] }
+        ],
+        custom: [
+          { key: 'deliverableScope', label: 'Estimated Deliverables Needed', type: 'text', required: true, placeholder: 'e.g. Album cover + social posters + brand guide', options: [] },
+          { key: 'projectStage', label: 'Current Readiness', type: 'select', required: true, placeholder: '', options: ['Concept / Idea Stage', 'Assets Partially Ready', 'Ready for Immediate Kickoff'] }
+        ],
+        blank: []
+      };
+
+      function humanizeSpecKey(rawKey) {
+        const clean = String(rawKey || '').trim();
+        if (ADAPTIVE_LABEL_MAP[clean]) return ADAPTIVE_LABEL_MAP[clean];
+        return clean
+          .replace(/[_-]+/g, ' ')
+          .replace(/([a-z])([A-Z])/g, '$1 $2')
+          .replace(/\b\w/g, (ch) => ch.toUpperCase());
+      }
+
+      function formatReadableSpecValue(val) {
+        const s = String(val || '').trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+          const [y, m, d] = s.split('-').map(Number);
+          const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+          if (!isNaN(dt.getTime())) {
+            return new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(dt);
+          }
+        }
+        return s;
+      }
+
+      function extractReadableSpecs(b) {
+        const items = [];
+        if (Array.isArray(b.adaptiveLabeled) && b.adaptiveLabeled.length > 0) {
+          b.adaptiveLabeled.forEach((entry) => {
+            if (entry && entry.value) {
+              items.push({
+                label: entry.label || humanizeSpecKey(entry.key),
+                value: formatReadableSpecValue(entry.value)
+              });
+            }
+          });
+          return items;
+        }
+        if (b.dossier && b.dossier.adaptiveAnswers && typeof b.dossier.adaptiveAnswers === 'object') {
+          Object.keys(b.dossier.adaptiveAnswers).forEach((k) => {
+            const v = b.dossier.adaptiveAnswers[k];
+            if (v) items.push({ label: humanizeSpecKey(k), value: formatReadableSpecValue(v) });
+          });
+          if (items.length > 0) return items;
+        }
+        if (b.adaptiveSummary) {
+          String(b.adaptiveSummary).split('|').forEach((segment) => {
+            const trimmed = segment.trim();
+            if (!trimmed) return;
+            const colonIdx = trimmed.indexOf(':');
+            if (colonIdx > 0) {
+              const rawK = trimmed.slice(0, colonIdx).trim();
+              const rawV = trimmed.slice(colonIdx + 1).trim();
+              if (rawV) items.push({ label: humanizeSpecKey(rawK), value: formatReadableSpecValue(rawV) });
+            } else {
+              items.push({ label: 'Specification', value: trimmed });
+            }
+          });
+        }
+        return items;
+      }
+
+      function isRealMeetUrl(url) {
+        return Boolean(url && /^https:\/\/meet\.google\.com\/[a-z0-9-]+/i.test(String(url).trim()));
       }
 
       function createMeetIconSvg(size = 16) {
@@ -1950,6 +2075,12 @@
         if (!state.snapshot) return;
         const snap = state.snapshot;
 
+        // Show Calendar v3 setup reminder only if backend reports Calendar Advanced Service isn't enabled
+        const calAlert = document.getElementById('calendar-v3-alert');
+        if (calAlert) {
+          calAlert.classList.toggle('hidden', snap.calendarV3Ready !== false);
+        }
+
         const pubUrl = (snap.settings && snap.settings.publicSiteUrl) || './';
         document.getElementById('link-header-public').href = pubUrl;
 
@@ -2023,9 +2154,8 @@
           const next = upcomingAll[0];
           document.getElementById('cs-kpi-next-time').textContent = formatJamaicaShortTime(next.slotStartIso);
           document.getElementById('cs-kpi-next-client').textContent = `${next.clientName} · ${next.serviceTitle}`;
-          const safeMeet = normalizeAndValidateHttpsUrl(next.meetUrl);
-          if (safeMeet.valid) {
-            nextMeetEl.href = safeMeet.normalized;
+          if (isRealMeetUrl(next.meetUrl)) {
+            nextMeetEl.href = next.meetUrl;
             nextMeetEl.classList.remove('hidden');
           } else {
             nextMeetEl.classList.add('hidden');
@@ -2174,17 +2304,14 @@
           btnDossier.addEventListener('click', () => openDossierModal(b));
           leftBtns.appendChild(btnDossier);
 
-          if (b.status === 'CONFIRMED' && b.meetUrl) {
-            const safeMeet = normalizeAndValidateHttpsUrl(b.meetUrl);
-            if (safeMeet.valid) {
-              const meetA = el('a', 'mme-pill-btn mme-pill-yellow text-xs min-h-[40px] py-2 px-4');
-              meetA.href = safeMeet.normalized;
-              meetA.target = '_blank';
-              meetA.rel = 'noopener noreferrer';
-              meetA.appendChild(createMeetIconSvg(16));
-              meetA.appendChild(el('span', '', 'Join Google Meet'));
-              leftBtns.appendChild(meetA);
-            }
+          if (b.status === 'CONFIRMED' && isRealMeetUrl(b.meetUrl)) {
+            const meetA = el('a', 'mme-pill-btn mme-pill-yellow text-xs min-h-[40px] py-2 px-4');
+            meetA.href = b.meetUrl;
+            meetA.target = '_blank';
+            meetA.rel = 'noopener noreferrer';
+            meetA.appendChild(createMeetIconSvg(16));
+            meetA.appendChild(el('span', '', 'Join Google Meet'));
+            leftBtns.appendChild(meetA);
           }
 
           const gcalLink = el('a', 'mme-segment-btn text-[10px] font-label font-bold border-[#0A0A0A] min-h-[40px] py-2 px-3', 'GOOGLE CALENDAR ↗');
@@ -2352,10 +2479,19 @@
         }
         body.appendChild(compBox);
 
-        if (b.adaptiveSummary) {
-          const adBox = el('div', 'mme-paper-surface p-4 text-xs');
-          adBox.appendChild(el('div', 'font-label text-[10px] font-bold text-[#0A0A0A] mb-1.5', 'SPECIALTY SPECIFICATIONS'));
-          adBox.appendChild(el('div', 'text-[#333330] leading-relaxed', b.adaptiveSummary));
+        // Structured, Human-Readable Specialty Specifications (Zero raw camelCase/pipe dumps!)
+        const readableSpecs = extractReadableSpecs(b);
+        if (readableSpecs.length > 0) {
+          const adBox = el('div', 'mme-paper-surface p-4 sm:p-5 border-l-4 border-[#0A0A0A]');
+          adBox.appendChild(el('div', 'font-label text-[10px] font-bold text-[#0A0A0A] pb-2.5 mb-3 border-b border-[#E2E2E0]', 'SPECIALTY SPECIFICATIONS'));
+          const specGrid = el('div', 'grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3');
+          readableSpecs.forEach((spec) => {
+            const cell = el('div', 'border-b border-[#E2E2E0] pb-2');
+            cell.appendChild(el('div', 'font-label text-[9px] text-[#666662] mb-0.5', spec.label));
+            cell.appendChild(el('div', 'text-xs sm:text-sm font-bold text-[#0A0A0A] leading-snug', spec.value));
+            specGrid.appendChild(cell);
+          });
+          adBox.appendChild(specGrid);
           body.appendChild(adBox);
         }
 
@@ -2418,6 +2554,11 @@
       }
 
       function buildPlainTextBrief(b) {
+        const specs = extractReadableSpecs(b);
+        const specsBlock = specs.length > 0
+          ? ['Specialty Specifications:', ...specs.map((s) => `  - ${s.label}: ${s.value}`)].join('\n')
+          : '';
+
         return [
           `MINIMALISTIC ME — CLIENT BRIEF DOSSIER (${b.bookingId})`,
           `Status: ${b.status} | Service: ${b.serviceTitle} (${b.durationMin || 45} min)`,
@@ -2429,7 +2570,7 @@
           `Target Audience: ${b.targetAudiences || 'N/A'} | Usage: ${b.outputUsage || 'N/A'}`,
           `Approval: ${b.decisionMaker || 'N/A'} | Assets Ready: ${b.assetsReady || 'N/A'}`,
           `Visual Direction: ${b.compassSummary || 'N/A'}`,
-          b.adaptiveSummary ? `Specs: ${b.adaptiveSummary}` : '',
+          specsBlock,
           `Project Goals:\n${b.goals || '—'}`,
           b.ownerPrepNotes ? `\nPrivate Studio Notes:\n${b.ownerPrepNotes}` : ''
         ].filter(Boolean).join('\n');
@@ -3172,31 +3313,53 @@
       }
 
       /* =======================================================================
-         11. TAB 04: DESIGN SERVICES MANAGER
+         11. TAB 04: DYNAMIC DESIGN SERVICES, DEFAULT BUDGET & BRIEF BUILDER
          ======================================================================= */
       function renderServicesTab() {
         if (!state.snapshot) return;
-        state.draftServices = JSON.parse(JSON.stringify(state.snapshot.services || []));
+        state.draftServices = JSON.parse(JSON.stringify(state.snapshot.services || [])).map((svc) => {
+          const track = svc.briefTrack || 'custom';
+          const questions = Array.isArray(svc.customQuestions)
+            ? svc.customQuestions
+            : JSON.parse(JSON.stringify(SERVICE_QUESTION_PRESETS[track] || []));
+          return {
+            ...svc,
+            defaultBudgetUsd: svc.defaultBudgetUsd !== undefined ? Number(svc.defaultBudgetUsd) : (track === 'custom' ? 0 : 500),
+            customQuestions: questions
+          };
+        });
         drawServicesEditor();
       }
 
       function drawServicesEditor() {
         const container = document.getElementById('sv-services-editor');
         clearNode(container);
-        const tracks = [
-          ['poster', 'Poster Brief Track'],
-          ['album_cover', 'Album & Single Cover Track'],
-          ['box_art', 'Box Art & Film Key Art Track'],
-          ['branding', 'Branding Guidelines Track'],
-          ['mockups', 'Brand Mockups Track'],
-          ['custom', 'General / Custom Track']
+
+        const qTypes = [
+          ['text', 'Short Text Input'],
+          ['select', 'Dropdown Choices'],
+          ['date', 'Date Picker'],
+          ['textarea', 'Long Paragraph (40+ Words)']
+        ];
+
+        const presetList = [
+          ['', 'Load Preset Questions...'],
+          ['poster', 'Poster Designs Preset'],
+          ['album_cover', 'Album & Single Cover Preset'],
+          ['box_art', 'Box Art & Film Preset'],
+          ['branding', 'Branding Guidelines Preset'],
+          ['mockups', 'Brand Mockups Preset'],
+          ['custom', 'General / Multi-Deliverable Preset'],
+          ['blank', 'Clear All Custom Questions']
         ];
 
         state.draftServices.forEach((svc, idx) => {
-          const card = el('div', 'mme-frame p-5 space-y-4');
-          const top = el('div', 'flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E2E0]');
-          const left = el('div', 'flex items-center gap-3');
-          left.appendChild(el('span', 'font-display font-extrabold text-lg text-[#FF0000] tabular-nums', String(idx + 1).padStart(2, '0')));
+          if (!Array.isArray(svc.customQuestions)) svc.customQuestions = [];
+
+          const card = el('div', 'mme-frame p-5 sm:p-6 space-y-5');
+          const top = el('div', 'flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#0A0A0A]');
+          const left = el('div', 'flex flex-wrap items-center gap-3');
+          left.appendChild(el('span', 'font-display font-extrabold text-xl text-[#FF0000] tabular-nums', String(idx + 1).padStart(2, '0')));
           const lbl = el('label', 'inline-flex items-center gap-2 text-xs font-bold cursor-pointer');
           const chk = el('input', 'w-4 h-4 accent-[#FF0000]');
           chk.type = 'checkbox';
@@ -3226,6 +3389,17 @@
             });
             ctrls.appendChild(dn);
           }
+          const dup = el('button', 'mme-segment-btn px-2.5 py-1 min-h-[34px] text-[10px] font-bold', 'DUPLICATE');
+          dup.type = 'button';
+          dup.addEventListener('click', () => {
+            const copy = JSON.parse(JSON.stringify(svc));
+            copy.id = `svc-custom-${Date.now()}`;
+            copy.title = `${svc.title} (Copy)`;
+            state.draftServices.splice(idx + 1, 0, copy);
+            drawServicesEditor();
+          });
+          ctrls.appendChild(dup);
+
           if (state.draftServices.length > 1) {
             const del = el('button', 'mme-segment-btn px-2.5 py-1 min-h-[34px] text-[10px] font-bold text-[#FF0000]', 'DELETE');
             del.type = 'button';
@@ -3238,6 +3412,7 @@
           top.appendChild(ctrls);
           card.appendChild(top);
 
+          // Core Service Fields + Default Starting Budget USD
           const grid = el('div', 'grid grid-cols-1 sm:grid-cols-12 gap-3');
 
           const fTitle = el('div', 'sm:col-span-5');
@@ -3248,7 +3423,7 @@
           fTitle.appendChild(iTitle);
 
           const fDur = el('div', 'sm:col-span-2');
-          fDur.appendChild(el('label', 'block font-label text-[9px] text-[#666662] mb-1', 'DURATION (MIN)'));
+          fDur.appendChild(el('label', 'block font-label text-[9px] text-[#666662] mb-1', 'CALL MIN'));
           const iDur = el('input', 'mme-input min-h-[42px] py-2 text-xs tabular-nums');
           iDur.type = 'number';
           iDur.min = '15';
@@ -3259,23 +3434,26 @@
           fDur.appendChild(iDur);
 
           const fPrice = el('div', 'sm:col-span-2');
-          fPrice.appendChild(el('label', 'block font-label text-[9px] text-[#666662] mb-1', 'FEE LABEL'));
+          fPrice.appendChild(el('label', 'block font-label text-[9px] text-[#666662] mb-1', 'CALL FEE LABEL'));
           const iPrice = el('input', 'mme-input min-h-[42px] py-2 text-xs');
           iPrice.value = svc.priceLabel || 'Free Consultation';
           iPrice.addEventListener('input', () => { svc.priceLabel = sanitizePlainText(iPrice.value); });
           fPrice.appendChild(iPrice);
 
-          const fTrack = el('div', 'sm:col-span-3');
-          fTrack.appendChild(el('label', 'block font-label text-[9px] text-[#666662] mb-1', 'BRIEF QUESTION TRACK'));
-          const selT = el('select', 'mme-input min-h-[42px] py-2 text-xs');
-          tracks.forEach(([val, lblTxt]) => {
-            const opt = el('option', '', lblTxt);
-            opt.value = val;
-            selT.appendChild(opt);
+          const fBudget = el('div', 'sm:col-span-3');
+          fBudget.appendChild(el('label', 'block font-label text-[9px] text-[#FF0000] mb-1', 'DEFAULT BUDGET SLIDER (USD, 0=QUOTE)'));
+          const iBudget = el('input', 'mme-input min-h-[42px] py-2 text-xs font-bold tabular-nums');
+          iBudget.type = 'number';
+          iBudget.min = '0';
+          iBudget.max = '5000';
+          iBudget.step = '50';
+          iBudget.placeholder = '0 = Need a Quote';
+          iBudget.value = String(svc.defaultBudgetUsd || 0);
+          iBudget.addEventListener('input', () => {
+            const n = parseInt(iBudget.value, 10);
+            svc.defaultBudgetUsd = isNaN(n) || n <= 0 ? 0 : Math.min(5000, n);
           });
-          selT.value = svc.briefTrack || 'custom';
-          selT.addEventListener('change', () => { svc.briefTrack = selT.value; });
-          fTrack.appendChild(selT);
+          fBudget.appendChild(iBudget);
 
           const fDesc = el('div', 'sm:col-span-12');
           fDesc.appendChild(el('label', 'block font-label text-[9px] text-[#666662] mb-1', 'SHORT CLIENT DESCRIPTION'));
@@ -3287,9 +3465,165 @@
           grid.appendChild(fTitle);
           grid.appendChild(fDur);
           grid.appendChild(fPrice);
-          grid.appendChild(fTrack);
+          grid.appendChild(fBudget);
           grid.appendChild(fDesc);
           card.appendChild(grid);
+
+          // TAILORED BRIEF QUESTIONS BUILDER FOR THIS SERVICE
+          const qSection = el('div', 'mme-paper-surface p-4 space-y-3 border-l-4 border-[#0A0A0A]');
+          const qHead = el('div', 'flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E2E2E0]');
+          const qHeadLeft = el('div');
+          qHeadLeft.appendChild(el('div', 'font-label text-[10px] font-bold text-[#0A0A0A]', `TAILORED BRIEF QUESTIONS (${svc.customQuestions.length})`));
+          qHeadLeft.appendChild(el('p', 'text-[11px] text-[#666662] m-0 mt-0.5', 'These exact questions appear in Step 02 — Project Specifications when a client picks this service.'));
+          qHead.appendChild(qHeadLeft);
+
+          const qTools = el('div', 'flex flex-wrap items-center gap-2');
+          const selPreset = el('select', 'mme-input w-auto min-h-[36px] py-1 px-2 text-[11px]');
+          presetList.forEach(([v, t]) => {
+            const opt = el('option', '', t);
+            opt.value = v;
+            selPreset.appendChild(opt);
+          });
+          selPreset.addEventListener('change', () => {
+            const chosen = selPreset.value;
+            if (!chosen) return;
+            svc.briefTrack = chosen === 'blank' ? 'custom' : chosen;
+            svc.customQuestions = JSON.parse(JSON.stringify(SERVICE_QUESTION_PRESETS[chosen] || []));
+            drawServicesEditor();
+          });
+          qTools.appendChild(selPreset);
+
+          const btnAddQ = el('button', 'mme-segment-btn min-h-[36px] py-1 px-3 font-label text-[10px] font-bold border-[#0A0A0A]', '+ ADD QUESTION');
+          btnAddQ.type = 'button';
+          btnAddQ.addEventListener('click', () => {
+            if (svc.customQuestions.length >= 10) {
+              showToast('Maximum 10 tailored questions per service keeps booking under 2 minutes.', 'LIMIT REACHED');
+              return;
+            }
+            svc.customQuestions.push({
+              key: `q_${Date.now().toString(36)}`,
+              label: 'New Project Question',
+              type: 'text',
+              required: false,
+              placeholder: 'e.g. Enter details here...',
+              options: []
+            });
+            drawServicesEditor();
+          });
+          qTools.appendChild(btnAddQ);
+          qHead.appendChild(qTools);
+          qSection.appendChild(qHead);
+
+          if (svc.customQuestions.length === 0) {
+            qSection.appendChild(el('div', 'text-xs text-[#666662] italic py-2', 'No extra specialty questions — clients will fill out the universal First-Meeting Essentials & Aesthetic Compass only.'));
+          } else {
+            const qList = el('div', 'space-y-2.5');
+            svc.customQuestions.forEach((q, qIdx) => {
+              const qCard = el('div', 'bg-white border border-[#E2E2E0] p-3 space-y-2.5');
+              const qRow = el('div', 'grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end');
+
+              // Question Label
+              const colLbl = el('div', 'sm:col-span-5');
+              colLbl.appendChild(el('label', 'block font-label text-[8px] text-[#666662] mb-1', `Q${qIdx + 1} · QUESTION LABEL`));
+              const inpLbl = el('input', 'mme-input min-h-[38px] py-1.5 px-2.5 text-xs font-semibold');
+              inpLbl.value = q.label || '';
+              inpLbl.addEventListener('input', () => { q.label = sanitizePlainText(inpLbl.value); });
+              colLbl.appendChild(inpLbl);
+
+              // Question Type
+              const colType = el('div', 'sm:col-span-3');
+              colType.appendChild(el('label', 'block font-label text-[8px] text-[#666662] mb-1', 'INPUT TYPE'));
+              const selType = el('select', 'mme-input min-h-[38px] py-1.5 px-2 text-xs');
+              qTypes.forEach(([v, t]) => {
+                const o = el('option', '', t);
+                o.value = v;
+                selType.appendChild(o);
+              });
+              selType.value = q.type || 'text';
+              selType.addEventListener('change', () => {
+                q.type = selType.value;
+                if (q.type === 'select' && (!Array.isArray(q.options) || q.options.length === 0)) {
+                  q.options = ['Option 1', 'Option 2'];
+                }
+                drawServicesEditor();
+              });
+              colType.appendChild(selType);
+
+              // Required Toggle
+              const colReq = el('div', 'sm:col-span-2 flex items-center min-h-[38px]');
+              const reqLbl = el('label', 'inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer');
+              const reqChk = el('input', 'w-3.5 h-3.5 accent-[#FF0000]');
+              reqChk.type = 'checkbox';
+              reqChk.checked = Boolean(q.required);
+              reqChk.addEventListener('change', () => { q.required = reqChk.checked; });
+              reqLbl.appendChild(reqChk);
+              reqLbl.appendChild(document.createTextNode('Required'));
+              colReq.appendChild(reqLbl);
+
+              // Question Order & Delete Controls
+              const colAct = el('div', 'sm:col-span-2 flex items-center justify-end gap-1 min-h-[38px]');
+              if (qIdx > 0) {
+                const qUp = el('button', 'mme-segment-btn px-2 py-1 min-h-[32px] text-[10px]', '↑');
+                qUp.type = 'button';
+                qUp.addEventListener('click', () => {
+                  [svc.customQuestions[qIdx - 1], svc.customQuestions[qIdx]] = [svc.customQuestions[qIdx], svc.customQuestions[qIdx - 1]];
+                  drawServicesEditor();
+                });
+                colAct.appendChild(qUp);
+              }
+              if (qIdx < svc.customQuestions.length - 1) {
+                const qDn = el('button', 'mme-segment-btn px-2 py-1 min-h-[32px] text-[10px]', '↓');
+                qDn.type = 'button';
+                qDn.addEventListener('click', () => {
+                  [svc.customQuestions[qIdx + 1], svc.customQuestions[qIdx]] = [svc.customQuestions[qIdx], svc.customQuestions[qIdx + 1]];
+                  drawServicesEditor();
+                });
+                colAct.appendChild(qDn);
+              }
+              const qDel = el('button', 'mme-segment-btn px-2 py-1 min-h-[32px] text-[10px] font-bold text-[#FF0000]', '×');
+              qDel.type = 'button';
+              qDel.setAttribute('aria-label', 'Remove question');
+              qDel.addEventListener('click', () => {
+                svc.customQuestions.splice(qIdx, 1);
+                drawServicesEditor();
+              });
+              colAct.appendChild(qDel);
+
+              qRow.appendChild(colLbl);
+              qRow.appendChild(colType);
+              qRow.appendChild(colReq);
+              qRow.appendChild(colAct);
+              qCard.appendChild(qRow);
+
+              // Conditional 2nd Row: Dropdown Options OR Placeholder Hint
+              if (q.type === 'select') {
+                const optWrap = el('div');
+                optWrap.appendChild(el('label', 'block font-label text-[8px] text-[#666662] mb-1', 'DROPDOWN OPTIONS (SEPARATE WITH COMMAS)'));
+                const inpOpts = el('input', 'mme-input min-h-[36px] py-1.5 px-2.5 text-xs');
+                inpOpts.placeholder = 'e.g. Single Cover, EP Cover, Full Album';
+                inpOpts.value = Array.isArray(q.options) ? q.options.join(', ') : '';
+                inpOpts.addEventListener('input', () => {
+                  q.options = inpOpts.value.split(',').map((o) => sanitizePlainText(o)).filter(Boolean);
+                });
+                optWrap.appendChild(inpOpts);
+                qCard.appendChild(optWrap);
+              } else if (q.type === 'text' || q.type === 'textarea') {
+                const phWrap = el('div');
+                phWrap.appendChild(el('label', 'block font-label text-[8px] text-[#666662] mb-1', 'EXAMPLE / PLACEHOLDER HINT (OPTIONAL)'));
+                const inpPh = el('input', 'mme-input min-h-[36px] py-1.5 px-2.5 text-xs');
+                inpPh.placeholder = 'e.g. Spotify, Apple Music, YouTube...';
+                inpPh.value = q.placeholder || '';
+                inpPh.addEventListener('input', () => { q.placeholder = sanitizePlainText(inpPh.value); });
+                phWrap.appendChild(inpPh);
+                qCard.appendChild(phWrap);
+              }
+
+              qList.appendChild(qCard);
+            });
+            qSection.appendChild(qList);
+          }
+
+          card.appendChild(qSection);
           container.appendChild(card);
         });
       }
@@ -3369,14 +3703,20 @@
           document.getElementById('mme-toast').classList.remove('is-visible');
         });
 
-        // Relay Tab fallback: if shared session is ready, enter immediately
+        const dismissCalBtn = document.getElementById('btn-dismiss-calv3-alert');
+        if (dismissCalBtn) {
+          dismissCalBtn.addEventListener('click', () => {
+            document.getElementById('calendar-v3-alert').classList.add('hidden');
+          });
+        }
+
         document.getElementById('btn-relay-open-here').addEventListener('click', () => {
           const shared = readSharedSession();
           if (shared && !shared.expired && shared.token) {
             state.sessionToken = shared.token;
             state.snapshot = shared.snapshot;
             showDashboardShell();
-            if (!state.snapshot) syncDashboard(false);
+            syncDashboard(false);
           } else {
             showPompGate();
           }
@@ -3657,7 +3997,11 @@
             durationMin: 45,
             priceLabel: 'Free Consultation',
             briefTrack: 'custom',
-            description: 'Describe what clients will discuss during this consultation.'
+            defaultBudgetUsd: 500,
+            description: 'Describe what clients will discuss during this consultation.',
+            customQuestions: [
+              { key: `q_${Date.now().toString(36)}`, label: 'Key Deliverables Needed', type: 'text', required: true, placeholder: 'e.g. Flyers, banners, social graphics...', options: [] }
+            ]
           });
           drawServicesEditor();
         });
