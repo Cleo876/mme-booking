@@ -1,0 +1,3808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- =========================================================================
+       MINIMALISTIC ME DESIGN AGENCY — STUDIO CONTROL DASHBOARD (/dashboard/)
+       Architecture  : Standalone Serverless Owner Command Center (Zero-OAuth)
+       Backend API   : Live Google Apps Script Web App (America/Jamaica · EST)
+       Brand System  : League Spartan & Montserrat · Obsidian / White / Signal Red
+                       with Studio Yellow (#FFDA00) strictly as accent
+       Security      : POMP (Passwordless Owner Magic PIN) + Cross-Tab Relay,
+                       Zero innerHTML on dynamic data, strict https:// URLs,
+                       Zero alert() / confirm() dialogs.
+       ========================================================================= -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0A0A0A" />
+
+  <title>Studio Control Dashboard | Minimalistic Me Design Agency</title>
+  <link rel="icon" type="image/png" href="https://github.com/Cleo876/mme-booking/blob/main/assets/Favicon%20-%20Red.png?raw=true" />
+  <link rel="apple-touch-icon" href="https://github.com/Cleo876/mme-booking/blob/main/assets/Favicon%20-%20Red.png?raw=true" />
+
+  <!-- Brand Typography: League Spartan & Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS Utility Engine -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       1. BRAND DESIGN TOKENS & ARCHITECTURAL SWISS-EDITORIAL BASELINE
+       ========================================================================= */
+    :root {
+      --mme-white: #FFFFFF;
+      --mme-paper: #F7F7F5;
+      --mme-rule: #E2E2E0;
+      --mme-obsidian: #0A0A0A;
+      --mme-black: #000000;
+      --mme-red: #FF0000;
+      --mme-yellow: #FFDA00;
+      --font-display: 'League Spartan', sans-serif;
+      --font-body: 'Montserrat', sans-serif;
+      --ease-print: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--mme-paper);
+      color: var(--mme-obsidian);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+      letter-spacing: -0.03em;
+    }
+
+    .font-label {
+      font-family: var(--font-display);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sharp 0px Architectural Frames & Printmaker Crosshairs (+) */
+    .mme-frame {
+      border: 1px solid var(--mme-obsidian);
+      border-radius: 0px;
+      background: var(--mme-white);
+      position: relative;
+    }
+
+    .mme-paper-surface {
+      background: var(--mme-paper);
+      border: 1px solid var(--mme-rule);
+      border-radius: 0px;
+    }
+
+    .crosshair-corner {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .crosshair-corner::before,
+    .crosshair-corner::after {
+      content: '';
+      position: absolute;
+      background-color: var(--mme-obsidian);
+    }
+
+    .crosshair-corner::before {
+      width: 11px;
+      height: 1px;
+      top: 5px;
+      left: 0;
+    }
+
+    .crosshair-corner::after {
+      width: 1px;
+      height: 11px;
+      left: 5px;
+      top: 0;
+    }
+
+    .dark-crosshair .crosshair-corner::before,
+    .dark-crosshair .crosshair-corner::after {
+      background-color: var(--mme-yellow);
+    }
+
+    .crosshair-tl { top: -6px; left: -6px; }
+    .crosshair-tr { top: -6px; right: -6px; }
+    .crosshair-bl { bottom: -6px; left: -6px; }
+    .crosshair-br { bottom: -6px; right: -6px; }
+
+    /* Refined Pill CTA Buttons (Strictly for Primary CTAs Only) */
+    .mme-pill-btn {
+      border-radius: 9999px;
+      min-height: 46px;
+      padding: 0.72rem 1.55rem;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1.5px solid transparent;
+      transition: transform 150ms var(--ease-print), background-color 170ms ease, color 170ms ease, border-color 170ms ease;
+    }
+
+    .mme-pill-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .mme-pill-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .mme-pill-primary {
+      background-color: var(--mme-obsidian);
+      color: var(--mme-white);
+      border-color: var(--mme-obsidian);
+    }
+
+    .mme-pill-primary:hover:not(:disabled) {
+      background-color: var(--mme-red);
+      border-color: var(--mme-red);
+      color: var(--mme-white);
+    }
+
+    .mme-pill-yellow {
+      background-color: var(--mme-yellow);
+      color: var(--mme-black);
+      border-color: var(--mme-yellow);
+    }
+
+    .mme-pill-yellow:hover:not(:disabled) {
+      background-color: var(--mme-white);
+      border-color: var(--mme-white);
+      color: var(--mme-black);
+    }
+
+    .mme-pill-danger {
+      background-color: var(--mme-red);
+      color: var(--mme-white);
+      border-color: var(--mme-red);
+    }
+
+    .mme-pill-danger:hover:not(:disabled) {
+      background-color: var(--mme-obsidian);
+      border-color: var(--mme-obsidian);
+      color: var(--mme-white);
+    }
+
+    /* Sharp 0px Architectural Inputs & Buttons */
+    .mme-input {
+      width: 100%;
+      border-radius: 0px;
+      border: 1px solid var(--mme-rule);
+      background: var(--mme-white);
+      color: var(--mme-obsidian);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      padding: 0.72rem 0.9rem;
+      min-height: 44px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+      outline: none;
+    }
+
+    .mme-input:focus {
+      border-color: var(--mme-obsidian);
+      box-shadow: inset 3px 0 0 var(--mme-red);
+    }
+
+    .mme-segment-btn {
+      border-radius: 0px;
+      border: 1px solid var(--mme-rule);
+      background: var(--mme-white);
+      color: var(--mme-obsidian);
+      min-height: 42px;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 150ms ease;
+      text-align: left;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .mme-segment-btn:hover:not(:disabled) {
+      border-color: var(--mme-obsidian);
+      background: var(--mme-paper);
+    }
+
+    .mme-segment-btn.is-active {
+      background: var(--mme-obsidian);
+      color: var(--mme-white);
+      border-color: var(--mme-obsidian);
+    }
+
+    .mme-segment-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* POMP 6-Digit Boxes */
+    .pomp-digit-input {
+      width: 100%;
+      aspect-ratio: 1 / 1.12;
+      max-width: 56px;
+      min-height: 54px;
+      border-radius: 0px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: #141414;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--mme-white);
+      outline: none;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .pomp-digit-input:focus {
+      border-color: var(--mme-yellow);
+      background: #1E1E1C;
+    }
+
+    /* Navigation Tabs & Subtabs */
+    .studio-tab-btn {
+      border-radius: 0px;
+      border-bottom: 3px solid transparent;
+      padding: 0.9rem 1.05rem;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 46px;
+      transition: color 160ms ease, border-color 160ms ease;
+    }
+
+    .studio-tab-btn:hover {
+      color: #FFFFFF;
+    }
+
+    .studio-tab-btn.is-active {
+      color: var(--mme-yellow);
+      border-bottom-color: var(--mme-red);
+    }
+
+    .studio-subtab-btn {
+      border-radius: 0px;
+      border: 1px solid var(--mme-rule);
+      background: var(--mme-white);
+      color: #4A4A46;
+      padding: 0.5rem 0.9rem;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 40px;
+      transition: all 150ms ease;
+    }
+
+    .studio-subtab-btn:hover {
+      border-color: var(--mme-obsidian);
+      color: var(--mme-obsidian);
+    }
+
+    .studio-subtab-btn.is-active {
+      background: var(--mme-obsidian);
+      border-color: var(--mme-obsidian);
+      color: #FFFFFF;
+      box-shadow: inset 0 -2px 0 var(--mme-red);
+    }
+
+    .studio-panel {
+      display: none;
+    }
+
+    .studio-panel.is-active {
+      display: block;
+    }
+
+    /* Sharp Registration Status Stamps (Zero Generic Rounded Badges) */
+    .studio-status-stamp {
+      display: inline-block;
+      border-radius: 0px;
+      padding: 0.22rem 0.52rem;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.65rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      border: 1.5px solid var(--mme-obsidian);
+    }
+
+    .stamp-confirmed {
+      background: var(--mme-obsidian);
+      color: var(--mme-yellow);
+      border-color: var(--mme-obsidian);
+    }
+
+    .stamp-completed {
+      background: var(--mme-paper);
+      color: #4A4A46;
+      border-color: #C4C4C0;
+    }
+
+    .stamp-declined {
+      background: var(--mme-red);
+      color: #FFFFFF;
+      border-color: var(--mme-red);
+    }
+
+    /* Modals & Drawers */
+    .studio-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 105;
+      background: rgba(10, 10, 10, 0.74);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 768px) {
+      .studio-modal-backdrop {
+        align-items: center;
+        padding: 1.5rem;
+      }
+    }
+
+    .studio-modal-sheet {
+      width: 100%;
+      max-width: 820px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 1.5px solid #0A0A0A;
+      border-radius: 0px;
+      position: relative;
+    }
+
+    /* Toast Notification (Replaces alert / confirm) */
+    #mme-toast {
+      position: fixed;
+      top: 1rem;
+      left: 50%;
+      transform: translate(-50%, -150%);
+      z-index: 130;
+      width: min(92vw, 480px);
+      border-radius: 0px;
+      background: var(--mme-obsidian);
+      color: var(--mme-white);
+      border-left: 4px solid var(--mme-red);
+      padding: 0.9rem 1.15rem;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+      transition: transform 240ms var(--ease-print);
+    }
+
+    #mme-toast.is-visible {
+      transform: translate(-50%, 0);
+    }
+
+    .chart-bar-col {
+      cursor: pointer;
+      transition: opacity 150ms ease;
+    }
+
+    .chart-bar-col:hover {
+      opacity: 0.85;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Print-Only Branded Dossier Sheet (1-Click Save PDF) */
+    #print-dossier-sheet {
+      display: none;
+    }
+
+    @media print {
+      body > *:not(#print-dossier-sheet) {
+        display: none !important;
+      }
+      #print-dossier-sheet {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        color: #000000 !important;
+        background: #FFFFFF !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- =========================================================================
+       ARCHITECTURAL TOAST NOTIFICATION (ZERO alert() / confirm())
+       ========================================================================= -->
+  <div id="mme-toast" role="status" aria-live="polite">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <div id="mme-toast-label" class="font-label text-[10px] tracking-[0.16em] text-[#FFDA00] mb-0.5">NOTICE</div>
+        <p id="mme-toast-message" class="text-xs leading-relaxed text-white m-0"></p>
+      </div>
+      <button type="button" id="mme-toast-close" class="text-white/70 hover:text-white text-sm font-bold px-1 leading-none" aria-label="Dismiss notification">&times;</button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       VIEW 1: POMP CROSS-TAB AUTO-INJECTION RELAY CONFIRMATION
+       Shown briefly when clicking "1-TAP UNLOCK" from Gmail while /dashboard
+       is already open in another tab.
+       ========================================================================= -->
+  <section id="studio-relay-view" class="hidden min-h-screen bg-[#0A0A0A] text-white flex items-center justify-center p-6">
+    <div class="max-w-md w-full border border-white/20 p-8 relative text-center dark-crosshair">
+      <span class="crosshair-corner crosshair-tl"></span>
+      <span class="crosshair-corner crosshair-tr"></span>
+      <span class="crosshair-corner crosshair-bl"></span>
+      <span class="crosshair-corner crosshair-br"></span>
+      <div class="font-label text-[10px] text-[#FFDA00] mb-2">POMP CROSS-TAB AUTO-INJECT</div>
+      <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white mb-3">
+        UNLOCKED IN YOUR OPEN TAB.
+      </h1>
+      <p class="text-xs sm:text-sm text-white/75 leading-relaxed mb-6">
+        Your 6-digit Magic PIN was securely injected into your already-open Studio Control Dashboard tab and scrubbed from your URL bar. You may safely close this tab.
+      </p>
+      <button type="button" id="btn-relay-open-here" class="mme-pill-btn mme-pill-yellow w-full text-xs">
+        Open Dashboard Here Instead &rarr;
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       VIEW 2: POMP SECURITY GATE (PASSWORDLESS OWNER LOGIN)
+       ========================================================================= -->
+  <section id="studio-pomp-gate" class="min-h-screen bg-[#0A0A0A] text-white flex flex-col justify-between">
+    <div class="border-b border-white/15 px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
+            <circle cx="50" cy="50" r="46" fill="#FFDA00" />
+            <path d="M22,26 Q28,50 22,74 M38,16 Q44,50 38,84 M56,14 Q62,50 56,86 M74,24 Q78,50 74,76" stroke="#0A0A0A" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+            <text x="50" y="59" text-anchor="middle" fill="#0A0A0A" font-family="League Spartan, sans-serif" font-weight="800" font-size="25" letter-spacing="-1">MME</text>
+          </svg>
+        </div>
+        <div>
+          <div class="font-display font-extrabold text-sm sm:text-base text-[#FFDA00] tracking-tight leading-none">MINIMALISTIC ME</div>
+          <div class="font-label text-[9px] text-white/55 tracking-[0.18em] mt-0.5">STUDIO CONTROL GATE</div>
+        </div>
+      </div>
+
+      <a href="../" id="link-gate-public" class="font-label text-[10px] text-white/75 hover:text-[#FFDA00] underline min-h-[40px] inline-flex items-center">
+        &larr; Public Booking Page
+      </a>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center px-4 py-10">
+      <div class="max-w-lg w-full border border-white/20 bg-[#0A0A0A] p-6 sm:p-10 relative dark-crosshair">
+        <span class="crosshair-corner crosshair-tl"></span>
+        <span class="crosshair-corner crosshair-tr"></span>
+        <span class="crosshair-corner crosshair-bl"></span>
+        <span class="crosshair-corner crosshair-br"></span>
+
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-4 h-[2px] bg-[#FF0000] inline-block"></span>
+            <span class="font-label text-[10px] text-[#FFDA00]">ZERO-OAUTH OWNER ACCESS</span>
+          </div>
+          <span class="font-label text-[9px] text-white/55 tabular-nums">LIVE GAS CONNECTED</span>
+        </div>
+
+        <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-white leading-tight mb-2">
+          STUDIO CONTROL <span class="text-[#FFDA00]">DASHBOARD</span>.
+        </h1>
+        <p class="text-xs sm:text-sm text-white/70 leading-relaxed mb-6">
+          Request a single-use 6-digit Magic PIN sent exclusively to the studio owner's Gmail. While you check your inbox, the backend pre-warms your speed cache so the entire dashboard opens in one trip.
+        </p>
+
+        <!-- Primary Action: Request Live POMP Email -->
+        <div class="mb-6">
+          <button type="button" id="btn-request-pomp" class="mme-pill-btn mme-pill-yellow w-full">
+            <span id="btn-request-pomp-label">Send Magic PIN to Owner Email</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+          <p id="pomp-sent-status" class="text-xs text-[#FFDA00] mt-3 hidden leading-relaxed"></p>
+        </div>
+
+        <!-- 6-Digit POMP Input Boxes -->
+        <div class="border-t border-white/15 pt-6">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-label text-[10px] text-white/80">ENTER OR PASTE 6-DIGIT MAGIC PIN</span>
+            <span id="pomp-ttl-badge" class="font-label text-[10px] text-[#FFDA00] tabular-nums hidden">10:00</span>
+          </div>
+
+          <div id="pomp-inputs-wrap" class="flex items-center justify-between gap-2 sm:gap-3 mb-4" role="group" aria-label="6-digit Magic PIN">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" class="pomp-digit-input" aria-label="PIN Digit 1" data-pomp-idx="0" />
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pomp-digit-input" aria-label="PIN Digit 2" data-pomp-idx="1" />
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pomp-digit-input" aria-label="PIN Digit 3" data-pomp-idx="2" />
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pomp-digit-input" aria-label="PIN Digit 4" data-pomp-idx="3" />
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pomp-digit-input" aria-label="PIN Digit 5" data-pomp-idx="4" />
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pomp-digit-input" aria-label="PIN Digit 6" data-pomp-idx="5" />
+          </div>
+
+          <p id="pomp-error-msg" class="text-xs text-[#FF0000] font-semibold mb-4 hidden"></p>
+
+          <button type="button" id="btn-verify-pomp" class="mme-pill-btn w-full bg-white text-black hover:bg-[#FF0000] hover:text-white border-white" disabled>
+            <span id="btn-verify-pomp-label">Unlock Studio Control</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+
+          <div class="mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-[11px] text-white/55 m-0 leading-relaxed">
+              Keep this tab open — tapping <strong class="text-white/85">1-TAP UNLOCK</strong> in Gmail auto-injects your PIN right here.
+            </p>
+            <button type="button" id="btn-enter-demo-mode" class="shrink-0 border border-white/25 hover:border-[#FFDA00] text-white/75 hover:text-[#FFDA00] px-3 py-1.5 font-label text-[9px] font-bold transition-colors">
+              DEMO PREVIEW &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-white/15 px-6 py-4 text-center font-label text-[10px] text-white/45">
+      MINIMALISTIC ME DESIGN AGENCY &middot; AMERICA/JAMAICA (EST) &middot; SALTED SHA-256 POMP SECURITY
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       VIEW 3: AUTHENTICATED STUDIO CONTROL DASHBOARD SHELL
+       ========================================================================= -->
+  <div id="studio-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- Optional Offline Demo Banner (Strictly Hidden in Live GAS Mode) -->
+    <div id="demo-mode-banner" class="hidden bg-[#FFDA00] text-black border-b border-[#0A0A0A] px-4 py-2 text-xs">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <strong class="font-label text-[10px] tracking-[0.14em] mr-2">SAMPLE DATA PREVIEW</strong>
+          <span>You are inspecting the Dashboard with simulated bookings &amp; charts. No changes affect your live Google Sheet.</span>
+        </div>
+        <button type="button" id="btn-exit-demo-mode" class="border border-black bg-black text-white hover:bg-[#FF0000] hover:border-[#FF0000] px-3 py-1 font-label text-[9px] font-bold transition-colors">
+          SWITCH TO LIVE GAS LOGIN &rarr;
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Obsidian Studio Command Header -->
+    <header class="bg-[#0A0A0A] text-white border-b-4 border-[#FF0000] sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Brand Lockup & Global Controls -->
+        <div class="py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-white/15">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 shrink-0">
+              <svg viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
+                <circle cx="50" cy="50" r="46" fill="#FFDA00" />
+                <path d="M22,26 Q28,50 22,74 M38,16 Q44,50 38,84 M56,14 Q62,50 56,86 M74,24 Q78,50 74,76" stroke="#0A0A0A" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+                <text x="50" y="59" text-anchor="middle" fill="#0A0A0A" font-family="League Spartan, sans-serif" font-weight="800" font-size="25" letter-spacing="-1">MME</text>
+              </svg>
+            </div>
+            <div>
+              <div class="font-display font-extrabold text-sm sm:text-base text-white tracking-tight leading-none">
+                MINIMALISTIC <span class="text-[#FF0000]">ME</span>
+                <span class="text-[#FFDA00] text-[11px] font-label ml-1.5">STUDIO CONTROL</span>
+              </div>
+              <div id="studio-sync-meta" class="text-[10px] text-white/60 mt-1 tabular-nums">
+                Jamaica Time (EST, UTC-5) &middot; Ready
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-studio-sync" class="border border-white/25 hover:border-[#FFDA00] text-white hover:text-[#FFDA00] px-3 py-1.5 font-label text-[10px] font-bold min-h-[38px] transition-colors">
+              SYNC NOW
+            </button>
+            <a href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener noreferrer" class="border border-white/25 hover:border-white text-white/85 hover:text-white px-3 py-1.5 font-label text-[10px] font-bold min-h-[38px] inline-flex items-center no-underline transition-colors">
+              CALENDAR &nearr;
+            </a>
+            <a href="../" id="link-header-public" target="_blank" rel="noopener noreferrer" class="border border-white/25 hover:border-white text-white/85 hover:text-white px-3 py-1.5 font-label text-[10px] font-bold min-h-[38px] inline-flex items-center no-underline transition-colors">
+              BOOKING PAGE &nearr;
+            </a>
+            <button type="button" id="btn-studio-logout" class="border border-[#FF0000] bg-[#FF0000] hover:bg-white hover:text-black hover:border-white text-white px-3 py-1.5 font-label text-[10px] font-bold min-h-[38px] transition-colors">
+              LOCK
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Navigation Tabs (Horizontal Scrollable on Mobile) -->
+        <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="Studio Control Sections">
+          <button type="button" class="studio-tab-btn is-active" data-studio-tab="callsheet" role="tab" aria-selected="true">
+            01 &middot; Call Sheet <span id="tab-badge-upcoming" class="ml-1 text-[#FFDA00] tabular-nums">(0)</span>
+          </button>
+          <button type="button" class="studio-tab-btn" data-studio-tab="analytics" role="tab" aria-selected="false">
+            02 &middot; Analytics &amp; Insights
+          </button>
+          <button type="button" class="studio-tab-btn" data-studio-tab="availability" role="tab" aria-selected="false">
+            03 &middot; Availability &amp; Blackouts
+          </button>
+          <button type="button" class="studio-tab-btn" data-studio-tab="services" role="tab" aria-selected="false">
+            04 &middot; Design Services
+          </button>
+          <button type="button" class="studio-tab-btn" data-studio-tab="settings" role="tab" aria-selected="false">
+            05 &middot; Settings &amp; Security
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content Viewport -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 flex-1">
+
+      <!-- =====================================================================
+           TAB 01: STUDIO CALL SHEET (Bookings, Dossiers, Notes & Cancellation)
+           ===================================================================== -->
+      <section id="studio-panel-callsheet" class="studio-panel is-active space-y-6">
+        <!-- Executive KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="mme-frame p-4 sm:p-5">
+            <div class="font-label text-[9px] text-[#666662]">UPCOMING CONSULTATIONS</div>
+            <div id="cs-kpi-upcoming" class="font-display font-extrabold text-3xl sm:text-4xl text-black tabular-nums mt-1">0</div>
+            <div id="cs-kpi-today-sub" class="text-[11px] text-[#FF0000] font-semibold mt-1">0 scheduled today</div>
+          </div>
+
+          <div class="mme-frame p-4 sm:p-5">
+            <div class="font-label text-[9px] text-[#666662]">NEXT CALL ON DECK</div>
+            <div id="cs-kpi-next-time" class="font-display font-extrabold text-lg sm:text-xl text-black leading-tight mt-1">Calendar Clear</div>
+            <div id="cs-kpi-next-client" class="text-[11px] text-[#666662] truncate mt-1">—</div>
+            <a id="cs-kpi-next-meet" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-[10px] font-label font-bold text-[#FF0000] underline mt-1.5 inline-block">
+              JOIN GOOGLE MEET &rarr;
+            </a>
+          </div>
+
+          <div class="mme-frame p-4 sm:p-5">
+            <div class="font-label text-[9px] text-[#666662]">READY TO START LEADS</div>
+            <div id="cs-kpi-ready" class="font-display font-extrabold text-3xl sm:text-4xl text-black tabular-nums mt-1">0</div>
+            <div id="cs-kpi-pipeline-mini" class="text-[11px] text-[#4A4A46] font-semibold mt-1 tabular-nums">Upcoming pipeline: $0</div>
+          </div>
+
+          <div class="mme-frame p-4 sm:p-5 bg-[#0A0A0A] text-white">
+            <div class="font-label text-[9px] text-[#FFDA00]">DAILY EMAIL QUOTA</div>
+            <div id="cs-kpi-quota" class="font-display font-extrabold text-3xl sm:text-4xl text-white tabular-nums mt-1">—</div>
+            <div class="text-[11px] text-white/65 mt-1">Remaining Gmail / Workspace</div>
+          </div>
+        </div>
+
+        <!-- Call Sheet Subtabs + Search / Sort / Filter / Export -->
+        <div class="mme-frame p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E2E2E0]">
+            <div id="cs-subtabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+              <button type="button" class="studio-subtab-btn is-active" data-cs-filter="upcoming">Upcoming</button>
+              <button type="button" class="studio-subtab-btn" data-cs-filter="today">Today &amp; 48h</button>
+              <button type="button" class="studio-subtab-btn" data-cs-filter="unprepped">Needs Prep Notes</button>
+              <button type="button" class="studio-subtab-btn" data-cs-filter="completed">Completed</button>
+              <button type="button" class="studio-subtab-btn" data-cs-filter="declined">Cancelled / Declined</button>
+              <button type="button" class="studio-subtab-btn" data-cs-filter="archived">Archive (&gt;90d)</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-export-csv" class="mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A] px-3.5 py-2 min-h-[40px]">
+                EXPORT CSV
+              </button>
+              <a href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener noreferrer" class="mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A] px-3.5 py-2 min-h-[40px]">
+                OPEN GOOGLE CALENDAR &nearr;
+              </a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-5">
+              <input type="text" id="cs-search-input" class="mme-input min-h-[42px] py-2 text-xs" placeholder="Search client, ref ID (MME-...), email, or project name..." />
+            </div>
+            <div class="sm:col-span-3">
+              <select id="cs-service-filter" class="mme-input min-h-[42px] py-2 text-xs">
+                <option value="ALL">All Design Services</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <select id="cs-readiness-filter" class="mme-input min-h-[42px] py-2 text-xs">
+                <option value="ALL">All Readiness</option>
+                <option value="Ready to Start Soon">Ready to Start</option>
+                <option value="Getting Quotes / Comparing">Comparing Quotes</option>
+                <option value="Planning for Later">Planning Later</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <select id="cs-sort-select" class="mme-input min-h-[42px] py-2 text-xs font-semibold">
+                <option value="DATE_ASC">Soonest First</option>
+                <option value="DATE_DESC">Latest First</option>
+                <option value="BUDGET_DESC">Highest Budget</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Call Sheet Cards Container -->
+        <div id="cs-bookings-list" class="space-y-4"></div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 02: ANALYTICS & INSIGHTS (Months, Years, Services, Clients)
+           ===================================================================== -->
+      <section id="studio-panel-analytics" class="studio-panel space-y-6">
+        <!-- Header & Timeframe Filters -->
+        <div class="mme-frame p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="font-label text-[10px] text-[#FF0000] mb-1">STUDIO PERFORMANCE INTELLIGENCE</div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-black leading-none">
+              BOOKING TRENDS &amp; SERVICE DEMAND.
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="analytics-year-select" class="mme-input w-auto min-h-[42px] py-1.5 px-3 text-xs font-bold"></select>
+            <select id="analytics-range-select" class="mme-input w-auto min-h-[42px] py-1.5 px-3 text-xs font-semibold">
+              <option value="FULL_YEAR">Full Year (Jan – Dec)</option>
+              <option value="LAST_12_MONTHS">Rolling Last 12 Months</option>
+              <option value="LAST_6_MONTHS">Last 6 Months</option>
+              <option value="THIS_MONTH">Current Month</option>
+              <option value="Q1">Q1 (Jan – Mar)</option>
+              <option value="Q2">Q2 (Apr – Jun)</option>
+              <option value="Q3">Q3 (Jul – Sep)</option>
+              <option value="Q4">Q4 (Oct – Dec)</option>
+            </select>
+            <select id="analytics-status-scope" class="mme-input w-auto min-h-[42px] py-1.5 px-3 text-xs font-semibold">
+              <option value="ALL">All Statuses</option>
+              <option value="ACTIVE_ONLY">Confirmed &amp; Completed Only</option>
+            </select>
+            <button type="button" id="btn-analytics-load-archive" class="mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A] px-3 py-2 min-h-[42px]">
+              INCLUDE &gt;90D ARCHIVE
+            </button>
+          </div>
+        </div>
+
+        <!-- Analytics Subtabs -->
+        <div id="analytics-subtabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <button type="button" class="studio-subtab-btn is-active" data-an-subtab="overview">01 &middot; Monthly &amp; Yearly Trends</button>
+          <button type="button" class="studio-subtab-btn" data-an-subtab="services">02 &middot; Service Demand &amp; Value</button>
+          <button type="button" class="studio-subtab-btn" data-an-subtab="clients">03 &middot; Clients, Timing &amp; Sources</button>
+        </div>
+
+        <!-- 4 Executive Analytics KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="mme-frame p-5 relative">
+            <span class="crosshair-corner crosshair-tl"></span>
+            <div class="font-label text-[9px] text-[#666662]">TOTAL BOOKINGS IN PERIOD</div>
+            <div id="an-kpi-total" class="font-display font-extrabold text-4xl text-black tabular-nums mt-1">0</div>
+            <div id="an-kpi-total-sub" class="text-[11px] text-[#4A4A46] mt-1.5 tabular-nums">—</div>
+          </div>
+
+          <div class="mme-frame p-5 relative">
+            <span class="crosshair-corner crosshair-tl"></span>
+            <div class="font-label text-[9px] text-[#666662]">HOLD &amp; COMPLETION RATE</div>
+            <div id="an-kpi-rate" class="font-display font-extrabold text-4xl text-black tabular-nums mt-1">0%</div>
+            <div id="an-kpi-rate-sub" class="text-[11px] text-[#FF0000] font-semibold mt-1.5 tabular-nums">—</div>
+          </div>
+
+          <div class="mme-frame p-5 relative">
+            <span class="crosshair-corner crosshair-tl"></span>
+            <div class="font-label text-[9px] text-[#666662]">EST. PROJECT PIPELINE (USD)</div>
+            <div id="an-kpi-pipeline" class="font-display font-extrabold text-3xl sm:text-4xl text-black tabular-nums mt-1">$0</div>
+            <div id="an-kpi-pipeline-sub" class="text-[11px] text-[#4A4A46] mt-1.5 tabular-nums">—</div>
+          </div>
+
+          <div class="mme-frame p-5 bg-[#0A0A0A] text-white relative dark-crosshair">
+            <span class="crosshair-corner crosshair-tl"></span>
+            <div class="font-label text-[9px] text-[#FFDA00]">MOST BOOKED SERVICE</div>
+            <div id="an-kpi-top-service" class="font-display font-extrabold text-xl text-white leading-tight mt-1.5">—</div>
+            <div id="an-kpi-top-service-sub" class="text-[11px] text-[#FFDA00] mt-2 tabular-nums">—</div>
+          </div>
+        </div>
+
+        <!-- ANALYTICS SUBTAB 1: MONTHLY & YEARLY TRENDS -->
+        <div id="an-subpanel-overview" class="space-y-6">
+          <!-- Interactive 12-Month Stacked Bar Chart -->
+          <div class="mme-frame p-5 sm:p-7 relative">
+            <span class="crosshair-corner crosshair-tl"></span>
+            <span class="crosshair-corner crosshair-tr"></span>
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#E2E2E0]">
+              <div>
+                <div class="font-label text-[10px] font-bold text-[#0A0A0A]">MONTHLY BOOKING VOLUME (JAN – DEC)</div>
+                <p class="text-xs text-[#666662] mt-0.5 m-0">Tap any month bar to inspect its top service, status breakdown, and estimated budget pipeline.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-4 text-[11px]">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-[#0A0A0A] inline-block"></span>Confirmed / Completed</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-[#FF0000] inline-block"></span>Peak Month</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-[#D4D4D0] inline-block"></span>Cancelled</span>
+              </div>
+            </div>
+
+            <div id="an-monthly-chart-wrap" class="w-full overflow-x-auto"></div>
+
+            <!-- Selected Month Drill-Down Inspector -->
+            <div id="an-month-inspector" class="mt-5 p-4 bg-[#F7F7F5] border-l-4 border-[#FF0000] text-xs flex flex-wrap items-center justify-between gap-3"></div>
+          </div>
+
+          <!-- Monthly Service Demand Heatmap Matrix -->
+          <div class="mme-frame p-5 sm:p-6">
+            <div class="pb-3 mb-4 border-b border-[#E2E2E0]">
+              <div class="font-label text-[10px] font-bold text-[#0A0A0A]">SEASONAL SERVICE DEMAND MATRIX (MONTH &times; SERVICE)</div>
+              <p class="text-xs text-[#666662] mt-0.5 m-0">Quickly spot which design services spike during specific months of the year.</p>
+            </div>
+            <div id="an-service-matrix-wrap" class="w-full overflow-x-auto"></div>
+          </div>
+
+          <!-- Year-Over-Year Comparison Cards -->
+          <div class="mme-frame p-5 sm:p-6">
+            <div class="font-label text-[10px] font-bold text-[#0A0A0A] pb-3 mb-4 border-b border-[#E2E2E0]">
+              YEAR-BY-YEAR PERFORMANCE COMPARISON
+            </div>
+            <div id="an-yearly-table" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </div>
+
+        <!-- ANALYTICS SUBTAB 2: SERVICE DEMAND & VALUE -->
+        <div id="an-subpanel-services" class="hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Ranked Horizontal Bar Chart -->
+            <div class="lg:col-span-7 mme-frame p-5 sm:p-7 relative">
+              <span class="crosshair-corner crosshair-tl"></span>
+              <div class="pb-4 mb-5 border-b border-[#E2E2E0]">
+                <div class="font-label text-[10px] font-bold text-[#0A0A0A]">MOST BOOKED DESIGN SERVICES</div>
+                <p class="text-xs text-[#666662] mt-0.5 m-0">Ranked from highest to lowest consultation volume in the selected period.</p>
+              </div>
+              <div id="an-service-bars" class="space-y-4"></div>
+            </div>
+
+            <!-- SVG Share Ring + Legend -->
+            <div class="lg:col-span-5 mme-frame p-5 sm:p-7 relative">
+              <span class="crosshair-corner crosshair-tr"></span>
+              <div class="pb-4 mb-5 border-b border-[#E2E2E0]">
+                <div class="font-label text-[10px] font-bold text-[#0A0A0A]">SERVICE MIX SHARE (%)</div>
+                <p class="text-xs text-[#666662] mt-0.5 m-0">Proportional breakdown across all active design tracks.</p>
+              </div>
+              <div id="an-service-donut-wrap" class="flex flex-col items-center gap-5"></div>
+            </div>
+          </div>
+
+          <!-- Detailed Service Economics Table -->
+          <div class="mme-frame p-5 sm:p-6">
+            <div class="font-label text-[10px] font-bold text-[#0A0A0A] pb-3 mb-4 border-b border-[#E2E2E0]">
+              SERVICE PIPELINE, AVERAGE BUDGET &amp; CANCELLATION BREAKDOWN
+            </div>
+            <div id="an-service-table-wrap" class="w-full overflow-x-auto"></div>
+          </div>
+        </div>
+
+        <!-- ANALYTICS SUBTAB 3: CLIENTS, TIMING & SOURCES -->
+        <div id="an-subpanel-clients" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="mme-frame p-5 sm:p-6">
+            <div class="font-label text-[10px] font-bold text-[#0A0A0A] pb-3 mb-4 border-b border-[#E2E2E0]">
+              CLIENT DISCOVERY CHANNELS (WHERE LEADS COME FROM)
+            </div>
+            <div id="an-sources-list" class="space-y-3"></div>
+          </div>
+
+          <div class="mme-frame p-5 sm:p-6">
+            <div class="font-label text-[10px] font-bold text-[#0A0A0A] pb-3 mb-4 border-b border-[#E2E2E0]">
+              PROJECT READINESS &amp; LEAD TEMPERATURE
+            </div>
+            <div id="an-readiness-list" class="space-y-3"></div>
+          </div>
+
+          <div class="mme-frame p-5 sm:p-6">
+            <div class="font-label text-[10px] font-bold text-[#0A0A0A] pb-3 mb-4 border-b border-[#E2E2E0]">
+              TOP TARGET AUDIENCES REQUESTED
+            </div>
+            <div id="an-audiences-list" class="space-y-3"></div>
+          </div>
+
+          <div class="mme-frame p-5 sm:p-6">
+            <div class="font-label text-[10px] font-bold text-[#0A0A0A] pb-3 mb-4 border-b border-[#E2E2E0]">
+              PEAK BOOKING DAYS, HOURS &amp; CLIENT GEOGRAPHY
+            </div>
+            <div id="an-days-tz-box" class="space-y-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 03: AVAILABILITY & BLACKOUT DATES MANAGER
+           ===================================================================== -->
+      <section id="studio-panel-availability" class="studio-panel space-y-6">
+        <div class="mme-frame p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="font-label text-[10px] text-[#FF0000] mb-1">STUDIO HOURS &middot; AMERICA/JAMAICA (EST)</div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-black leading-none">
+              AVAILABILITY &amp; BLACKOUT DATES.
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="btn-preset-monfri" class="mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A]">
+              PRESET: MON–FRI 9–5
+            </button>
+            <button type="button" id="btn-save-availability" class="mme-pill-btn mme-pill-primary">
+              Save Availability Changes
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Weekly Schedule -->
+          <div class="lg:col-span-7 mme-frame p-5 sm:p-6">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#E2E2E0]">
+              <span class="font-label text-[11px] font-bold text-[#0A0A0A]">WEEKLY WORKING DAYS (JAMAICA EST)</span>
+              <span id="av-capacity-preview" class="font-label text-[10px] text-[#FF0000] tabular-nums">~0 SLOTS / WEEK</span>
+            </div>
+            <div id="av-weekdays-list" class="divide-y divide-[#E2E2E0]"></div>
+          </div>
+
+          <!-- Booking Window Rules + Blackout Dates -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="mme-frame p-5 sm:p-6 space-y-4">
+              <div class="font-label text-[11px] font-bold text-[#0A0A0A] pb-3 border-b border-[#E2E2E0]">
+                BOOKING WINDOW &amp; BUFFER RULES
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="av-rule-notice" class="block font-label text-[9px] font-bold text-[#666662] mb-1.5">MIN NOTICE (HRS)</label>
+                  <input type="number" id="av-rule-notice" min="1" max="168" class="mme-input tabular-nums" />
+                </div>
+                <div>
+                  <label for="av-rule-window" class="block font-label text-[9px] font-bold text-[#666662] mb-1.5">MAX WINDOW (DAYS)</label>
+                  <input type="number" id="av-rule-window" min="7" max="180" class="mme-input tabular-nums" />
+                </div>
+                <div>
+                  <label for="av-rule-buffer" class="block font-label text-[9px] font-bold text-[#666662] mb-1.5">BUFFER (MIN)</label>
+                  <input type="number" id="av-rule-buffer" min="0" max="60" step="5" class="mme-input tabular-nums" />
+                </div>
+              </div>
+            </div>
+
+            <div class="mme-frame p-5 sm:p-6 space-y-4">
+              <div class="font-label text-[11px] font-bold text-[#0A0A0A] pb-3 border-b border-[#E2E2E0]">
+                SPECIFIC UNAVAILABLE / BLACKOUT DATES
+              </div>
+              <p class="text-xs text-[#666662] m-0">Block out public holidays, production sprints, or travel days so clients cannot reserve slots on those dates.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input type="date" id="av-blackout-date" class="mme-input sm:col-span-5 text-xs" />
+                <input type="text" id="av-blackout-reason" maxlength="80" class="mme-input sm:col-span-5 text-xs" placeholder="Reason (e.g. Holiday)" />
+                <button type="button" id="btn-add-blackout" class="mme-segment-btn sm:col-span-2 font-label text-[10px] font-bold border-[#0A0A0A]">+ ADD</button>
+              </div>
+              <div id="av-blackouts-list" class="space-y-2 pt-1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 04: DESIGN SERVICES & SPECIALTIES MANAGER
+           ===================================================================== -->
+      <section id="studio-panel-services" class="studio-panel space-y-6">
+        <div class="mme-frame p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="font-label text-[10px] text-[#FF0000] mb-1">PUBLIC BOOKING MENU</div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-black leading-none">
+              DESIGN SERVICES &amp; SPECIALTIES.
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="btn-add-service-row" class="mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A] px-4 py-2.5">
+              + ADD NEW SERVICE
+            </button>
+            <button type="button" id="btn-save-services" class="mme-pill-btn mme-pill-primary">
+              Save Services
+            </button>
+          </div>
+        </div>
+
+        <div id="sv-services-editor" class="space-y-4"></div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 05: STUDIO SETTINGS, EMAIL COMPLIANCE & SECURITY AUDIT LOG
+           ===================================================================== -->
+      <section id="studio-panel-settings" class="studio-panel space-y-6">
+        <div class="mme-frame p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="font-label text-[10px] text-[#FF0000] mb-1">ANTI-SPAM COMPLIANCE &amp; AUDIT TRAIL</div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-black leading-none">
+              STUDIO SETTINGS &amp; SECURITY.
+            </h2>
+          </div>
+          <div id="settings-subtabs" class="flex items-center gap-2">
+            <button type="button" class="studio-subtab-btn is-active" data-set-subtab="email">Email &amp; URLs</button>
+            <button type="button" class="studio-subtab-btn" data-set-subtab="audit">Security Audit Log</button>
+          </div>
+        </div>
+
+        <!-- Subtab A: Email Compliance & URLs -->
+        <div id="set-subpanel-email" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 mme-frame p-5 sm:p-7 space-y-5">
+            <div class="font-label text-[11px] font-bold text-[#0A0A0A] pb-3 border-b border-[#E2E2E0]">
+              EMAIL DELIVERABILITY &amp; CAN-SPAM IDENTITY
+            </div>
+
+            <div>
+              <label for="set-sender-name" class="block font-label text-[10px] font-bold text-[#0A0A0A] mb-1.5">
+                CUSTOM EMAIL SENDER NAME
+              </label>
+              <input type="text" id="set-sender-name" maxlength="80" class="mme-input" placeholder="Minimalistic Me Design Agency" />
+              <p class="text-[11px] text-[#666662] mt-1">Replaces the default Gmail display name on all client verification codes, confirmations, declines, and reminders.</p>
+            </div>
+
+            <div>
+              <label for="set-canspam-address" class="block font-label text-[10px] font-bold text-[#0A0A0A] mb-1.5">
+                CAN-SPAM PHYSICAL BUSINESS ADDRESS (EMAIL FOOTER)
+              </label>
+              <input type="text" id="set-canspam-address" maxlength="180" class="mme-input" placeholder="Kingston, Jamaica" />
+              <p class="text-[11px] text-[#666662] mt-1">Printed automatically at the bottom of every outgoing HTML &amp; plain-text email to stay Primary-Inbox healthy.</p>
+            </div>
+
+            <div>
+              <label for="set-public-url" class="block font-label text-[10px] font-bold text-[#0A0A0A] mb-1.5">
+                PUBLIC BOOKING SITE URL
+              </label>
+              <input type="text" id="set-public-url" maxlength="180" class="mme-input" placeholder="https://cleo876.github.io/mme-booking/" />
+              <p class="text-[11px] text-[#666662] mt-1">Automatically derives <code>/dashboard/</code> for your POMP email unlock links. Switch to <strong>https://book.minimalisticme.com/</strong> when your custom subdomain is ready.</p>
+            </div>
+
+            <div class="pt-2">
+              <button type="button" id="btn-save-settings" class="mme-pill-btn mme-pill-primary">
+                Save Email &amp; Studio Settings
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: Live Email Footer Preview + Share Links + Quota -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="mme-frame p-5 sm:p-6 space-y-4">
+              <div class="font-label text-[10px] font-bold text-[#0A0A0A] pb-2.5 border-b border-[#E2E2E0]">
+                LIVE EMAIL FOOTER PREVIEW
+              </div>
+              <div class="bg-[#F7F7F5] border border-[#E2E2E0] p-4 text-[11px] leading-relaxed text-[#666662]">
+                <strong id="preview-footer-sender" class="text-[#0A0A0A]">Minimalistic Me Design Agency</strong><br />
+                <span id="preview-footer-address">Kingston, Jamaica</span><br />
+                <span class="text-[#888884]">You received this transactional appointment email because a studio action was requested via <span id="preview-footer-url" class="underline text-[#0A0A0A]">cleo876.github.io/mme-booking</span>.</span>
+              </div>
+            </div>
+
+            <div class="mme-frame p-5 sm:p-6 space-y-4">
+              <div class="font-label text-[10px] font-bold text-[#0A0A0A] pb-2.5 border-b border-[#E2E2E0]">
+                QUICK SHARE LINKS &amp; ACCOUNT QUOTA
+              </div>
+              <div class="space-y-2.5 text-xs">
+                <div class="flex items-center justify-between gap-2 border border-[#E2E2E0] p-2.5 bg-[#F7F7F5]">
+                  <span class="truncate font-semibold" id="set-owner-email-display">—</span>
+                  <span class="font-label text-[9px] text-[#666662] shrink-0">OWNER</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="btn-copy-booking-url" class="mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A]">
+                    COPY BOOKING LINK
+                  </button>
+                  <button type="button" id="btn-copy-dashboard-url" class="mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A]">
+                    COPY DASHBOARD LINK
+                  </button>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-[#E2E2E0]">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="font-semibold text-[#0A0A0A]">Daily Gmail / Workspace Quota</span>
+                  <span id="set-quota-text" class="font-display font-extrabold text-sm text-[#FF0000] tabular-nums">—</span>
+                </div>
+                <div class="w-full h-2 bg-[#F7F7F5] border border-[#E2E2E0]">
+                  <div id="set-quota-bar" class="h-full bg-[#0A0A0A]" style="width: 85%;"></div>
+                </div>
+                <p class="text-[11px] text-[#666662] mt-2 mb-0">Standard Gmail: 100 emails/day (~18–20 full bookings). Google Workspace: 1,500 emails/day automatically.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtab B: Security Audit Log -->
+        <div id="set-subpanel-audit" class="hidden mme-frame p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E2E2E0]">
+            <div>
+              <div class="font-label text-[10px] font-bold text-[#0A0A0A]">RECENT SECURITY &amp; ADMIN EVENTS</div>
+              <p class="text-xs text-[#666662] mt-0.5 m-0">Logged automatically in Jamaica Time (EST).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="audit-status-filter" class="mme-input w-auto min-h-[38px] py-1 px-2.5 text-xs">
+                <option value="ALL">All Events</option>
+                <option value="SUCCESS">Success Only</option>
+                <option value="WARNING">Warnings</option>
+                <option value="REJECTED">Blocked / Rejected</option>
+              </select>
+              <button type="button" id="btn-refresh-audit" class="mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A] px-3.5 py-2 min-h-[38px]">
+                REFRESH LOG
+              </button>
+            </div>
+          </div>
+          <div id="set-audit-list" class="divide-y divide-[#E2E2E0] text-xs"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#E2E2E0] bg-white py-4 px-4 sm:px-8 text-[11px] text-[#666662]">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span class="font-label tracking-[0.14em]">&copy; <span id="footer-year"></span> MINIMALISTIC ME DESIGN AGENCY &middot; STUDIO CONTROL</span>
+        <span>Primary Timezone: America/Jamaica (EST, UTC-5)</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 1: FULL CLIENT BRIEF DOSSIER & PRIVATE STUDIO PREP NOTES
+       ========================================================================= -->
+  <div id="studio-dossier-modal" class="studio-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-dossier-title">
+    <div class="studio-modal-sheet">
+      <div class="bg-[#0A0A0A] text-white px-5 sm:px-7 py-5 border-b-4 border-[#FF0000] flex items-start justify-between gap-4 sticky top-0 z-10">
+        <div>
+          <div id="modal-dossier-ref" class="font-label text-[10px] text-[#FFDA00] mb-1">CLIENT BRIEF DOSSIER</div>
+          <h3 id="modal-dossier-title" class="font-display font-extrabold text-2xl text-white leading-tight">—</h3>
+          <div id="modal-dossier-sub" class="text-xs text-white/75 mt-1">—</div>
+        </div>
+        <button type="button" id="btn-close-dossier" class="text-white/70 hover:text-[#FFDA00] font-bold text-2xl leading-none px-2 py-1" aria-label="Close dossier">&times;</button>
+      </div>
+      <div id="modal-dossier-body" class="p-5 sm:p-7 space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: CANCEL / DECLINE BOOKING + DIRECT GOOGLE CALENDAR JUMP
+       ========================================================================= -->
+  <div id="studio-decline-modal" class="studio-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-decline-title">
+    <div class="studio-modal-sheet max-w-xl">
+      <div class="bg-[#0A0A0A] text-white px-6 py-5 border-b-4 border-[#FF0000] flex items-start justify-between gap-4">
+        <div>
+          <div class="font-label text-[10px] text-[#FFDA00] mb-1">CANCEL OR DECLINE CONSULTATION</div>
+          <h3 id="modal-decline-title" class="font-display font-extrabold text-2xl text-white leading-tight">Manage or Cancel Booking</h3>
+        </div>
+        <button type="button" id="btn-close-decline" class="text-white/70 hover:text-white font-bold text-2xl leading-none px-2" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div id="decline-booking-summary" class="mme-paper-surface p-4 border-l-4 border-[#FF0000] text-xs leading-relaxed"></div>
+
+        <!-- Option A: Direct Jump to Google Calendar Event -->
+        <div class="border border-[#0A0A0A] p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-label text-[10px] font-bold text-[#0A0A0A]">OPTION A — OPEN IN GOOGLE CALENDAR</div>
+            <p class="text-[11px] text-[#666662] mt-0.5 mb-0">Jump straight to this booking in your Google Calendar to cancel, move, or edit it manually.</p>
+          </div>
+          <a id="btn-decline-open-gcal" href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener noreferrer" class="mme-segment-btn shrink-0 font-label text-[10px] font-bold border-[#0A0A0A]">
+            GOOGLE CALENDAR &nearr;
+          </a>
+        </div>
+
+        <!-- Option B: Automated Dashboard Cancel + Calendar Delete + Polite Email -->
+        <div class="space-y-3">
+          <div class="font-label text-[10px] font-bold text-[#0A0A0A]">OPTION B — AUTO-CANCEL HERE (CLEARS CALENDAR &amp; EMAILS CLIENT)</div>
+          <div id="decline-presets" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" class="mme-segment-btn justify-start text-xs" data-reason="An unexpected studio scheduling conflict came up for this time slot. Please choose another available time that works best for you.">Schedule conflict</button>
+            <button type="button" class="mme-segment-btn justify-start text-xs" data-reason="We are currently at full production capacity for this turnaround window. Please feel free to book a consultation for a slightly later timeline.">At capacity for timeline</button>
+            <button type="button" class="mme-segment-btn justify-start text-xs" data-reason="Your project falls slightly outside the design services we currently offer. We appreciate your interest and wish you every success with your launch.">Outside service scope</button>
+            <button type="button" class="mme-segment-btn justify-start text-xs" data-reason="We need a bit more detail about your project scope before holding a consultation slot. Please reply to this email with additional information.">Need more project info</button>
+          </div>
+          <div>
+            <label for="decline-reason-input" class="block font-label text-[10px] font-bold text-[#666662] mb-1.5">MESSAGE INCLUDED IN CLIENT FOLLOW-UP EMAIL</label>
+            <textarea id="decline-reason-input" rows="3" maxlength="600" class="mme-input resize-y text-xs" placeholder="Write a professional, courteous note explaining the cancellation and inviting them to pick another time..."></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-[#E2E2E0]">
+          <button type="button" id="btn-cancel-decline-modal" class="mme-segment-btn w-full sm:w-auto font-label text-[10px] font-bold px-5">
+            Keep Booking
+          </button>
+          <button type="button" id="btn-confirm-decline" class="mme-pill-btn mme-pill-danger w-full sm:w-auto text-xs">
+            <span id="btn-confirm-decline-label">Cancel &amp; Notify Client</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Branded Print-Only Dossier Sheet (1-Click Print / Save PDF) -->
+  <div id="print-dossier-sheet" aria-hidden="true"></div>
+
+  <!-- =========================================================================
+       STUDIO CONTROL DASHBOARD ENGINE (COMPLETE, UNTRUNCATED, XSS-SAFE)
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. CONFIGURATION & STORAGE KEYS
+         ======================================================================= */
+      const CONFIG = {
+        GAS_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbz8tcjMQOG2fqDeKJBXAwcW1TBJbhMgD5U0yDUB3Iw_q7Ho0EQZV1eHZiNaQx2PKj1onQ/exec',
+        PRIMARY_TIMEZONE: 'America/Jamaica',
+        DEFAULT_PUBLIC_URL: 'https://cleo876.github.io/mme-booking/'
+      };
+
+      const STORAGE = {
+        TOKEN: 'mme_studio_token',
+        SNAP: 'mme_studio_snap',
+        RELAY_KEY: 'mme_pin_relay_tmp',
+        CHANNEL: 'mme_studio_auth'
+      };
+
+      const CHART_COLORS = ['#FF0000', '#0A0A0A', '#FFDA00', '#555550', '#9E9E98', '#C8C8C4'];
+
+      /* =======================================================================
+         2. APPLICATION STATE
+         ======================================================================= */
+      const state = {
+        demoMode: false,
+        sessionToken: null,
+        snapshot: null,
+        archivedBookings: [],
+        archivedLoaded: false,
+        auditLog: [],
+        auditLoaded: false,
+        auditFilter: 'ALL',
+        activeTab: 'callsheet',
+        // Call Sheet filters
+        csFilter: 'upcoming',
+        csSearch: '',
+        csService: 'ALL',
+        csReadiness: 'ALL',
+        csSort: 'DATE_ASC',
+        // Analytics filters
+        anSubtab: 'overview',
+        anYear: String(getTodayInJamaica().year),
+        anRange: 'FULL_YEAR',
+        anStatusScope: 'ALL',
+        anSelectedMonth: null,
+        // Settings
+        setSubtab: 'email',
+        // POMP / Relay
+        pompTimerId: null,
+        pompExpiresAtMs: 0,
+        broadcastChannel: null,
+        // Active Modals & Drafts
+        activeDossierBooking: null,
+        activeDeclineBooking: null,
+        draftAvailability: null,
+        draftServices: []
+      };
+
+      /* =======================================================================
+         3. XSS-SAFE DOM HELPERS, SANITIZERS & UTILITIES
+         ======================================================================= */
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function sanitizePlainText(raw, preserveNewlines = false) {
+        let s = String(raw || '');
+        s = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+        s = s.replace(/<\s*(script|style|iframe|object|embed)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
+        s = s.replace(/<[^>]*>/g, '').replace(/[<>]/g, '');
+        s = s.replace(/(javascript|vbscript|data\s*:\s*text\/html)\s*:/gi, '');
+        if (!preserveNewlines) s = s.replace(/[\r\n]+/g, ' ');
+        return s.trim();
+      }
+
+      function sanitizeDigitsOnly(raw, maxLen = 15) {
+        return String(raw || '').replace(/\D/g, '').slice(0, maxLen);
+      }
+
+      function normalizeAndValidateHttpsUrl(rawInput) {
+        const trimmed = String(rawInput || '').trim();
+        if (!trimmed || /^(javascript|data|vbscript|file|blob):/i.test(trimmed)) {
+          return { valid: false, normalized: '' };
+        }
+        let candidate = trimmed;
+        if (/^http:\/\//i.test(candidate)) candidate = candidate.replace(/^http:\/\//i, 'https://');
+        else if (!/^https:\/\//i.test(candidate)) candidate = `https://${candidate.replace(/^\/+/, '')}`;
+        try {
+          const parsed = new URL(candidate);
+          if (parsed.protocol !== 'https:' || !parsed.hostname || !parsed.hostname.includes('.')) {
+            return { valid: false, normalized: '' };
+          }
+          return { valid: true, normalized: parsed.href };
+        } catch (_e) {
+          return { valid: false, normalized: '' };
+        }
+      }
+
+      function copyTextSafe(text) {
+        const ta = document.createElement('textarea');
+        ta.value = String(text || '');
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      let toastTimerId = null;
+      function showToast(message, label = 'NOTICE') {
+        const toast = document.getElementById('mme-toast');
+        document.getElementById('mme-toast-label').textContent = label;
+        document.getElementById('mme-toast-message').textContent = message;
+        toast.classList.add('is-visible');
+        if (toastTimerId) clearTimeout(toastTimerId);
+        toastTimerId = setTimeout(() => toast.classList.remove('is-visible'), 4800);
+      }
+
+      function getTodayInJamaica() {
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: CONFIG.PRIMARY_TIMEZONE,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(now);
+        const y = (parts.find((p) => p.type === 'year') || {}).value || String(now.getUTCFullYear());
+        const m = (parts.find((p) => p.type === 'month') || {}).value || String(now.getUTCMonth() + 1).padStart(2, '0');
+        const d = (parts.find((p) => p.type === 'day') || {}).value || String(now.getUTCDate()).padStart(2, '0');
+        return { year: parseInt(y, 10), month: parseInt(m, 10) - 1, day: parseInt(d, 10), key: `${y}-${m}-${d}` };
+      }
+
+      function getJamaicaDateParts(isoStr) {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return null;
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: CONFIG.PRIMARY_TIMEZONE,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          weekday: 'long',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: false
+        }).formatToParts(d);
+        const get = (type) => (parts.find((p) => p.type === type) || {}).value || '';
+        const year = parseInt(get('year'), 10);
+        const month = parseInt(get('month'), 10) - 1;
+        const day = parseInt(get('day'), 10);
+        const hour24 = parseInt(get('hour'), 10) % 24;
+        const weekday = get('weekday');
+        const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        return { year, month, day, hour24, weekday, key, dateObj: d };
+      }
+
+      function formatJamaicaShortTime(isoStr) {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return '—';
+        return new Intl.DateTimeFormat('en-US', {
+          timeZone: CONFIG.PRIMARY_TIMEZONE,
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        }).format(d) + ' EST';
+      }
+
+      function parseBudgetUsdNumber(budgetStr) {
+        const s = String(budgetStr || '');
+        if (!s || /quote/i.test(s)) return null;
+        const m = s.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+        return m ? parseFloat(m[1]) : null;
+      }
+
+      /**
+       * Builds a direct Google Calendar deep link for a specific booking event
+       * (uses Google Calendar's eid format when eventId & ownerEmail exist,
+       * falling back cleanly to that exact day view in Google Calendar).
+       */
+      function buildGoogleCalendarEventUrl(booking, ownerEmail) {
+        if (booking && booking.calendarEventId && !String(booking.calendarEventId).startsWith('demo_') && ownerEmail) {
+          try {
+            const eid = btoa(`${booking.calendarEventId} ${ownerEmail}`).replace(/=+$/, '');
+            return `https://calendar.google.com/calendar/event?eid=${encodeURIComponent(eid)}`;
+          } catch (_e) {}
+        }
+        const p = booking && booking.slotStartIso ? getJamaicaDateParts(booking.slotStartIso) : null;
+        if (p) {
+          return `https://calendar.google.com/calendar/u/0/r/day/${p.year}/${p.month + 1}/${p.day}`;
+        }
+        return 'https://calendar.google.com/calendar/u/0/r';
+      }
+
+      function createMeetIconSvg(size = 18) {
+        const NS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('width', String(size));
+        svg.setAttribute('height', String(size));
+        svg.setAttribute('viewBox', '0 0 48 48');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('aria-hidden', 'true');
+        const paths = [
+          ['#00832d', 'M26 24l6 6.8 8 5.2V12l-8 5.2z'],
+          ['#0066da', 'M6 34v5c0 1.7 1.3 3 3 3h5l1-6-1-5-8 3z'],
+          ['#e94235', 'M14 6L6 14l8 3 1-5-1-6z'],
+          ['#2684fc', 'M6 14h8v20H6z'],
+          ['#00ac47', 'M40 12v24c0 1.1-.9 2-2 2h-6l-6-7 6-7 8-12z'],
+          ['#ffba00', 'M14 6h18c1.7 0 3 1.3 3 3v7l-9 8-12-10V6z'],
+          ['#00ac47', 'M14 34h12l9 5c0 1.7-1.3 3-3 3H14v-8z']
+        ];
+        paths.forEach(([fill, d]) => {
+          const path = document.createElementNS(NS, 'path');
+          path.setAttribute('fill', fill);
+          path.setAttribute('d', d);
+          svg.appendChild(path);
+        });
+        return svg;
+      }
+
+      /* =======================================================================
+         4. LIVE GAS API LAYER + OPTIONAL DEMO PREVIEW ENGINE
+         ======================================================================= */
+      async function apiCall(action, payload = {}) {
+        if (state.demoMode) {
+          return runDemoApi(action, payload);
+        }
+
+        const body = { action, ...payload };
+        if (state.sessionToken && !body.sessionToken) {
+          body.sessionToken = state.sessionToken;
+        }
+
+        let res;
+        try {
+          res = await fetch(CONFIG.GAS_WEB_APP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(body)
+          });
+        } catch (_netErr) {
+          throw new Error('Network error reaching the Minimalistic Me backend. Verify your internet connection and GAS deployment access ("Anyone").');
+        }
+
+        if (!res.ok) {
+          throw new Error(`Server returned HTTP ${res.status}. Please try again.`);
+        }
+
+        let data;
+        try {
+          data = await res.json();
+        } catch (_parseErr) {
+          throw new Error('Unexpected response from Google Apps Script. Confirm the Web App is deployed as "Execute as: Me" and "Who has access: Anyone".');
+        }
+
+        if (!data || data.ok === false) {
+          if (data && data.code === 'UNAUTHORIZED') {
+            clearSessionLocally();
+            showPompGate();
+          }
+          throw new Error((data && data.message) || 'Action could not be completed.');
+        }
+
+        return data;
+      }
+
+      /* --- Optional Offline Sample Dataset (Strict UI Preview Only) --- */
+      let demoDb = null;
+      function buildDemoDb() {
+        if (demoDb) return demoDb;
+        const today = getTodayInJamaica();
+        const yr = today.year;
+        const makeSlot = (y, m0, d, hrJa) => {
+          const s = new Date(Date.UTC(y, m0, d, hrJa + 5, 0, 0));
+          const e = new Date(s.getTime() + 45 * 60000);
+          return { startIso: s.toISOString(), endIso: e.toISOString() };
+        };
+        const offsetSlot = (daysAhead, hrJa) => {
+          const s = new Date(Date.UTC(today.year, today.month, today.day + daysAhead, hrJa + 5, 0, 0));
+          const e = new Date(s.getTime() + 45 * 60000);
+          return { startIso: s.toISOString(), endIso: e.toISOString() };
+        };
+        const mk = (o) => ({
+          bookingId: o.id,
+          createdAtJa: 'Sample Record (EST)',
+          status: o.status,
+          serviceTitle: o.service,
+          durationMin: 45,
+          slotStartIso: o.slot.startIso,
+          slotEndIso: o.slot.endIso,
+          slotDisplayJa: formatJamaicaShortTime(o.slot.startIso),
+          clientTimezone: o.tz || CONFIG.PRIMARY_TIMEZONE,
+          slotDisplayClient: o.tz && o.tz !== CONFIG.PRIMARY_TIMEZONE ? `Client TZ: ${o.tz}` : '',
+          calendarEventId: `demo_${o.id}`,
+          meetUrl: `https://meet.google.com/mme-${o.id.slice(-3).toLowerCase()}-jm`,
+          clientName: o.name,
+          clientEmail: o.email,
+          clientPhone: o.phone || '',
+          projectName: o.project || '',
+          brandLink: o.brandLink || '',
+          targetAudiences: o.audiences || 'Music & Entertainment Fans',
+          outputUsage: o.usage || 'Both Print & Digital',
+          decisionMaker: o.approver || 'Just Me',
+          projectReadiness: o.readiness || 'Ready to Start Soon',
+          neededByDate: o.neededBy || `${yr + 1}-01-25`,
+          timeline: o.timeline || 'Within 1 Month',
+          assetsReady: o.assets || 'Logo / Brand Files, Photos / Imagery',
+          budget: o.budget || '$950 USD',
+          discoverySource: o.source || 'Instagram',
+          compassSummary: `Clean↔Bold: ${o.c1 || 45}/100 | Classic↔Edgy: ${o.c2 || 60}/100 | B&W↔Colorful: ${o.c3 || 50}/100`,
+          goals: o.goals,
+          adaptiveSummary: o.adaptive || '',
+          inspirationLinks: o.links || [],
+          dossier: { compass: { minimalToMaximal: o.c1 || 45, timelessToDisruptive: o.c2 || 60, monoToVibrant: o.c3 || 50 } },
+          ownerPrepNotes: o.notes || '',
+          reminder24hSent: 'YES',
+          reminder1hSent: 'NO',
+          declineReason: o.declineReason || ''
+        });
+
+        const recent = [
+          mk({ id: 'MME-842190', status: 'CONFIRMED', service: 'Album & Single Covers', slot: offsetSlot(0, 14), tz: 'Europe/London', name: 'Marcus Reid', email: 'marcus@kingstonsound.co.uk', phone: '447700900412', project: 'Midnight Dub EP', brandLink: '@marcussoundja', audiences: 'Music & Entertainment Fans, Youth / Gen-Z & Culture', approver: 'Me + Partner / Team', readiness: 'Ready to Start Soon', budget: '$1,250 USD', source: 'Instagram', c1: 60, c2: 80, c3: 45, adaptive: 'Music Release Type: EP / Mixtape Cover | Platforms: Spotify, Apple Music, Vinyl', links: ['https://www.behance.net/'], goals: 'We are releasing a 6-track roots and modern dub EP next month and need an unmistakable front cover plus back tracklist and streaming canvas adaptation. We want tactile print grain, bold Swiss typography, and clean contrast that reads sharply on both Spotify thumbnails and 12-inch vinyl sleeves.', notes: 'Check @marcussoundja before call. Quote vinyl bleed add-on.' }),
+          mk({ id: 'MME-910422', status: 'CONFIRMED', service: 'Branding Guideline Documents', slot: offsetSlot(1, 11), tz: 'America/Jamaica', name: 'Tashana Brooks', email: 'tashana@gracefulharvest.org', phone: '18765550194', project: 'Graceful Harvest Ministry', brandLink: 'https://gracefulharvest.org', audiences: 'Christians, Community / Family', approver: 'Label / Client / Board', readiness: 'Ready to Start Soon', budget: '$1,800 USD', source: 'Referral', c1: 25, c2: 20, c3: 50, goals: 'Our church and community outreach organization already has a logo, but our flyers, projection slides, and youth event banners look inconsistent every week. We need a complete branding guideline document with clear font pairings, color palettes, logo rules, and social templates so volunteers stay aligned.' }),
+          mk({ id: 'MME-773015', status: 'CONFIRMED', service: 'Poster Designs', slot: offsetSlot(3, 15), tz: 'America/New_York', name: 'Devon Walters', email: 'devon@caribbeancinema.com', phone: '13055550821', project: 'Kingston Film Night', brandLink: '@kingstonfilmnight', audiences: 'Youth / Gen-Z & Culture, Luxury / High-End', readiness: 'Getting Quotes / Comparing', budget: 'Need a Budget Quote', source: 'Google / Web', goals: 'Hosting an outdoor independent short-film showcase in New Kingston and want a collector-grade poster series in both 24x36 print format and vertical Instagram story cuts blending classic film festival minimalism with contemporary Jamaican architectural energy.' }),
+          mk({ id: 'MME-698104', status: 'CONFIRMED', service: 'Box Art & Film Key Art', slot: offsetSlot(5, 10), tz: 'America/Jamaica', name: 'Andre Campbell', email: 'andre@redhillpictures.jm', project: 'Sunline Documentary', audiences: 'Music & Entertainment Fans, Everyday Consumers', usage: 'Digital / Social Only', readiness: 'Ready to Start Soon', budget: '$2,200 USD', source: 'Past Client', goals: 'Finished post-production on our feature-length music documentary and need theatrical key art plus horizontal and vertical streaming thumbnails for festival submissions and YouTube release with dramatic title treatment and billing block typography.' }),
+          mk({ id: 'MME-501112', status: 'COMPLETED', service: 'Poster Designs', slot: makeSlot(yr, 10, 18, 14), name: 'Keisha Grant', email: 'keisha@pulseevents.jm', budget: '$650 USD', source: 'Instagram', audiences: 'Youth / Gen-Z & Culture', goals: 'Completed concert poster campaign for November live showcase with high-contrast red and black print deliverables and social teaser formats across all platforms.' }),
+          mk({ id: 'MME-501089', status: 'COMPLETED', service: 'Album & Single Covers', slot: makeSlot(yr, 10, 6, 11), name: 'Rico Blaze', email: 'rico@islandwavemusic.com', budget: '$950 USD', source: 'Referral', goals: 'Completed single cover art and Spotify canvas package for Q4 dancehall release with custom metallic lettering and photography direction.' }),
+          mk({ id: 'MME-500991', status: 'DECLINED', service: 'Brand Mockups & Visual Identity Assets', slot: makeSlot(yr, 10, 12, 16), name: 'Samir Patel', email: 'samir@fastmerch.co', budget: '$250 USD', source: 'Google / Web', readiness: 'Planning for Later', declineReason: 'At capacity for timeline', goals: 'Requested urgent 48-hour apparel mockup pack for 25 SKUs prior to launch; declined politely due to full studio capacity.' }),
+          mk({ id: 'MME-500845', status: 'COMPLETED', service: 'Branding Guideline Documents', slot: makeSlot(yr, 9, 22, 10), name: 'Nadine Stewart', email: 'nadine@bluemountainroast.jm', budget: '$2,400 USD', source: 'Past Client', audiences: 'Luxury / High-End, Everyday Consumers', goals: 'Full 32-page brand guideline manual covering coffee packaging hierarchy, typography standards, embossing specs, and wholesale presentation decks.' }),
+          mk({ id: 'MME-500790', status: 'COMPLETED', service: 'Poster Designs', slot: makeSlot(yr, 9, 14, 14), name: 'Pastor Micah Bell', email: 'micah@newcovenantja.org', budget: '$550 USD', source: 'Referral', audiences: 'Christians, Community / Family', goals: 'Annual youth revival conference poster series, street banners, and Sunday bulletin graphics built around clean modern Swiss editorial typography.' }),
+          mk({ id: 'MME-500712', status: 'COMPLETED', service: 'Album & Single Covers', slot: makeSlot(yr, 9, 4, 15), name: 'Jada Sterling', email: 'jada@sterlingrecords.com', tz: 'America/Toronto', budget: '$1,100 USD', source: 'Instagram', goals: 'Full album cover artwork and booklet direction for R&B vocalist releasing across Canada and Jamaica with cohesive merch mockups.' }),
+          mk({ id: 'MME-500640', status: 'COMPLETED', service: 'Brand Mockups & Visual Identity Assets', slot: makeSlot(yr, 8, 19, 11), name: 'Chantel Morris', email: 'chantel@solskincare.jm', budget: '$1,400 USD', source: 'Instagram', audiences: 'Luxury / High-End', goals: 'Studio-grade 3D dropper bottle, outer carton, and minimalist editorial flat-lay mockups for an organic Jamaican botanical skincare launch.' })
+        ];
+
+        const archived = [
+          mk({ id: 'MME-400512', status: 'COMPLETED', service: 'Album & Single Covers', slot: makeSlot(yr, 7, 21, 13), name: 'Damian Cole', email: 'damian@yardvibe.jm', budget: '$900 USD', source: 'Instagram', goals: 'Summer mixtape cover design and promotional tracklist cards engineered for streaming and street poster distribution.' }),
+          mk({ id: 'MME-400488', status: 'COMPLETED', service: 'Poster Designs', slot: makeSlot(yr, 7, 8, 10), name: 'Alicia Chen', email: 'alicia@kingstonartweek.com', budget: '$850 USD', source: 'Referral', audiences: 'Luxury / High-End, Youth / Gen-Z & Culture', goals: 'Exhibition gallery poster system and wayfinding print graphics for Kingston Art Week showcasing emerging Caribbean artists.' }),
+          mk({ id: 'MME-400399', status: 'COMPLETED', service: 'Box Art & Film Key Art', slot: makeSlot(yr, 6, 15, 15), name: 'Kevon Richards', email: 'kevon@harborfilms.jm', budget: '$1,950 USD', source: 'Past Client', goals: 'Streaming series key art and episodic thumbnail templates for Caribbean anthology drama distributed internationally.' }),
+          mk({ id: 'MME-400310', status: 'COMPLETED', service: 'Branding Guideline Documents', slot: makeSlot(yr, 5, 11, 11), name: 'Dr. Simone Blake', email: 'simone@apexdentalja.com', budget: '$2,100 USD', source: 'Google / Web', audiences: 'Corporate / Business (B2B)', goals: 'Complete corporate identity guideline book for multi-clinic practice including signage standards, stationery, and digital brand kit.' }),
+          mk({ id: 'MME-400240', status: 'COMPLETED', service: 'Album & Single Covers', slot: makeSlot(yr, 4, 24, 14), name: 'Zion Melody', email: 'zion@rootslegacy.com', tz: 'Europe/London', budget: '$1,050 USD', source: 'Instagram', audiences: 'Music & Entertainment Fans, Christians', goals: 'Gospel-reggae full album cover art and physical CD digipak layout ready for UK and Caribbean print houses.' }),
+          mk({ id: 'MME-400142', status: 'COMPLETED', service: 'Poster Designs', slot: makeSlot(yr, 2, 19, 10), name: 'Sasha Edwards', email: 'sasha@reggaesummit.com', budget: '$1,200 USD', source: 'Referral', goals: 'Headliner festival poster, VIP lanyard passes, and stage screen lockups for spring music festival.' }),
+          mk({ id: 'MME-400088', status: 'COMPLETED', service: 'Brand Mockups & Visual Identity Assets', slot: makeSlot(yr, 1, 12, 14), name: 'Owen Barrett', email: 'owen@islandbrew.jm', budget: '$1,300 USD', source: 'Instagram', audiences: 'Everyday Consumers', goals: 'Craft soda can mockups, 6-pack carrier box visualization, and investor pitch deck graphics for local beverage brand.' }),
+          mk({ id: 'MME-400021', status: 'COMPLETED', service: 'Branding Guideline Documents', slot: makeSlot(yr, 0, 22, 11), name: 'Lydia Foster', email: 'lydia@fosterarch.jm', budget: '$2,600 USD', source: 'Past Client', audiences: 'Corporate / Business (B2B), Luxury / High-End', goals: 'Swiss-inspired architectural studio brand guidelines, typography system, and project portfolio grid templates.' }),
+          mk({ id: 'MME-300914', status: 'COMPLETED', service: 'Album & Single Covers', slot: makeSlot(yr - 1, 10, 15, 14), name: 'Kymani Vance', email: 'kymani@vancemusic.com', budget: '$850 USD', source: 'Instagram', goals: 'Prior-year Q4 single cover design and vinyl label graphics used for year-over-year analytics comparison.' }),
+          mk({ id: 'MME-300820', status: 'COMPLETED', service: 'Poster Designs', slot: makeSlot(yr - 1, 8, 9, 11), name: 'Grace Fellowship', email: 'media@gracefellowship.jm', budget: '$600 USD', source: 'Referral', audiences: 'Christians', goals: 'Prior-year autumn worship conference poster and digital promo suite.' })
+        ];
+
+        demoDb = {
+          generatedAtIso: new Date().toISOString(),
+          dailyEmailQuota: 94,
+          bookings: recent,
+          archivedCount: archived.length,
+          archivedList: archived,
+          services: [
+            { id: 'svc-posters', sortOrder: 1, active: true, title: 'Poster Designs', durationMin: 45, priceLabel: 'Free Consultation', briefTrack: 'poster', description: 'High-impact print and digital posters for events, concerts, campaigns, and exhibitions.' },
+            { id: 'svc-album-covers', sortOrder: 2, active: true, title: 'Album & Single Covers', durationMin: 45, priceLabel: 'Free Consultation', briefTrack: 'album_cover', description: 'Custom cover art engineered for singles, EPs, full albums, mixtapes, and streaming releases.' },
+            { id: 'svc-box-art', sortOrder: 3, active: true, title: 'Box Art & Film Key Art', durationMin: 45, priceLabel: 'Free Consultation', briefTrack: 'box_art', description: 'Distinctive box art and key visuals crafted for movies, series, games, and physical or digital packaging.' },
+            { id: 'svc-branding', sortOrder: 4, active: true, title: 'Branding Guideline Documents', durationMin: 45, priceLabel: 'Free Consultation', briefTrack: 'branding', description: 'Comprehensive brand guidelines defining your logo usage, typography, color system, and visual standards.' },
+            { id: 'svc-mockups', sortOrder: 5, active: true, title: 'Brand Mockups & Visual Identity Assets', durationMin: 45, priceLabel: 'Free Consultation', briefTrack: 'mockups', description: 'Studio-grade presentations of your brand across packaging, apparel, products, and print collateral.' },
+            { id: 'svc-custom', sortOrder: 6, active: true, title: 'Custom / Multi-Deliverable Project', durationMin: 45, priceLabel: 'Free Consultation', briefTrack: 'custom', description: 'Planning a multi-asset campaign or custom creative package? Book this to scope your full project.' }
+          ],
+          availability: {
+            weekdays: {
+              Sunday: { active: false, startTime: '09:00', endTime: '17:00' },
+              Monday: { active: true, startTime: '09:00', endTime: '17:00' },
+              Tuesday: { active: true, startTime: '09:00', endTime: '17:00' },
+              Wednesday: { active: true, startTime: '09:00', endTime: '17:00' },
+              Thursday: { active: true, startTime: '09:00', endTime: '17:00' },
+              Friday: { active: true, startTime: '09:00', endTime: '17:00' },
+              Saturday: { active: false, startTime: '10:00', endTime: '14:00' }
+            },
+            rules: { minNoticeHours: 12, maxWindowDays: 60, bufferMin: 15 },
+            blackoutDates: [
+              { date: `${yr}-12-25`, reason: 'Christmas Day' },
+              { date: `${yr + 1}-01-01`, reason: "New Year's Day" }
+            ]
+          },
+          settings: {
+            senderName: 'Minimalistic Me Design Agency',
+            canSpamAddress: 'Kingston, Jamaica (Update your studio address here)',
+            publicSiteUrl: CONFIG.DEFAULT_PUBLIC_URL,
+            dashboardUrl: `${CONFIG.DEFAULT_PUBLIC_URL}dashboard/`,
+            ownerEmail: 'studio@minimalisticme.com',
+            timezone: CONFIG.PRIMARY_TIMEZONE
+          },
+          auditLog: [
+            { timestampJa: 'Today at 10:14 AM EST', eventType: 'OWNER_LOGIN', actor: 'studio@minimalisticme.com', status: 'SUCCESS', details: 'Unlocked Studio Control Dashboard via POMP.' },
+            { timestampJa: 'Yesterday at 4:28 PM EST', eventType: 'BOOKING_CONFIRMED', actor: 'marcus@kingstonsound.co.uk', status: 'SUCCESS', details: 'MME-842190 · Album & Single Covers' },
+            { timestampJa: 'Yesterday at 2:00 PM EST', eventType: 'REMINDERS_SENT', actor: 'system', status: 'SUCCESS', details: '24h: 2 · 1h: 0' },
+            { timestampJa: '2 days ago at 11:05 AM EST', eventType: 'BOT_BLOCKED', actor: 'public', status: 'REJECTED', details: 'Honeypot triggered on OTP request.' }
+          ]
+        };
+        return demoDb;
+      }
+
+      function cloneDemoSnap(db) {
+        return JSON.parse(JSON.stringify({
+          generatedAtIso: new Date().toISOString(),
+          dailyEmailQuota: db.dailyEmailQuota,
+          bookings: db.bookings,
+          archivedCount: db.archivedCount,
+          services: db.services,
+          availability: db.availability,
+          settings: db.settings
+        }));
+      }
+
+      function runDemoApi(action, payload) {
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            const db = buildDemoDb();
+            if (action === 'getDashboardData') return resolve({ ok: true, dashboard: cloneDemoSnap(db) });
+            if (action === 'getArchivedData') {
+              return resolve(payload.section === 'audit'
+                ? { ok: true, auditLog: db.auditLog.slice() }
+                : { ok: true, archivedBookings: db.archivedList.slice() });
+            }
+            if (action === 'saveBookingNotes') {
+              const t = db.bookings.find((b) => b.bookingId === payload.bookingId) || db.archivedList.find((b) => b.bookingId === payload.bookingId);
+              if (t) t.ownerPrepNotes = sanitizePlainText(payload.notes, true);
+              return resolve({ ok: true, dashboard: cloneDemoSnap(db) });
+            }
+            if (action === 'markBookingCompleted') {
+              const t = db.bookings.find((b) => b.bookingId === payload.bookingId);
+              if (t) t.status = 'COMPLETED';
+              return resolve({ ok: true, dashboard: cloneDemoSnap(db) });
+            }
+            if (action === 'declineBooking') {
+              const t = db.bookings.find((b) => b.bookingId === payload.bookingId);
+              if (t) {
+                t.status = 'DECLINED';
+                t.declineReason = sanitizePlainText(payload.reason, true);
+              }
+              return resolve({ ok: true, dashboard: cloneDemoSnap(db) });
+            }
+            if (action === 'updateAvailability') {
+              db.availability = JSON.parse(JSON.stringify(payload.availability));
+              return resolve({ ok: true, dashboard: cloneDemoSnap(db) });
+            }
+            if (action === 'updateServices') {
+              db.services = payload.services.map((s, idx) => ({ ...s, sortOrder: idx + 1 }));
+              return resolve({ ok: true, dashboard: cloneDemoSnap(db) });
+            }
+            if (action === 'updateStudioSettings') {
+              db.settings = { ...db.settings, ...payload.settings };
+              db.settings.dashboardUrl = `${db.settings.publicSiteUrl.replace(/\/?$/, '/')}dashboard/`;
+              return resolve({ ok: true, dashboard: cloneDemoSnap(db) });
+            }
+            resolve({ ok: true });
+          }, 120);
+        });
+      }
+
+      /* =======================================================================
+         5. POMP AUTHENTICATION & CROSS-TAB AUTO-INJECTION PROTOCOL
+         ======================================================================= */
+      function extractPinFromUrl() {
+        // Supports /dashboard/?pin=123456 AND fallback #studio?pin=123456
+        const searchParams = new URLSearchParams(window.location.search);
+        let candidate = String(searchParams.get('pin') || '').replace(/\D/g, '');
+        if (candidate.length === 6) return candidate;
+
+        const hash = window.location.hash || '';
+        const qIdx = hash.indexOf('?');
+        if (qIdx !== -1) {
+          const hashParams = new URLSearchParams(hash.slice(qIdx + 1));
+          candidate = String(hashParams.get('pin') || '').replace(/\D/g, '');
+          if (candidate.length === 6) return candidate;
+        }
+        return null;
+      }
+
+      function scrubPinFromUrlBar() {
+        try {
+          history.replaceState(null, '', window.location.pathname);
+        } catch (_e) {}
+      }
+
+      function setupCrossTabRelayListener() {
+        const receiveRelayedPin = (pin, relayId) => {
+          if (state.sessionToken || state.demoMode) return;
+          if (!pin || pin.length !== 6) return;
+
+          if (state.broadcastChannel) {
+            state.broadcastChannel.postMessage({ type: 'MME_PIN_ACK', relayId });
+          }
+          try {
+            localStorage.setItem(`${STORAGE.RELAY_KEY}_ack`, JSON.stringify({ relayId, ts: Date.now() }));
+            setTimeout(() => localStorage.removeItem(`${STORAGE.RELAY_KEY}_ack`), 400);
+          } catch (_e) {}
+
+          const inputs = document.querySelectorAll('.pomp-digit-input');
+          pin.split('').forEach((ch, idx) => { if (inputs[idx]) inputs[idx].value = ch; });
+          showToast('Magic PIN auto-injected from your email link — unlocking...', 'POMP RELAY');
+          submitOwnerPompPin(pin);
+        };
+
+        if (typeof BroadcastChannel !== 'undefined') {
+          state.broadcastChannel = new BroadcastChannel(STORAGE.CHANNEL);
+          state.broadcastChannel.addEventListener('message', (evt) => {
+            if (evt.data && evt.data.type === 'MME_PIN_RELAY') {
+              receiveRelayedPin(evt.data.pin, evt.data.relayId);
+            }
+          });
+        }
+
+        window.addEventListener('storage', (evt) => {
+          if (evt.key === STORAGE.RELAY_KEY && evt.newValue) {
+            try {
+              const msg = JSON.parse(evt.newValue);
+              if (msg && msg.pin) receiveRelayedPin(msg.pin, msg.relayId);
+            } catch (_e) {}
+          }
+        });
+      }
+
+      function runRelayTabHandshake(pin) {
+        scrubPinFromUrlBar();
+        const relayId = `rel_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        let acked = false;
+
+        const onAck = () => {
+          if (acked) return;
+          acked = true;
+          document.getElementById('studio-pomp-gate').classList.add('hidden');
+          document.getElementById('studio-shell').classList.add('hidden');
+          document.getElementById('studio-relay-view').classList.remove('hidden');
+          setTimeout(() => { try { window.close(); } catch (_e) {} }, 350);
+        };
+
+        let tempCh = null;
+        if (typeof BroadcastChannel !== 'undefined') {
+          tempCh = new BroadcastChannel(STORAGE.CHANNEL);
+          tempCh.addEventListener('message', (evt) => {
+            if (evt.data && evt.data.type === 'MME_PIN_ACK' && evt.data.relayId === relayId) onAck();
+          });
+          tempCh.postMessage({ type: 'MME_PIN_RELAY', pin, relayId });
+        }
+
+        const storageAck = (evt) => {
+          if (evt.key === `${STORAGE.RELAY_KEY}_ack` && evt.newValue) {
+            try {
+              const parsed = JSON.parse(evt.newValue);
+              if (parsed && parsed.relayId === relayId) onAck();
+            } catch (_e) {}
+          }
+        };
+        window.addEventListener('storage', storageAck);
+
+        try {
+          localStorage.setItem(STORAGE.RELAY_KEY, JSON.stringify({ pin, relayId, ts: Date.now() }));
+          setTimeout(() => localStorage.removeItem(STORAGE.RELAY_KEY), 300);
+        } catch (_e) {}
+
+        // Wait 250ms for an existing open /dashboard tab; otherwise unlock right here
+        setTimeout(() => {
+          window.removeEventListener('storage', storageAck);
+          if (tempCh) tempCh.close();
+          if (!acked) {
+            showPompGate();
+            const inputs = document.querySelectorAll('.pomp-digit-input');
+            pin.split('').forEach((ch, idx) => { if (inputs[idx]) inputs[idx].value = ch; });
+            submitOwnerPompPin(pin);
+          }
+        }, 250);
+      }
+
+      function showPompGate() {
+        document.getElementById('studio-relay-view').classList.add('hidden');
+        document.getElementById('studio-shell').classList.add('hidden');
+        document.getElementById('studio-pomp-gate').classList.remove('hidden');
+        document.getElementById('pomp-error-msg').classList.add('hidden');
+      }
+
+      function showDashboardShell() {
+        document.getElementById('studio-relay-view').classList.add('hidden');
+        document.getElementById('studio-pomp-gate').classList.add('hidden');
+        document.getElementById('studio-shell').classList.remove('hidden');
+        document.getElementById('demo-mode-banner').classList.toggle('hidden', !state.demoMode);
+        hydrateDashboardViews();
+      }
+
+      function clearSessionLocally() {
+        state.sessionToken = null;
+        state.snapshot = null;
+        state.archivedBookings = [];
+        state.archivedLoaded = false;
+        state.auditLog = [];
+        state.auditLoaded = false;
+        try {
+          sessionStorage.removeItem(STORAGE.TOKEN);
+          sessionStorage.removeItem(STORAGE.SNAP);
+        } catch (_e) {}
+      }
+
+      function persistSnapshotLocally(snap) {
+        state.snapshot = snap;
+        if (!state.demoMode) {
+          try { sessionStorage.setItem(STORAGE.SNAP, JSON.stringify(snap)); } catch (_e) {}
+        }
+      }
+
+      async function syncDashboard(showFeedback = false) {
+        const t0 = performance.now();
+        try {
+          const res = await apiCall('getDashboardData');
+          if (res && res.dashboard) {
+            persistSnapshotLocally(res.dashboard);
+            hydrateDashboardViews();
+            const ms = Math.round(performance.now() - t0);
+            document.getElementById('studio-sync-meta').textContent = state.demoMode
+              ? `Demo Preview Mode · Synced in ${ms}ms`
+              : `Jamaica Time (EST) · Live Sync in ${ms}ms`;
+            if (showFeedback) showToast(`Synced studio data in ${ms}ms.`, 'SYNCED');
+          }
+        } catch (err) {
+          if (showFeedback) showToast(err.message || 'Could not sync dashboard.', 'SYNC ERROR');
+        }
+      }
+
+      async function submitOwnerPompPin(pin) {
+        const cleanPin = String(pin || '').replace(/\D/g, '');
+        if (cleanPin.length !== 6) return;
+
+        const btn = document.getElementById('btn-verify-pomp');
+        const lbl = document.getElementById('btn-verify-pomp-label');
+        const errEl = document.getElementById('pomp-error-msg');
+        btn.disabled = true;
+        lbl.textContent = 'Unlocking...';
+        errEl.classList.add('hidden');
+
+        const t0 = performance.now();
+        try {
+          state.demoMode = false;
+          const res = await apiCall('verifyOwnerPomp', { pin: cleanPin });
+          state.sessionToken = res.sessionToken;
+          try { sessionStorage.setItem(STORAGE.TOKEN, res.sessionToken); } catch (_e) {}
+          persistSnapshotLocally(res.dashboard);
+          if (state.pompTimerId) clearInterval(state.pompTimerId);
+
+          showDashboardShell();
+          const ms = Math.round(performance.now() - t0);
+          document.getElementById('studio-sync-meta').textContent = `Jamaica Time (EST) · Unlocked & loaded in ${ms}ms`;
+        } catch (err) {
+          errEl.textContent = err.message || 'Invalid or expired Magic PIN.';
+          errEl.classList.remove('hidden');
+          document.querySelectorAll('.pomp-digit-input').forEach((inp) => { inp.value = ''; });
+          const first = document.querySelector('.pomp-digit-input');
+          if (first) first.focus();
+        } finally {
+          lbl.textContent = 'Unlock Studio Control';
+          syncPompBtnState();
+        }
+      }
+
+      function syncPompBtnState() {
+        const code = Array.from(document.querySelectorAll('.pomp-digit-input')).map((i) => i.value.trim()).join('');
+        document.getElementById('btn-verify-pomp').disabled = code.length !== 6;
+      }
+
+      /* =======================================================================
+         6. MASTER VIEW ROUTING & HYDRATION
+         ======================================================================= */
+      function getAllBookings() {
+        const recent = (state.snapshot && state.snapshot.bookings) || [];
+        const seen = new Set(recent.map((b) => b.bookingId));
+        const merged = recent.slice();
+        state.archivedBookings.forEach((b) => {
+          if (!seen.has(b.bookingId)) {
+            seen.add(b.bookingId);
+            merged.push(b);
+          }
+        });
+        return merged;
+      }
+
+      function hydrateDashboardViews() {
+        if (!state.snapshot) return;
+        const snap = state.snapshot;
+
+        // Update public booking page links if configured
+        const pubUrl = (snap.settings && snap.settings.publicSiteUrl) || '../';
+        document.getElementById('link-header-public').href = pubUrl;
+
+        // Populate Call Sheet service dropdown
+        const svcSelect = document.getElementById('cs-service-filter');
+        const prevSvc = svcSelect.value;
+        clearNode(svcSelect);
+        svcSelect.appendChild(el('option', '', 'All Design Services')).value = 'ALL';
+        (snap.services || []).forEach((s) => {
+          const opt = el('option', '', s.title);
+          opt.value = s.title;
+          svcSelect.appendChild(opt);
+        });
+        svcSelect.value = prevSvc || 'ALL';
+
+        renderCallSheetTab();
+        if (state.activeTab === 'analytics') renderAnalyticsTab();
+        if (state.activeTab === 'availability') renderAvailabilityTab();
+        if (state.activeTab === 'services') renderServicesTab();
+        if (state.activeTab === 'settings') renderSettingsTab();
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.studio-tab-btn').forEach((btn) => {
+          const active = btn.dataset.studioTab === tabName;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        document.querySelectorAll('.studio-panel').forEach((panel) => {
+          panel.classList.toggle('is-active', panel.id === `studio-panel-${tabName}`);
+        });
+
+        if (tabName === 'callsheet') renderCallSheetTab();
+        if (tabName === 'analytics') renderAnalyticsTab();
+        if (tabName === 'availability') renderAvailabilityTab();
+        if (tabName === 'services') renderServicesTab();
+        if (tabName === 'settings') renderSettingsTab();
+      }
+
+      /* =======================================================================
+         7. TAB 01: STUDIO CALL SHEET, DOSSIERS, NOTES, PRINT PDF & CANCEL
+         ======================================================================= */
+      function renderCallSheetTab() {
+        const snap = state.snapshot;
+        if (!snap) return;
+
+        const nowMs = Date.now();
+        const todayJaKey = getTodayInJamaica().key;
+        const recent = snap.bookings || [];
+        const upcomingAll = recent
+          .filter((b) => b.status === 'CONFIRMED' && new Date(b.slotStartIso).getTime() >= nowMs - 45 * 60000)
+          .sort((a, b) => new Date(a.slotStartIso) - new Date(b.slotStartIso));
+
+        const todayCount = upcomingAll.filter((b) => {
+          const p = getJamaicaDateParts(b.slotStartIso);
+          return p && p.key === todayJaKey;
+        }).length;
+
+        const readyCount = upcomingAll.filter((b) => /ready to start/i.test(b.projectReadiness || '')).length;
+        const upcomingPipeline = upcomingAll.reduce((sum, b) => sum + (parseBudgetUsdNumber(b.budget) || 0), 0);
+
+        document.getElementById('tab-badge-upcoming').textContent = `(${upcomingAll.length})`;
+        document.getElementById('cs-kpi-upcoming').textContent = String(upcomingAll.length);
+        document.getElementById('cs-kpi-today-sub').textContent = `${todayCount} scheduled today (Jamaica)`;
+        document.getElementById('cs-kpi-ready').textContent = String(readyCount);
+        document.getElementById('cs-kpi-pipeline-mini').textContent = `Upcoming est. pipeline: $${upcomingPipeline.toLocaleString('en-US')} USD`;
+        document.getElementById('cs-kpi-quota').textContent = snap.dailyEmailQuota !== undefined ? String(snap.dailyEmailQuota) : '—';
+
+        const nextMeetEl = document.getElementById('cs-kpi-next-meet');
+        if (upcomingAll.length > 0) {
+          const next = upcomingAll[0];
+          document.getElementById('cs-kpi-next-time').textContent = formatJamaicaShortTime(next.slotStartIso);
+          document.getElementById('cs-kpi-next-client').textContent = `${next.clientName} · ${next.serviceTitle}`;
+          const safeMeet = normalizeAndValidateHttpsUrl(next.meetUrl);
+          if (safeMeet.valid) {
+            nextMeetEl.href = safeMeet.normalized;
+            nextMeetEl.classList.remove('hidden');
+          } else {
+            nextMeetEl.classList.add('hidden');
+          }
+        } else {
+          document.getElementById('cs-kpi-next-time').textContent = 'Calendar Clear';
+          document.getElementById('cs-kpi-next-client').textContent = 'No upcoming calls right now';
+          nextMeetEl.classList.add('hidden');
+        }
+
+        // Filter list according to active subtab
+        let list = [];
+        if (state.csFilter === 'upcoming') {
+          list = upcomingAll.slice();
+        } else if (state.csFilter === 'today') {
+          const cutoff = nowMs + 48 * 3600000;
+          list = upcomingAll.filter((b) => new Date(b.slotStartIso).getTime() <= cutoff);
+        } else if (state.csFilter === 'unprepped') {
+          list = upcomingAll.filter((b) => !String(b.ownerPrepNotes || '').trim());
+        } else if (state.csFilter === 'completed') {
+          list = recent.filter((b) => b.status === 'COMPLETED' || (b.status === 'CONFIRMED' && new Date(b.slotStartIso).getTime() < nowMs - 45 * 60000));
+        } else if (state.csFilter === 'declined') {
+          list = recent.filter((b) => b.status === 'DECLINED');
+        } else if (state.csFilter === 'archived') {
+          list = state.archivedBookings.slice();
+        }
+
+        const q = state.csSearch.trim().toLowerCase();
+        if (q) {
+          list = list.filter((b) =>
+            `${b.bookingId} ${b.clientName} ${b.clientEmail} ${b.projectName} ${b.serviceTitle}`.toLowerCase().includes(q)
+          );
+        }
+        if (state.csService !== 'ALL') {
+          list = list.filter((b) => b.serviceTitle === state.csService);
+        }
+        if (state.csReadiness !== 'ALL') {
+          list = list.filter((b) => b.projectReadiness === state.csReadiness);
+        }
+
+        // Sort
+        if (state.csSort === 'DATE_DESC') {
+          list.sort((a, b) => new Date(b.slotStartIso) - new Date(a.slotStartIso));
+        } else if (state.csSort === 'BUDGET_DESC') {
+          list.sort((a, b) => (parseBudgetUsdNumber(b.budget) || -1) - (parseBudgetUsdNumber(a.budget) || -1));
+        } else {
+          list.sort((a, b) => new Date(a.slotStartIso) - new Date(b.slotStartIso));
+        }
+
+        const container = document.getElementById('cs-bookings-list');
+        clearNode(container);
+
+        if (state.csFilter === 'archived' && !state.archivedLoaded) {
+          const loadBox = el('div', 'mme-frame p-8 text-center space-y-3');
+          loadBox.appendChild(el('div', 'font-display font-extrabold text-xl text-black', `${snap.archivedCount || 0} Archived Bookings Available`));
+          loadBox.appendChild(el('p', 'text-xs text-[#666662] m-0', 'Older bookings (>90 days) load on demand so your Dashboard opens in under 1 second.'));
+          const loadBtn = el('button', 'mme-pill-btn mme-pill-primary text-xs mt-2', 'Load Archived Bookings');
+          loadBtn.type = 'button';
+          loadBtn.addEventListener('click', loadArchivedBookings);
+          loadBox.appendChild(loadBtn);
+          container.appendChild(loadBox);
+          return;
+        }
+
+        if (list.length === 0) {
+          const empty = el('div', 'mme-frame p-10 text-center');
+          empty.appendChild(el('div', 'font-label text-[10px] text-[#FF0000] mb-1', 'STUDIO CALL SHEET'));
+          empty.appendChild(el('div', 'font-display font-extrabold text-xl text-black', 'No bookings match this view.'));
+          empty.appendChild(el('p', 'text-xs text-[#666662] mt-1 mb-0', 'Try another subtab or clear your search/filter criteria.'));
+          container.appendChild(empty);
+          return;
+        }
+
+        const ownerEmail = (snap.settings && snap.settings.ownerEmail) || '';
+
+        list.forEach((b) => {
+          const card = el('article', 'mme-frame p-5 sm:p-6 relative');
+          const statusClass =
+            b.status === 'CONFIRMED' ? 'stamp-confirmed' :
+            b.status === 'DECLINED' ? 'stamp-declined' : 'stamp-completed';
+
+          // Card Header Row
+          const topRow = el('div', 'flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#E2E2E0]');
+          const leftTop = el('div', 'min-w-0');
+          const metaLine = el('div', 'flex flex-wrap items-center gap-2 mb-1.5');
+          metaLine.appendChild(el('span', `studio-status-stamp ${statusClass}`, b.status));
+          metaLine.appendChild(el('span', 'font-mono text-xs font-bold text-[#666662] tabular-nums', b.bookingId));
+          if (b.projectReadiness) {
+            metaLine.appendChild(el('span', 'font-label text-[9px] font-bold text-[#FF0000]', `· ${b.projectReadiness}`));
+          }
+          leftTop.appendChild(metaLine);
+          leftTop.appendChild(el('h3', 'font-display font-extrabold text-xl sm:text-2xl text-black leading-tight m-0', `${b.clientName} — ${b.serviceTitle}`));
+
+          const subParts = [b.projectName, b.brandLink, b.clientEmail].filter(Boolean);
+          leftTop.appendChild(el('div', 'text-xs text-[#666662] mt-1', subParts.join(' · ')));
+          topRow.appendChild(leftTop);
+
+          const rightTop = el('div', 'sm:text-right shrink-0');
+          rightTop.appendChild(el('div', 'font-display font-extrabold text-sm sm:text-base text-black tabular-nums', b.slotDisplayJa || formatJamaicaShortTime(b.slotStartIso)));
+          if (b.slotDisplayClient) {
+            rightTop.appendChild(el('div', 'text-[11px] font-semibold text-[#FF0000] tabular-nums mt-0.5', b.slotDisplayClient));
+          }
+          rightTop.appendChild(
+            el(
+              'div',
+              'font-label text-[9px] text-[#666662] mt-1 tabular-nums',
+              `REMINDERS — 24H: ${b.reminder24hSent || 'NO'} · 1H: ${b.reminder1hSent || 'NO'}`
+            )
+          );
+          topRow.appendChild(rightTop);
+          card.appendChild(topRow);
+
+          // MVI First-Meeting Prep Strip
+          const mviGrid = el('div', 'grid grid-cols-2 sm:grid-cols-4 gap-3 py-4 border-b border-[#E2E2E0] text-xs');
+          const addCell = (lbl, val, red = false) => {
+            const c = el('div');
+            c.appendChild(el('div', 'font-label text-[9px] text-[#666662] mb-0.5', lbl));
+            c.appendChild(el('div', `font-bold truncate ${red ? 'text-[#FF0000]' : 'text-[#0A0A0A]'}`, val || 'Not specified'));
+            mviGrid.appendChild(c);
+          };
+          addCell('EST. BUDGET', b.budget, true);
+          addCell('NEEDED BY', b.neededByDate || b.timeline);
+          addCell('TARGET AUDIENCE', b.targetAudiences);
+          addCell('FINAL APPROVAL', b.decisionMaker);
+          card.appendChild(mviGrid);
+
+          // Project Goals Excerpt
+          card.appendChild(el('p', 'text-xs text-[#4A4A46] leading-relaxed my-4 line-clamp-2', b.goals || 'No project brief provided.'));
+
+          if (b.ownerPrepNotes) {
+            const noteBar = el('div', 'bg-[#F7F7F5] px-3 py-2 text-[11px] text-[#0A0A0A] mb-4');
+            noteBar.style.borderLeft = '3px solid #FFDA00';
+            noteBar.appendChild(el('strong', 'font-label text-[9px] mr-2', 'STUDIO NOTE:'));
+            noteBar.appendChild(document.createTextNode(b.ownerPrepNotes));
+            card.appendChild(noteBar);
+          }
+
+          if (b.status === 'DECLINED' && b.declineReason) {
+            const decBar = el('div', 'bg-[#F7F7F5] px-3 py-2 text-[11px] text-[#FF0000] mb-4');
+            decBar.style.borderLeft = '3px solid #FF0000';
+            decBar.appendChild(el('strong', 'font-label text-[9px] mr-2', 'CANCELLED REASON:'));
+            decBar.appendChild(document.createTextNode(b.declineReason));
+            card.appendChild(decBar);
+          }
+
+          // Action Controls Row
+          const actions = el('div', 'flex flex-wrap items-center justify-between gap-2.5 pt-2');
+          const leftBtns = el('div', 'flex flex-wrap items-center gap-2');
+
+          const btnDossier = el('button', 'mme-pill-btn mme-pill-primary text-xs min-h-[40px] py-2 px-4', 'View Full Brief & Notes');
+          btnDossier.type = 'button';
+          btnDossier.addEventListener('click', () => openDossierModal(b));
+          leftBtns.appendChild(btnDossier);
+
+          if (b.status === 'CONFIRMED' && b.meetUrl) {
+            const safeMeet = normalizeAndValidateHttpsUrl(b.meetUrl);
+            if (safeMeet.valid) {
+              const meetA = el('a', 'mme-pill-btn mme-pill-yellow text-xs min-h-[40px] py-2 px-4');
+              meetA.href = safeMeet.normalized;
+              meetA.target = '_blank';
+              meetA.rel = 'noopener noreferrer';
+              meetA.appendChild(createMeetIconSvg(16));
+              meetA.appendChild(el('span', '', 'Join Google Meet'));
+              leftBtns.appendChild(meetA);
+            }
+          }
+
+          const gcalLink = el('a', 'mme-segment-btn text-[10px] font-label font-bold border-[#0A0A0A] min-h-[40px] py-2 px-3', 'GOOGLE CALENDAR ↗');
+          gcalLink.href = buildGoogleCalendarEventUrl(b, ownerEmail);
+          gcalLink.target = '_blank';
+          gcalLink.rel = 'noopener noreferrer';
+          leftBtns.appendChild(gcalLink);
+
+          actions.appendChild(leftBtns);
+
+          const rightBtns = el('div', 'flex flex-wrap items-center gap-2');
+          if (b.status === 'CONFIRMED') {
+            const btnDone = el('button', 'mme-segment-btn text-[10px] font-label font-bold min-h-[40px] py-2 px-3', 'MARK COMPLETED ✓');
+            btnDone.type = 'button';
+            btnDone.addEventListener('click', () => handleMarkCompleted(b.bookingId, btnDone));
+            rightBtns.appendChild(btnDone);
+
+            const btnCancel = el('button', 'mme-segment-btn text-[10px] font-label font-bold text-[#FF0000] border-[#FF0000] hover:bg-[#FF0000] hover:text-white min-h-[40px] py-2 px-3', 'CANCEL / DECLINE');
+            btnCancel.type = 'button';
+            btnCancel.addEventListener('click', () => openDeclineModal(b));
+            rightBtns.appendChild(btnCancel);
+          }
+          actions.appendChild(rightBtns);
+
+          card.appendChild(actions);
+          container.appendChild(card);
+        });
+      }
+
+      async function loadArchivedBookings() {
+        try {
+          showToast('Loading archived bookings (>90 days)...', 'ARCHIVE');
+          const res = await apiCall('getArchivedData', { section: 'bookings' });
+          state.archivedBookings = res.archivedBookings || [];
+          state.archivedLoaded = true;
+          renderCallSheetTab();
+          if (state.activeTab === 'analytics') renderAnalyticsTab();
+          showToast(`Loaded ${state.archivedBookings.length} archived records.`, 'ARCHIVE READY');
+        } catch (err) {
+          showToast(err.message || 'Could not load archive.', 'ARCHIVE ERROR');
+        }
+      }
+
+      async function handleMarkCompleted(bookingId, btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'SAVING...';
+        try {
+          const res = await apiCall('markBookingCompleted', { bookingId });
+          if (res.dashboard) persistSnapshotLocally(res.dashboard);
+          hydrateDashboardViews();
+          showToast(`Booking ${bookingId} marked as completed.`, 'COMPLETED');
+        } catch (err) {
+          showToast(err.message || 'Could not update booking.', 'ERROR');
+          btnEl.disabled = false;
+          btnEl.textContent = 'MARK COMPLETED ✓';
+        }
+      }
+
+      /* --- Client Brief Dossier Modal + Private Notes + PDF + Copy --- */
+      function openDossierModal(b) {
+        state.activeDossierBooking = b;
+        const ownerEmail = (state.snapshot && state.snapshot.settings && state.snapshot.settings.ownerEmail) || '';
+
+        document.getElementById('modal-dossier-ref').textContent = `${b.bookingId} · ${b.status}`;
+        document.getElementById('modal-dossier-title').textContent = `${b.clientName} — ${b.serviceTitle}`;
+        document.getElementById('modal-dossier-sub').textContent = b.slotDisplayJa + (b.slotDisplayClient ? ` | ${b.slotDisplayClient}` : '');
+
+        const body = document.getElementById('modal-dossier-body');
+        clearNode(body);
+
+        // Quick Toolbar
+        const tools = el('div', 'flex flex-wrap items-center gap-2 pb-4 border-b border-[#E2E2E0]');
+
+        const btnPdf = el('button', 'mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A]', 'PRINT / SAVE PDF');
+        btnPdf.type = 'button';
+        btnPdf.addEventListener('click', () => printClientDossier(b));
+        tools.appendChild(btnPdf);
+
+        const btnCopy = el('button', 'mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A]', 'COPY BRIEF');
+        btnCopy.type = 'button';
+        btnCopy.addEventListener('click', () => {
+          showToast(copyTextSafe(buildPlainTextBrief(b)) ? 'Full client brief copied to clipboard.' : 'Could not copy automatically.', 'CLIPBOARD');
+        });
+        tools.appendChild(btnCopy);
+
+        const gcalA = el('a', 'mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A]', 'GOOGLE CALENDAR ↗');
+        gcalA.href = buildGoogleCalendarEventUrl(b, ownerEmail);
+        gcalA.target = '_blank';
+        gcalA.rel = 'noopener noreferrer';
+        tools.appendChild(gcalA);
+
+        if (b.clientPhone) {
+          const waA = el('a', 'mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A]', 'WHATSAPP ↗');
+          waA.href = `https://wa.me/${sanitizeDigitsOnly(b.clientPhone, 15)}`;
+          waA.target = '_blank';
+          waA.rel = 'noopener noreferrer';
+          tools.appendChild(waA);
+        }
+
+        const mailA = el('a', 'mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A]', 'EMAIL CLIENT');
+        mailA.href = `mailto:${encodeURIComponent(b.clientEmail)}`;
+        tools.appendChild(mailA);
+
+        body.appendChild(tools);
+
+        // Two-Column Metadata Grid
+        const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 gap-4');
+        const addLine = (parent, lbl, val, isUrl = false) => {
+          const row = el('div', 'flex justify-between gap-3 border-b border-[#E2E2E0] pb-1.5');
+          row.appendChild(el('span', 'text-[#666662] shrink-0', lbl));
+          if (isUrl) {
+            const a = el('a', 'font-semibold text-[#0A0A0A] underline hover:text-[#FF0000] truncate text-right', val);
+            a.href = val;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            row.appendChild(a);
+          } else {
+            row.appendChild(el('span', 'font-semibold text-[#0A0A0A] text-right', val || '—'));
+          }
+          parent.appendChild(row);
+        };
+
+        const cBox = el('div', 'mme-paper-surface p-4 text-xs space-y-1.5');
+        cBox.appendChild(el('div', 'font-label text-[10px] font-bold text-[#0A0A0A] mb-2', 'CLIENT & PROJECT'));
+        addLine(cBox, 'Email', b.clientEmail);
+        addLine(cBox, 'Phone', b.clientPhone || 'Not provided');
+        addLine(cBox, 'Brand / Project', b.projectName || 'Not provided');
+        addLine(cBox, 'Brand Link', b.brandLink || 'Not provided', /^https:\/\//i.test(b.brandLink || ''));
+        addLine(cBox, 'Heard Via', b.discoverySource || 'Not specified');
+        addLine(cBox, 'Client Timezone', b.clientTimezone || CONFIG.PRIMARY_TIMEZONE);
+        grid.appendChild(cBox);
+
+        const mBox = el('div', 'mme-paper-surface p-4 text-xs space-y-1.5');
+        mBox.appendChild(el('div', 'font-label text-[10px] font-bold text-[#0A0A0A] mb-2', 'FIRST-MEETING MVI'));
+        addLine(mBox, 'Estimated Budget', b.budget);
+        addLine(mBox, 'Readiness', b.projectReadiness);
+        addLine(mBox, 'Final Approval', b.decisionMaker);
+        addLine(mBox, 'Needed By', `${b.neededByDate || 'Flexible'} (${b.timeline || '—'})`);
+        addLine(mBox, 'Target Audience', b.targetAudiences);
+        addLine(mBox, 'Output Usage', b.outputUsage);
+        addLine(mBox, 'Assets Ready', b.assetsReady);
+        grid.appendChild(mBox);
+        body.appendChild(grid);
+
+        // Brand Aesthetic Compass Visual Bars
+        const compass = (b.dossier && b.dossier.compass) || {};
+        const compBox = el('div', 'border border-[#E2E2E0] p-4 space-y-3');
+        compBox.appendChild(el('div', 'font-label text-[10px] font-bold text-[#0A0A0A]', 'BRAND AESTHETIC COMPASS'));
+        if (compass.minimalToMaximal !== undefined) {
+          [
+            ['Clean & Simple ↔ Bold & Detailed', compass.minimalToMaximal],
+            ['Classic & Elegant ↔ Edgy & Street', compass.timelessToDisruptive],
+            ['Black & White / Soft ↔ Bright & Colorful', compass.monoToVibrant]
+          ].forEach(([lbl, val]) => {
+            const item = el('div');
+            const head = el('div', 'flex justify-between text-[11px] font-semibold mb-1');
+            head.appendChild(el('span', 'text-[#4A4A46]', lbl));
+            head.appendChild(el('span', 'font-display font-extrabold text-[#FF0000] tabular-nums', `${val} / 100`));
+            const trk = el('div', 'w-full h-2 bg-[#F7F7F5] border border-[#E2E2E0]');
+            const bar = el('div', 'h-full bg-[#0A0A0A]');
+            bar.style.width = `${Math.max(0, Math.min(100, Number(val) || 0))}%`;
+            trk.appendChild(bar);
+            item.appendChild(head);
+            item.appendChild(trk);
+            compBox.appendChild(item);
+          });
+        } else {
+          compBox.appendChild(el('div', 'text-xs text-[#4A4A46]', b.compassSummary || 'Not recorded'));
+        }
+        body.appendChild(compBox);
+
+        // Adaptive Specs + Project Goals + Links
+        if (b.adaptiveSummary) {
+          const adBox = el('div', 'mme-paper-surface p-4 text-xs');
+          adBox.appendChild(el('div', 'font-label text-[10px] font-bold text-[#0A0A0A] mb-1.5', 'SPECIALTY SPECIFICATIONS'));
+          adBox.appendChild(el('div', 'text-[#333330] leading-relaxed', b.adaptiveSummary));
+          body.appendChild(adBox);
+        }
+
+        const goalsBox = el('div', 'border border-[#0A0A0A] p-4 bg-white');
+        goalsBox.appendChild(el('div', 'font-label text-[10px] font-bold text-[#FF0000] mb-2', 'PROJECT SCOPE & GOALS'));
+        goalsBox.appendChild(el('p', 'text-xs sm:text-sm text-[#0A0A0A] leading-relaxed whitespace-pre-wrap m-0', b.goals || '—'));
+        body.appendChild(goalsBox);
+
+        if (Array.isArray(b.inspirationLinks) && b.inspirationLinks.length > 0) {
+          const refBox = el('div', 'mme-paper-surface p-4 text-xs space-y-1.5');
+          refBox.appendChild(el('div', 'font-label text-[10px] font-bold text-[#0A0A0A] mb-1', 'VISUAL REFERENCES'));
+          b.inspirationLinks.forEach((rawUrl) => {
+            const check = normalizeAndValidateHttpsUrl(rawUrl);
+            if (check.valid) {
+              const a = el('a', 'block underline text-[#0A0A0A] hover:text-[#FF0000] truncate', check.normalized);
+              a.href = check.normalized;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              refBox.appendChild(a);
+            }
+          });
+          body.appendChild(refBox);
+        }
+
+        // Private Studio Prep Notes
+        const notesBox = el('div', 'bg-[#0A0A0A] text-white p-5 space-y-3');
+        notesBox.appendChild(el('div', 'font-label text-[10px] text-[#FFDA00]', 'PRIVATE STUDIO PREP / CALL NOTES'));
+        const ta = el('textarea', 'w-full bg-white text-[#0A0A0A] p-3 text-xs border border-white/20 outline-none resize-y');
+        ta.rows = 3;
+        ta.maxLength = 1500;
+        ta.placeholder = 'Write private quote ideas, discovery call takeaways, or action items (never sent to client)...';
+        ta.value = b.ownerPrepNotes || '';
+        notesBox.appendChild(ta);
+
+        const nFoot = el('div', 'flex flex-wrap items-center justify-between gap-3');
+        nFoot.appendChild(el('span', 'text-[11px] text-white/60', 'Persisted directly to your Google Sheet & RAM cache.'));
+        const saveBtn = el('button', 'mme-pill-btn mme-pill-yellow text-xs min-h-[40px] py-2 px-5', 'Save Studio Notes');
+        saveBtn.type = 'button';
+        saveBtn.addEventListener('click', async () => {
+          saveBtn.disabled = true;
+          saveBtn.textContent = 'Saving...';
+          try {
+            const cleaned = sanitizePlainText(ta.value, true);
+            const res = await apiCall('saveBookingNotes', { bookingId: b.bookingId, notes: cleaned });
+            b.ownerPrepNotes = cleaned;
+            if (res.dashboard) persistSnapshotLocally(res.dashboard);
+            hydrateDashboardViews();
+            showToast('Studio prep notes saved permanently.', 'NOTES SAVED');
+          } catch (err) {
+            showToast(err.message || 'Could not save notes.', 'ERROR');
+          } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Save Studio Notes';
+          }
+        });
+        nFoot.appendChild(saveBtn);
+        notesBox.appendChild(nFoot);
+        body.appendChild(notesBox);
+
+        document.getElementById('studio-dossier-modal').classList.remove('hidden');
+      }
+
+      function buildPlainTextBrief(b) {
+        return [
+          `MINIMALISTIC ME — CLIENT BRIEF DOSSIER (${b.bookingId})`,
+          `Status: ${b.status} | Service: ${b.serviceTitle} (${b.durationMin || 45} min)`,
+          `Schedule: ${b.slotDisplayJa}` + (b.slotDisplayClient ? ` | ${b.slotDisplayClient}` : ''),
+          `Client: ${b.clientName} | ${b.clientEmail}` + (b.clientPhone ? ` | ${b.clientPhone}` : ''),
+          `Brand / Project: ${b.projectName || 'N/A'}` + (b.brandLink ? ` (${b.brandLink})` : ''),
+          `Estimated Budget: ${b.budget} | Readiness: ${b.projectReadiness || 'N/A'}`,
+          `Needed By: ${b.neededByDate || 'Flexible'} (${b.timeline || 'N/A'})`,
+          `Target Audience: ${b.targetAudiences || 'N/A'} | Usage: ${b.outputUsage || 'N/A'}`,
+          `Approval: ${b.decisionMaker || 'N/A'} | Assets Ready: ${b.assetsReady || 'N/A'}`,
+          `Visual Direction: ${b.compassSummary || 'N/A'}`,
+          b.adaptiveSummary ? `Specs: ${b.adaptiveSummary}` : '',
+          `Project Goals:\n${b.goals || '—'}`,
+          b.ownerPrepNotes ? `\nPrivate Studio Notes:\n${b.ownerPrepNotes}` : ''
+        ].filter(Boolean).join('\n');
+      }
+
+      function printClientDossier(b) {
+        const sheet = document.getElementById('print-dossier-sheet');
+        clearNode(sheet);
+        const wrap = el('div', 'p-8 max-w-3xl mx-auto text-black');
+        const head = el('div', 'border-b-4 border-black pb-4 mb-6 flex justify-between items-end');
+        const hl = el('div');
+        hl.appendChild(el('div', 'font-display font-extrabold text-2xl', 'MINIMALISTIC ME DESIGN AGENCY'));
+        hl.appendChild(el('div', 'font-label text-[10px] tracking-[0.18em]', 'CLIENT CONSULTATION BRIEF DOSSIER'));
+        head.appendChild(hl);
+        head.appendChild(el('div', 'font-mono text-sm font-bold', `${b.bookingId} · ${b.status}`));
+        wrap.appendChild(head);
+        wrap.appendChild(el('pre', 'whitespace-pre-wrap font-sans text-xs leading-relaxed', buildPlainTextBrief(b)));
+        sheet.appendChild(wrap);
+        window.print();
+      }
+
+      function openDeclineModal(b) {
+        state.activeDeclineBooking = b;
+        const ownerEmail = (state.snapshot && state.snapshot.settings && state.snapshot.settings.ownerEmail) || '';
+        const sumEl = document.getElementById('decline-booking-summary');
+        clearNode(sumEl);
+        sumEl.appendChild(el('div', 'font-display font-extrabold text-sm text-black', `${b.clientName} — ${b.serviceTitle} (${b.bookingId})`));
+        sumEl.appendChild(el('div', 'text-[#4A4A46] mt-0.5', b.slotDisplayJa));
+        sumEl.appendChild(el('div', 'text-[#666662] mt-0.5', `Client Email: ${b.clientEmail}`));
+
+        document.getElementById('btn-decline-open-gcal').href = buildGoogleCalendarEventUrl(b, ownerEmail);
+        document.getElementById('decline-reason-input').value = '';
+        document.querySelectorAll('#decline-presets .mme-segment-btn').forEach((btn) => btn.classList.remove('is-active'));
+        document.getElementById('studio-decline-modal').classList.remove('hidden');
+      }
+
+      /* =======================================================================
+         8. TAB 02: ANALYTICS & INSIGHTS ENGINE
+         ======================================================================= */
+      function renderAnalyticsTab() {
+        const all = getAllBookings();
+        const todayJa = getTodayInJamaica();
+
+        // Populate Year Selector dynamically
+        const yearsSet = new Set([String(todayJa.year)]);
+        all.forEach((b) => {
+          const p = getJamaicaDateParts(b.slotStartIso);
+          if (p) yearsSet.add(String(p.year));
+        });
+        const sortedYears = Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
+        const yearSel = document.getElementById('analytics-year-select');
+        clearNode(yearSel);
+        sortedYears.forEach((yr) => {
+          const opt = el('option', '', `Year ${yr}`);
+          opt.value = yr;
+          yearSel.appendChild(opt);
+        });
+        const allOpt = el('option', '', 'All Years Combined');
+        allOpt.value = 'ALL';
+        yearSel.appendChild(allOpt);
+        if (!sortedYears.includes(state.anYear) && state.anYear !== 'ALL') {
+          state.anYear = sortedYears[0];
+        }
+        yearSel.value = state.anYear;
+
+        // Archive button state
+        const archBtn = document.getElementById('btn-analytics-load-archive');
+        const archCount = (state.snapshot && state.snapshot.archivedCount) || 0;
+        if (state.archivedLoaded) {
+          archBtn.textContent = 'ARCHIVE INCLUDED ✓';
+          archBtn.disabled = true;
+        } else {
+          archBtn.textContent = archCount > 0 ? `INCLUDE ${archCount} ARCHIVED` : 'LOAD >90D ARCHIVE';
+          archBtn.disabled = false;
+        }
+
+        // Apply Year, Range & Status filters
+        const filtered = all.filter((b) => {
+          const p = getJamaicaDateParts(b.slotStartIso);
+          if (!p) return false;
+          if (state.anStatusScope === 'ACTIVE_ONLY' && b.status === 'DECLINED') return false;
+          if (state.anRange === 'LAST_12_MONTHS') {
+            return p.dateObj.getTime() >= Date.now() - 365 * 86400000;
+          }
+          if (state.anRange === 'LAST_6_MONTHS') {
+            return p.dateObj.getTime() >= Date.now() - 183 * 86400000;
+          }
+          if (state.anYear !== 'ALL' && String(p.year) !== state.anYear) return false;
+          if (state.anRange === 'THIS_MONTH') return p.year === todayJa.year && p.month === todayJa.month;
+          if (state.anRange === 'Q1') return p.month >= 0 && p.month <= 2;
+          if (state.anRange === 'Q2') return p.month >= 3 && p.month <= 5;
+          if (state.anRange === 'Q3') return p.month >= 6 && p.month <= 8;
+          if (state.anRange === 'Q4') return p.month >= 9 && p.month <= 11;
+          return true;
+        });
+
+        // Compute Executive KPIs & Service Rollups
+        const total = filtered.length;
+        const confirmed = filtered.filter((b) => b.status === 'CONFIRMED').length;
+        const completed = filtered.filter((b) => b.status === 'COMPLETED').length;
+        const declined = filtered.filter((b) => b.status === 'DECLINED').length;
+        const activeOrDone = confirmed + completed;
+        const holdRate = total > 0 ? Math.round((activeOrDone / total) * 100) : 0;
+        const cancelRate = total > 0 ? Math.round((declined / total) * 100) : 0;
+
+        let pipelineSum = 0;
+        let numericBudgets = 0;
+        let quoteRequests = 0;
+        const svcMap = {};
+
+        filtered.forEach((b) => {
+          const svc = b.serviceTitle || 'Other';
+          if (!svcMap[svc]) {
+            svcMap[svc] = { name: svc, total: 0, active: 0, declined: 0, budgetSum: 0, budgetCount: 0, quotes: 0 };
+          }
+          svcMap[svc].total++;
+          if (b.status === 'DECLINED') {
+            svcMap[svc].declined++;
+          } else {
+            svcMap[svc].active++;
+            const amt = parseBudgetUsdNumber(b.budget);
+            if (amt !== null) {
+              pipelineSum += amt;
+              numericBudgets++;
+              svcMap[svc].budgetSum += amt;
+              svcMap[svc].budgetCount++;
+            } else {
+              quoteRequests++;
+              svcMap[svc].quotes++;
+            }
+          }
+        });
+
+        const rankedServices = Object.values(svcMap).sort((a, b) => b.total - a.total);
+        const avgBudget = numericBudgets > 0 ? Math.round(pipelineSum / numericBudgets) : 0;
+
+        document.getElementById('an-kpi-total').textContent = String(total);
+        document.getElementById('an-kpi-total-sub').textContent = `${confirmed} Upcoming · ${completed} Completed · ${declined} Cancelled`;
+        document.getElementById('an-kpi-rate').textContent = `${holdRate}%`;
+        document.getElementById('an-kpi-rate-sub').textContent = `${cancelRate}% cancellation rate`;
+        document.getElementById('an-kpi-pipeline').textContent = `$${pipelineSum.toLocaleString('en-US')}`;
+        document.getElementById('an-kpi-pipeline-sub').textContent = `Avg $${avgBudget.toLocaleString('en-US')} USD · ${quoteRequests} Quote Requests`;
+
+        if (rankedServices.length > 0) {
+          const top = rankedServices[0];
+          const share = total > 0 ? Math.round((top.total / total) * 100) : 0;
+          document.getElementById('an-kpi-top-service').textContent = top.name;
+          document.getElementById('an-kpi-top-service-sub').textContent = `${top.total} bookings (${share}% of period demand)`;
+        } else {
+          document.getElementById('an-kpi-top-service').textContent = 'No Bookings';
+          document.getElementById('an-kpi-top-service-sub').textContent = 'Adjust filters or load archive';
+        }
+
+        renderMonthlyBarChart(filtered);
+        renderSeasonalServiceMatrix(filtered);
+        renderYearlyComparison(all);
+        renderServiceDemandSubtab(rankedServices, total);
+        renderClientIntelligenceSubtab(filtered);
+      }
+
+      function renderMonthlyBarChart(filtered) {
+        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+        const buckets = months.map((lbl, idx) => ({ idx, lbl, active: 0, declined: 0, total: 0, pipeline: 0, services: {} }));
+
+        filtered.forEach((b) => {
+          const p = getJamaicaDateParts(b.slotStartIso);
+          if (!p) return;
+          const bk = buckets[p.month];
+          bk.total++;
+          if (b.status === 'DECLINED') bk.declined++;
+          else {
+            bk.active++;
+            bk.pipeline += parseBudgetUsdNumber(b.budget) || 0;
+          }
+          const svc = b.serviceTitle || 'Other';
+          bk.services[svc] = (bk.services[svc] || 0) + 1;
+        });
+
+        const maxVal = Math.max(1, ...buckets.map((x) => x.total));
+        const peakIdx = buckets.reduce((best, cur) => (cur.total > buckets[best].total ? cur.idx : best), 0);
+
+        const wrap = document.getElementById('an-monthly-chart-wrap');
+        clearNode(wrap);
+
+        const NS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('viewBox', '0 0 740 236');
+        svg.setAttribute('class', 'w-full min-w-[580px] h-auto block');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', 'Monthly bookings bar chart');
+
+        for (let g = 0; g <= 4; g++) {
+          const yPos = 24 + (g * 154) / 4;
+          const line = document.createElementNS(NS, 'line');
+          line.setAttribute('x1', '34');
+          line.setAttribute('x2', '722');
+          line.setAttribute('y1', String(yPos));
+          line.setAttribute('y2', String(yPos));
+          line.setAttribute('stroke', g === 4 ? '#0A0A0A' : '#E2E2E0');
+          line.setAttribute('stroke-width', g === 4 ? '1.5' : '1');
+          svg.appendChild(line);
+
+          const tickVal = Math.round(((4 - g) / 4) * maxVal);
+          const yTxt = document.createElementNS(NS, 'text');
+          yTxt.setAttribute('x', '26');
+          yTxt.setAttribute('y', String(yPos + 3));
+          yTxt.setAttribute('text-anchor', 'end');
+          yTxt.setAttribute('font-family', 'Montserrat, sans-serif');
+          yTxt.setAttribute('font-size', '9');
+          yTxt.setAttribute('fill', '#666662');
+          yTxt.textContent = String(tickVal);
+          svg.appendChild(yTxt);
+        }
+
+        const colW = 57;
+        const barW = 30;
+        const baseY = 178;
+        const chartH = 144;
+
+        buckets.forEach((bk, i) => {
+          const xCenter = 64 + i * colW;
+          const xBar = xCenter - barW / 2;
+          const totalH = (bk.total / maxVal) * chartH;
+          const activeH = (bk.active / maxVal) * chartH;
+          const decH = Math.max(0, totalH - activeH);
+          const isPeak = bk.total > 0 && i === peakIdx;
+          const isSelected = state.anSelectedMonth === i;
+
+          const g = document.createElementNS(NS, 'g');
+          g.setAttribute('class', 'chart-bar-col');
+
+          const hit = document.createElementNS(NS, 'rect');
+          hit.setAttribute('x', String(xCenter - 25));
+          hit.setAttribute('y', '16');
+          hit.setAttribute('width', '50');
+          hit.setAttribute('height', '206');
+          hit.setAttribute('fill', isSelected ? 'rgba(255, 218, 0, 0.22)' : 'transparent');
+          g.appendChild(hit);
+
+          if (activeH > 0) {
+            const rectA = document.createElementNS(NS, 'rect');
+            rectA.setAttribute('x', String(xBar));
+            rectA.setAttribute('y', String(baseY - activeH));
+            rectA.setAttribute('width', String(barW));
+            rectA.setAttribute('height', String(activeH));
+            rectA.setAttribute('fill', isPeak ? '#FF0000' : '#0A0A0A');
+            g.appendChild(rectA);
+          }
+
+          if (decH > 0) {
+            const rectD = document.createElementNS(NS, 'rect');
+            rectD.setAttribute('x', String(xBar));
+            rectD.setAttribute('y', String(baseY - activeH - decH));
+            rectD.setAttribute('width', String(barW));
+            rectD.setAttribute('height', String(decH));
+            rectD.setAttribute('fill', '#D4D4D0');
+            g.appendChild(rectD);
+          }
+
+          if (bk.total > 0) {
+            const valTxt = document.createElementNS(NS, 'text');
+            valTxt.setAttribute('x', String(xCenter));
+            valTxt.setAttribute('y', String(baseY - totalH - 6));
+            valTxt.setAttribute('text-anchor', 'middle');
+            valTxt.setAttribute('font-family', 'League Spartan, sans-serif');
+            valTxt.setAttribute('font-weight', '800');
+            valTxt.setAttribute('font-size', '12');
+            valTxt.setAttribute('fill', isPeak ? '#FF0000' : '#0A0A0A');
+            valTxt.textContent = String(bk.total);
+            g.appendChild(valTxt);
+          }
+
+          const mTxt = document.createElementNS(NS, 'text');
+          mTxt.setAttribute('x', String(xCenter));
+          mTxt.setAttribute('y', '202');
+          mTxt.setAttribute('text-anchor', 'middle');
+          mTxt.setAttribute('font-family', 'League Spartan, sans-serif');
+          mTxt.setAttribute('font-weight', isSelected || isPeak ? '800' : '700');
+          mTxt.setAttribute('font-size', '11');
+          mTxt.setAttribute('fill', isPeak ? '#FF0000' : '#4A4A46');
+          mTxt.textContent = bk.lbl;
+          g.appendChild(mTxt);
+
+          g.addEventListener('click', () => {
+            state.anSelectedMonth = i;
+            renderMonthlyBarChart(filtered);
+          });
+          svg.appendChild(g);
+        });
+
+        wrap.appendChild(svg);
+
+        // Month Inspector Bar
+        const inspectIdx = state.anSelectedMonth !== null ? state.anSelectedMonth : peakIdx;
+        const chosen = buckets[inspectIdx];
+        const insp = document.getElementById('an-month-inspector');
+        clearNode(insp);
+
+        const topSvc = Object.keys(chosen.services).sort((a, b) => chosen.services[b] - chosen.services[a])[0];
+        const left = el('div');
+        left.appendChild(el('span', 'font-label text-[10px] font-bold text-[#FF0000] mr-2', `${chosen.lbl} SNAPSHOT:`));
+        left.appendChild(el('strong', 'text-black', `${chosen.total} Bookings (${chosen.active} Held/Done · ${chosen.declined} Cancelled)`));
+        insp.appendChild(left);
+
+        const rightText = topSvc
+          ? `Top Service: ${topSvc} (${chosen.services[topSvc]}) · Est. Pipeline: $${chosen.pipeline.toLocaleString('en-US')} USD`
+          : 'No bookings recorded in this month';
+        insp.appendChild(el('div', 'text-[#4A4A46] font-semibold tabular-nums', rightText));
+      }
+
+      function renderSeasonalServiceMatrix(filtered) {
+        const wrap = document.getElementById('an-service-matrix-wrap');
+        clearNode(wrap);
+        if (filtered.length === 0) {
+          wrap.appendChild(el('div', 'text-xs text-[#666662]', 'No records available for the seasonal matrix.'));
+          return;
+        }
+
+        const months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+        const gridMap = {};
+        let maxCell = 1;
+
+        filtered.forEach((b) => {
+          const p = getJamaicaDateParts(b.slotStartIso);
+          if (!p) return;
+          const svc = b.serviceTitle || 'Other';
+          if (!gridMap[svc]) gridMap[svc] = new Array(12).fill(0);
+          gridMap[svc][p.month]++;
+          if (gridMap[svc][p.month] > maxCell) maxCell = gridMap[svc][p.month];
+        });
+
+        const table = el('table', 'w-full min-w-[540px] border-collapse text-xs');
+        const thead = el('thead');
+        const htr = el('tr', 'border-b border-[#0A0A0A]');
+        htr.appendChild(el('th', 'text-left py-2 pr-3 font-label text-[10px] text-[#0A0A0A]', 'SERVICE'));
+        months.forEach((m) => htr.appendChild(el('th', 'text-center py-2 px-1 font-label text-[9px] text-[#666662]', m)));
+        htr.appendChild(el('th', 'text-right py-2 pl-3 font-label text-[10px] text-[#0A0A0A]', 'TOTAL'));
+        thead.appendChild(htr);
+        table.appendChild(thead);
+
+        const tbody = el('tbody', 'divide-y divide-[#E2E2E0]');
+        Object.keys(gridMap)
+          .sort((a, b) => gridMap[b].reduce((s, n) => s + n, 0) - gridMap[a].reduce((s, n) => s + n, 0))
+          .forEach((svc) => {
+            const counts = gridMap[svc];
+            const rowSum = counts.reduce((s, n) => s + n, 0);
+            const tr = el('tr');
+            tr.appendChild(el('td', 'py-2.5 pr-3 font-semibold text-[#0A0A0A] truncate max-w-[200px]', svc));
+            counts.forEach((cnt) => {
+              const td = el('td', 'p-1 text-center tabular-nums');
+              const box = el('div', 'py-1 font-bold text-[11px]', cnt > 0 ? String(cnt) : '·');
+              if (cnt === 0) {
+                box.style.color = '#C8C8C4';
+              } else if (cnt === maxCell) {
+                box.style.backgroundColor = '#FF0000';
+                box.style.color = '#FFFFFF';
+              } else {
+                const alpha = 0.14 + (cnt / maxCell) * 0.72;
+                box.style.backgroundColor = `rgba(10, 10, 10, ${alpha.toFixed(2)})`;
+                box.style.color = alpha > 0.45 ? '#FFFFFF' : '#0A0A0A';
+              }
+              td.appendChild(box);
+              tr.appendChild(td);
+            });
+            tr.appendChild(el('td', 'py-2.5 pl-3 text-right font-display font-extrabold text-sm text-black tabular-nums', String(rowSum)));
+            tbody.appendChild(tr);
+          });
+
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+      }
+
+      function renderYearlyComparison(allBookings) {
+        const byYear = {};
+        allBookings.forEach((b) => {
+          const p = getJamaicaDateParts(b.slotStartIso);
+          if (!p) return;
+          const yr = String(p.year);
+          if (!byYear[yr]) byYear[yr] = { total: 0, active: 0, declined: 0, value: 0, services: {} };
+          byYear[yr].total++;
+          if (b.status === 'DECLINED') byYear[yr].declined++;
+          else {
+            byYear[yr].active++;
+            byYear[yr].value += parseBudgetUsdNumber(b.budget) || 0;
+          }
+          const svc = b.serviceTitle || 'Other';
+          byYear[yr].services[svc] = (byYear[yr].services[svc] || 0) + 1;
+        });
+
+        const box = document.getElementById('an-yearly-table');
+        clearNode(box);
+        const years = Object.keys(byYear).sort((a, b) => Number(b) - Number(a));
+        if (years.length === 0) {
+          box.appendChild(el('div', 'text-xs text-[#666662]', 'No yearly records yet.'));
+          return;
+        }
+        years.forEach((yr) => {
+          const info = byYear[yr];
+          const topSvc = Object.keys(info.services).sort((a, b) => info.services[b] - info.services[a])[0] || '—';
+          const card = el('div', 'mme-paper-surface p-4 border-l-4 border-[#0A0A0A]');
+          card.appendChild(el('div', 'font-label text-[10px] text-[#666662]', `YEAR ${yr}`));
+          card.appendChild(el('div', 'font-display font-extrabold text-2xl text-black tabular-nums mt-1', `${info.total} Bookings`));
+          card.appendChild(el('div', 'text-[11px] text-[#4A4A46] mt-1 tabular-nums', `${info.active} Held/Completed · ${info.declined} Cancelled`));
+          card.appendChild(el('div', 'text-[11px] font-bold text-[#FF0000] mt-1 tabular-nums', `Pipeline: $${info.value.toLocaleString('en-US')} USD`));
+          card.appendChild(el('div', 'text-[11px] text-[#666662] mt-1 truncate', `Top Service: ${topSvc}`));
+          box.appendChild(card);
+        });
+      }
+
+      function renderServiceDemandSubtab(ranked, totalCount) {
+        // 1. Ranked Bars
+        const barsWrap = document.getElementById('an-service-bars');
+        clearNode(barsWrap);
+        if (ranked.length === 0) {
+          barsWrap.appendChild(el('div', 'text-xs text-[#666662]', 'No service data in selected period.'));
+        } else {
+          const maxCount = Math.max(1, ranked[0].total);
+          ranked.forEach((svc, idx) => {
+            const pct = totalCount > 0 ? Math.round((svc.total / totalCount) * 100) : 0;
+            const barPct = Math.round((svc.total / maxCount) * 100);
+            const avg = svc.budgetCount > 0 ? Math.round(svc.budgetSum / svc.budgetCount) : null;
+            const row = el('div', 'space-y-1.5');
+            const head = el('div', 'flex flex-wrap items-baseline justify-between gap-2 text-xs');
+            const left = el('div', 'flex items-center gap-2.5');
+            left.appendChild(el('span', `font-display font-extrabold text-sm tabular-nums ${idx === 0 ? 'text-[#FF0000]' : 'text-[#666662]'}`, String(idx + 1).padStart(2, '0')));
+            left.appendChild(el('span', 'font-display font-extrabold text-sm text-black', svc.name));
+            head.appendChild(left);
+            head.appendChild(el('span', 'font-semibold text-[#4A4A46] tabular-nums', `${svc.total} bookings (${pct}%)` + (avg ? ` · Avg $${avg.toLocaleString('en-US')}` : '')));
+            row.appendChild(head);
+
+            const track = el('div', 'w-full h-3 bg-[#F7F7F5] border border-[#E2E2E0]');
+            const fill = el('div', 'h-full');
+            fill.style.width = `${barPct}%`;
+            fill.style.backgroundColor = idx === 0 ? '#FF0000' : '#0A0A0A';
+            track.appendChild(fill);
+            row.appendChild(track);
+            barsWrap.appendChild(row);
+          });
+        }
+
+        // 2. Architectural SVG Donut Ring
+        const donutWrap = document.getElementById('an-service-donut-wrap');
+        clearNode(donutWrap);
+        if (ranked.length === 0 || totalCount === 0) {
+          donutWrap.appendChild(el('div', 'text-xs text-[#666662]', 'No share data yet.'));
+        } else {
+          const NS = 'http://www.w3.org/2000/svg';
+          const svg = document.createElementNS(NS, 'svg');
+          svg.setAttribute('viewBox', '0 0 180 180');
+          svg.setAttribute('class', 'w-44 h-44');
+          const r = 64;
+          const circ = 2 * Math.PI * r;
+          let offset = 0;
+
+          ranked.forEach((svc, idx) => {
+            const frac = svc.total / totalCount;
+            const dash = frac * circ;
+            const circle = document.createElementNS(NS, 'circle');
+            circle.setAttribute('cx', '90');
+            circle.setAttribute('cy', '90');
+            circle.setAttribute('r', String(r));
+            circle.setAttribute('fill', 'none');
+            circle.setAttribute('stroke', CHART_COLORS[idx % CHART_COLORS.length]);
+            circle.setAttribute('stroke-width', '26');
+            circle.setAttribute('stroke-dasharray', `${dash} ${circ - dash}`);
+            circle.setAttribute('stroke-dashoffset', String(-offset));
+            circle.setAttribute('transform', 'rotate(-90 90 90)');
+            svg.appendChild(circle);
+            offset += dash;
+          });
+
+          const centerNum = document.createElementNS(NS, 'text');
+          centerNum.setAttribute('x', '90');
+          centerNum.setAttribute('y', '88');
+          centerNum.setAttribute('text-anchor', 'middle');
+          centerNum.setAttribute('font-family', 'League Spartan, sans-serif');
+          centerNum.setAttribute('font-weight', '800');
+          centerNum.setAttribute('font-size', '26');
+          centerNum.setAttribute('fill', '#0A0A0A');
+          centerNum.textContent = String(totalCount);
+          svg.appendChild(centerNum);
+
+          const centerSub = document.createElementNS(NS, 'text');
+          centerSub.setAttribute('x', '90');
+          centerSub.setAttribute('y', '104');
+          centerSub.setAttribute('text-anchor', 'middle');
+          centerSub.setAttribute('font-family', 'League Spartan, sans-serif');
+          centerSub.setAttribute('font-weight', '700');
+          centerSub.setAttribute('font-size', '8.5');
+          centerSub.setAttribute('letter-spacing', '1.4');
+          centerSub.setAttribute('fill', '#666662');
+          centerSub.textContent = 'BOOKINGS';
+          svg.appendChild(centerSub);
+          donutWrap.appendChild(svg);
+
+          const legend = el('div', 'w-full space-y-1.5 text-xs');
+          ranked.forEach((svc, idx) => {
+            const pct = Math.round((svc.total / totalCount) * 100);
+            const lRow = el('div', 'flex items-center justify-between gap-2');
+            const left = el('div', 'flex items-center gap-2 min-w-0');
+            const swatch = el('span', 'w-2.5 h-2.5 shrink-0 inline-block');
+            swatch.style.backgroundColor = CHART_COLORS[idx % CHART_COLORS.length];
+            left.appendChild(swatch);
+            left.appendChild(el('span', 'truncate text-[#0A0A0A] font-semibold', svc.name));
+            lRow.appendChild(left);
+            lRow.appendChild(el('span', 'font-bold text-[#666662] tabular-nums shrink-0', `${pct}%`));
+            legend.appendChild(lRow);
+          });
+          donutWrap.appendChild(legend);
+        }
+
+        // 3. Detailed Economics Table
+        const tblWrap = document.getElementById('an-service-table-wrap');
+        clearNode(tblWrap);
+        if (ranked.length === 0) {
+          tblWrap.appendChild(el('div', 'text-xs text-[#666662]', 'No service breakdown to display.'));
+          return;
+        }
+        const table = el('table', 'w-full min-w-[600px] border-collapse text-xs');
+        const thead = el('thead');
+        const htr = el('tr', 'border-b-2 border-[#0A0A0A] text-left');
+        ['SERVICE', 'TOTAL', 'HELD / DONE', 'CANCELLED', 'AVG BUDGET', 'EST. PIPELINE', 'QUOTES'].forEach((h, i) => {
+          htr.appendChild(el('th', `py-2.5 px-2 font-label text-[10px] text-[#0A0A0A] ${i > 0 ? 'text-right' : ''}`, h));
+        });
+        thead.appendChild(htr);
+        table.appendChild(thead);
+
+        const tbody = el('tbody', 'divide-y divide-[#E2E2E0]');
+        ranked.forEach((svc) => {
+          const avg = svc.budgetCount > 0 ? `$${Math.round(svc.budgetSum / svc.budgetCount).toLocaleString('en-US')}` : '—';
+          const pipe = svc.budgetSum > 0 ? `$${svc.budgetSum.toLocaleString('en-US')}` : '$0';
+          const tr = el('tr');
+          tr.appendChild(el('td', 'py-3 px-2 font-bold text-black', svc.name));
+          tr.appendChild(el('td', 'py-3 px-2 text-right font-extrabold tabular-nums', String(svc.total)));
+          tr.appendChild(el('td', 'py-3 px-2 text-right tabular-nums', String(svc.active)));
+          tr.appendChild(el('td', 'py-3 px-2 text-right text-[#FF0000] font-semibold tabular-nums', String(svc.declined)));
+          tr.appendChild(el('td', 'py-3 px-2 text-right tabular-nums', avg));
+          tr.appendChild(el('td', 'py-3 px-2 text-right font-bold tabular-nums', pipe));
+          tr.appendChild(el('td', 'py-3 px-2 text-right text-[#666662] tabular-nums', String(svc.quotes)));
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        tblWrap.appendChild(table);
+      }
+
+      function renderClientIntelligenceSubtab(filtered) {
+        const drawBars = (id, map, emptyMsg) => {
+          const box = document.getElementById(id);
+          clearNode(box);
+          const items = Object.entries(map).sort((a, b) => b[1] - a[1]);
+          if (items.length === 0) {
+            box.appendChild(el('div', 'text-xs text-[#666662]', emptyMsg));
+            return;
+          }
+          const sum = items.reduce((acc, [, v]) => acc + v, 0);
+          const max = items[0][1];
+          items.forEach(([lbl, cnt], idx) => {
+            const pct = Math.round((cnt / sum) * 100);
+            const row = el('div', 'space-y-1');
+            const head = el('div', 'flex justify-between text-xs');
+            head.appendChild(el('span', 'font-semibold text-[#0A0A0A]', lbl));
+            head.appendChild(el('span', 'font-bold text-[#4A4A46] tabular-nums', `${cnt} (${pct}%)`));
+            const trk = el('div', 'w-full h-2 bg-[#F7F7F5] border border-[#E2E2E0]');
+            const bar = el('div', 'h-full');
+            bar.style.width = `${Math.round((cnt / max) * 100)}%`;
+            bar.style.backgroundColor = idx === 0 ? '#FF0000' : '#0A0A0A';
+            trk.appendChild(bar);
+            row.appendChild(head);
+            row.appendChild(trk);
+            box.appendChild(row);
+          });
+        };
+
+        const sources = {};
+        const readiness = {};
+        const audiences = {};
+        const weekdays = { Sunday: 0, Monday: 0, Tuesday: 0, Wednesday: 0, Thursday: 0, Friday: 0, Saturday: 0 };
+        const hourBuckets = { Morning: 0, Midday: 0, Afternoon: 0 };
+        let jaClients = 0;
+        let overseasClients = 0;
+
+        filtered.forEach((b) => {
+          const src = b.discoverySource || 'Direct / Unspecified';
+          sources[src] = (sources[src] || 0) + 1;
+
+          const rd = b.projectReadiness || 'Not Specified';
+          readiness[rd] = (readiness[rd] || 0) + 1;
+
+          if (b.targetAudiences) {
+            b.targetAudiences.split(',').map((x) => x.trim()).filter(Boolean).forEach((aud) => {
+              audiences[aud] = (audiences[aud] || 0) + 1;
+            });
+          }
+
+          const p = getJamaicaDateParts(b.slotStartIso);
+          if (p) {
+            if (weekdays[p.weekday] !== undefined) weekdays[p.weekday]++;
+            if (p.hour24 < 12) hourBuckets.Morning++;
+            else if (p.hour24 < 15) hourBuckets.Midday++;
+            else hourBuckets.Afternoon++;
+          }
+
+          if (!b.clientTimezone || b.clientTimezone === CONFIG.PRIMARY_TIMEZONE) jaClients++;
+          else overseasClients++;
+        });
+
+        drawBars('an-sources-list', sources, 'No discovery source data yet.');
+        drawBars('an-readiness-list', readiness, 'No readiness data yet.');
+        drawBars('an-audiences-list', audiences, 'No target audience data yet.');
+
+        const geoBox = document.getElementById('an-days-tz-box');
+        clearNode(geoBox);
+        const totalGeo = jaClients + overseasClients;
+        const jaPct = totalGeo > 0 ? Math.round((jaClients / totalGeo) * 100) : 0;
+        const ovPct = totalGeo > 0 ? 100 - jaPct : 0;
+
+        const geoRow = el('div', 'grid grid-cols-2 gap-3');
+        const g1 = el('div', 'mme-paper-surface p-3.5 border-l-4 border-[#0A0A0A]');
+        g1.appendChild(el('div', 'font-label text-[9px] text-[#666662]', 'JAMAICA CLIENTS'));
+        g1.appendChild(el('div', 'font-display font-extrabold text-2xl text-black tabular-nums mt-0.5', `${jaPct}% (${jaClients})`));
+        const g2 = el('div', 'mme-paper-surface p-3.5 border-l-4 border-[#FF0000]');
+        g2.appendChild(el('div', 'font-label text-[9px] text-[#666662]', 'OVERSEAS / DIASPORA'));
+        g2.appendChild(el('div', 'font-display font-extrabold text-2xl text-[#FF0000] tabular-nums mt-0.5', `${ovPct}% (${overseasClients})`));
+        geoRow.appendChild(g1);
+        geoRow.appendChild(g2);
+        geoBox.appendChild(geoRow);
+
+        const dayStrip = el('div', 'pt-3 border-t border-[#E2E2E0]');
+        dayStrip.appendChild(el('div', 'font-label text-[9px] text-[#666662] mb-2', 'BOOKINGS BY DAY OF WEEK (JAMAICA EST)'));
+        const dayGrid = el('div', 'grid grid-cols-7 gap-1.5 text-center');
+        const peakDay = Math.max(1, ...Object.values(weekdays));
+        Object.keys(weekdays).forEach((day) => {
+          const val = weekdays[day];
+          const hot = val > 0 && val === peakDay;
+          const cell = el('div', `border p-2 ${hot ? 'bg-[#0A0A0A] text-[#FFDA00] border-[#0A0A0A]' : 'bg-[#F7F7F5] border-[#E2E2E0] text-black'}`);
+          cell.appendChild(el('div', 'font-label text-[8px]', day.slice(0, 3)));
+          cell.appendChild(el('div', 'font-display font-extrabold text-sm tabular-nums mt-0.5', String(val)));
+          dayGrid.appendChild(cell);
+        });
+        dayStrip.appendChild(dayGrid);
+        geoBox.appendChild(dayStrip);
+
+        const hrStrip = el('div', 'pt-3 border-t border-[#E2E2E0] grid grid-cols-3 gap-2 text-center text-xs');
+        [['MORNING (<12P)', hourBuckets.Morning], ['MIDDAY (12–3P)', hourBuckets.Midday], ['AFTERNOON (3P+)', hourBuckets.Afternoon]].forEach(([lbl, val]) => {
+          const b = el('div', 'mme-paper-surface p-2.5');
+          b.appendChild(el('div', 'font-label text-[8px] text-[#666662]', lbl));
+          b.appendChild(el('div', 'font-display font-extrabold text-base text-black tabular-nums mt-0.5', String(val)));
+          hrStrip.appendChild(b);
+        });
+        geoBox.appendChild(hrStrip);
+      }
+
+      /* =======================================================================
+         9. TAB 03: AVAILABILITY & BLACKOUT DATES MANAGER
+         ======================================================================= */
+      function computeWeeklyCapacity() {
+        const av = state.draftAvailability;
+        if (!av) return;
+        const stepMin = 45 + (parseInt(document.getElementById('av-rule-buffer').value, 10) || 15);
+        let slots = 0;
+        Object.values(av.weekdays || {}).forEach((cfg) => {
+          if (!cfg || !cfg.active) return;
+          const [sh, sm] = String(cfg.startTime || '09:00').split(':').map(Number);
+          const [eh, em] = String(cfg.endTime || '17:00').split(':').map(Number);
+          const spanMin = (eh * 60 + em) - (sh * 60 + sm);
+          if (spanMin >= 45) {
+            slots += Math.floor((spanMin - 45) / stepMin) + 1;
+          }
+        });
+        document.getElementById('av-capacity-preview').textContent = `~${slots} SLOTS / WEEK`;
+      }
+
+      function renderAvailabilityTab() {
+        const snap = state.snapshot;
+        if (!snap || !snap.availability) return;
+        state.draftAvailability = JSON.parse(JSON.stringify(snap.availability));
+        const av = state.draftAvailability;
+
+        const list = document.getElementById('av-weekdays-list');
+        clearNode(list);
+        ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].forEach((day) => {
+          const cfg = av.weekdays[day] || { active: false, startTime: '09:00', endTime: '17:00' };
+          av.weekdays[day] = cfg;
+
+          const row = el('div', 'py-3.5 flex flex-wrap items-center justify-between gap-3');
+          const left = el('label', 'flex items-center gap-3 cursor-pointer min-w-[140px]');
+          const chk = el('input', 'w-4 h-4 accent-[#FF0000]');
+          chk.type = 'checkbox';
+          chk.checked = Boolean(cfg.active);
+          left.appendChild(chk);
+          left.appendChild(el('span', 'font-display font-extrabold text-sm text-black', day));
+          row.appendChild(left);
+
+          const times = el('div', 'flex items-center gap-2');
+          const sInp = el('input', 'mme-input w-auto min-h-[40px] py-1.5 px-2.5 text-xs tabular-nums');
+          sInp.type = 'time';
+          sInp.value = cfg.startTime || '09:00';
+          sInp.disabled = !cfg.active;
+
+          const eInp = el('input', 'mme-input w-auto min-h-[40px] py-1.5 px-2.5 text-xs tabular-nums');
+          eInp.type = 'time';
+          eInp.value = cfg.endTime || '17:00';
+          eInp.disabled = !cfg.active;
+
+          chk.addEventListener('change', () => {
+            cfg.active = chk.checked;
+            sInp.disabled = !chk.checked;
+            eInp.disabled = !chk.checked;
+            computeWeeklyCapacity();
+          });
+          sInp.addEventListener('change', () => { cfg.startTime = sInp.value; computeWeeklyCapacity(); });
+          eInp.addEventListener('change', () => { cfg.endTime = eInp.value; computeWeeklyCapacity(); });
+
+          times.appendChild(sInp);
+          times.appendChild(el('span', 'text-xs text-[#666662] font-bold', 'TO'));
+          times.appendChild(eInp);
+          row.appendChild(times);
+          list.appendChild(row);
+        });
+
+        document.getElementById('av-rule-notice').value = String(av.rules.minNoticeHours || 12);
+        document.getElementById('av-rule-window').value = String(av.rules.maxWindowDays || 60);
+        document.getElementById('av-rule-buffer').value = String(av.rules.bufferMin !== undefined ? av.rules.bufferMin : 15);
+        document.getElementById('av-blackout-date').min = getTodayInJamaica().key;
+
+        computeWeeklyCapacity();
+        renderBlackoutsList();
+      }
+
+      function renderBlackoutsList() {
+        const av = state.draftAvailability;
+        const box = document.getElementById('av-blackouts-list');
+        clearNode(box);
+        const list = (av && av.blackoutDates) || [];
+        if (list.length === 0) {
+          box.appendChild(el('div', 'text-xs text-[#666662] italic', 'No blackout dates configured.'));
+          return;
+        }
+        list.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        list.forEach((item, idx) => {
+          const row = el('div', 'flex items-center justify-between gap-3 border border-[#E2E2E0] bg-[#F7F7F5] px-3 py-2 text-xs');
+          const left = el('div');
+          left.appendChild(el('span', 'font-display font-extrabold text-black tabular-nums mr-2', item.date));
+          left.appendChild(el('span', 'text-[#666662]', item.reason || 'Unavailable'));
+          const rem = el('button', 'font-label text-[10px] font-bold text-[#FF0000] hover:text-black px-2 py-1', 'REMOVE');
+          rem.type = 'button';
+          rem.addEventListener('click', () => {
+            av.blackoutDates.splice(idx, 1);
+            renderBlackoutsList();
+          });
+          row.appendChild(left);
+          row.appendChild(rem);
+          box.appendChild(row);
+        });
+      }
+
+      /* =======================================================================
+         10. TAB 04: DESIGN SERVICES MANAGER
+         ======================================================================= */
+      function renderServicesTab() {
+        if (!state.snapshot) return;
+        state.draftServices = JSON.parse(JSON.stringify(state.snapshot.services || []));
+        drawServicesEditor();
+      }
+
+      function drawServicesEditor() {
+        const container = document.getElementById('sv-services-editor');
+        clearNode(container);
+        const tracks = [
+          ['poster', 'Poster Brief Track'],
+          ['album_cover', 'Album & Single Cover Track'],
+          ['box_art', 'Box Art & Film Key Art Track'],
+          ['branding', 'Branding Guidelines Track'],
+          ['mockups', 'Brand Mockups Track'],
+          ['custom', 'General / Custom Track']
+        ];
+
+        state.draftServices.forEach((svc, idx) => {
+          const card = el('div', 'mme-frame p-5 space-y-4');
+          const top = el('div', 'flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E2E0]');
+          const left = el('div', 'flex items-center gap-3');
+          left.appendChild(el('span', 'font-display font-extrabold text-lg text-[#FF0000] tabular-nums', String(idx + 1).padStart(2, '0')));
+          const lbl = el('label', 'inline-flex items-center gap-2 text-xs font-bold cursor-pointer');
+          const chk = el('input', 'w-4 h-4 accent-[#FF0000]');
+          chk.type = 'checkbox';
+          chk.checked = svc.active !== false;
+          chk.addEventListener('change', () => { svc.active = chk.checked; });
+          lbl.appendChild(chk);
+          lbl.appendChild(document.createTextNode('LIVE ON PUBLIC BOOKING PAGE'));
+          left.appendChild(lbl);
+          top.appendChild(left);
+
+          const ctrls = el('div', 'flex items-center gap-1.5');
+          if (idx > 0) {
+            const up = el('button', 'mme-segment-btn px-2.5 py-1 min-h-[34px] text-[10px] font-bold', '↑');
+            up.type = 'button';
+            up.addEventListener('click', () => {
+              [state.draftServices[idx - 1], state.draftServices[idx]] = [state.draftServices[idx], state.draftServices[idx - 1]];
+              drawServicesEditor();
+            });
+            ctrls.appendChild(up);
+          }
+          if (idx < state.draftServices.length - 1) {
+            const dn = el('button', 'mme-segment-btn px-2.5 py-1 min-h-[34px] text-[10px] font-bold', '↓');
+            dn.type = 'button';
+            dn.addEventListener('click', () => {
+              [state.draftServices[idx + 1], state.draftServices[idx]] = [state.draftServices[idx], state.draftServices[idx + 1]];
+              drawServicesEditor();
+            });
+            ctrls.appendChild(dn);
+          }
+          if (state.draftServices.length > 1) {
+            const del = el('button', 'mme-segment-btn px-2.5 py-1 min-h-[34px] text-[10px] font-bold text-[#FF0000]', 'DELETE');
+            del.type = 'button';
+            del.addEventListener('click', () => {
+              state.draftServices.splice(idx, 1);
+              drawServicesEditor();
+            });
+            ctrls.appendChild(del);
+          }
+          top.appendChild(ctrls);
+          card.appendChild(top);
+
+          const grid = el('div', 'grid grid-cols-1 sm:grid-cols-12 gap-3');
+
+          const fTitle = el('div', 'sm:col-span-5');
+          fTitle.appendChild(el('label', 'block font-label text-[9px] text-[#666662] mb-1', 'SERVICE TITLE'));
+          const iTitle = el('input', 'mme-input min-h-[42px] py-2 text-xs font-bold');
+          iTitle.value = svc.title || '';
+          iTitle.addEventListener('input', () => { svc.title = sanitizePlainText(iTitle.value); });
+          fTitle.appendChild(iTitle);
+
+          const fDur = el('div', 'sm:col-span-2');
+          fDur.appendChild(el('label', 'block font-label text-[9px] text-[#666662] mb-1', 'DURATION (MIN)'));
+          const iDur = el('input', 'mme-input min-h-[42px] py-2 text-xs tabular-nums');
+          iDur.type = 'number';
+          iDur.min = '15';
+          iDur.max = '180';
+          iDur.step = '15';
+          iDur.value = String(svc.durationMin || 45);
+          iDur.addEventListener('input', () => { svc.durationMin = parseInt(iDur.value, 10) || 45; });
+          fDur.appendChild(iDur);
+
+          const fPrice = el('div', 'sm:col-span-2');
+          fPrice.appendChild(el('label', 'block font-label text-[9px] text-[#666662] mb-1', 'FEE LABEL'));
+          const iPrice = el('input', 'mme-input min-h-[42px] py-2 text-xs');
+          iPrice.value = svc.priceLabel || 'Free Consultation';
+          iPrice.addEventListener('input', () => { svc.priceLabel = sanitizePlainText(iPrice.value); });
+          fPrice.appendChild(iPrice);
+
+          const fTrack = el('div', 'sm:col-span-3');
+          fTrack.appendChild(el('label', 'block font-label text-[9px] text-[#666662] mb-1', 'BRIEF QUESTION TRACK'));
+          const selT = el('select', 'mme-input min-h-[42px] py-2 text-xs');
+          tracks.forEach(([val, lblTxt]) => {
+            const opt = el('option', '', lblTxt);
+            opt.value = val;
+            selT.appendChild(opt);
+          });
+          selT.value = svc.briefTrack || 'custom';
+          selT.addEventListener('change', () => { svc.briefTrack = selT.value; });
+          fTrack.appendChild(selT);
+
+          const fDesc = el('div', 'sm:col-span-12');
+          fDesc.appendChild(el('label', 'block font-label text-[9px] text-[#666662] mb-1', 'SHORT CLIENT DESCRIPTION'));
+          const iDesc = el('input', 'mme-input min-h-[42px] py-2 text-xs');
+          iDesc.value = svc.description || '';
+          iDesc.addEventListener('input', () => { svc.description = sanitizePlainText(iDesc.value); });
+          fDesc.appendChild(iDesc);
+
+          grid.appendChild(fTitle);
+          grid.appendChild(fDur);
+          grid.appendChild(fPrice);
+          grid.appendChild(fTrack);
+          grid.appendChild(fDesc);
+          card.appendChild(grid);
+          container.appendChild(card);
+        });
+      }
+
+      /* =======================================================================
+         11. TAB 05: STUDIO SETTINGS & SECURITY AUDIT LOG
+         ======================================================================= */
+      function renderSettingsTab() {
+        const snap = state.snapshot;
+        if (!snap || !snap.settings) return;
+        const s = snap.settings;
+
+        document.getElementById('set-sender-name').value = s.senderName || '';
+        document.getElementById('set-canspam-address').value = s.canSpamAddress || '';
+        document.getElementById('set-public-url').value = s.publicSiteUrl || '';
+        document.getElementById('set-owner-email-display').textContent = s.ownerEmail || '—';
+        syncFooterPreview();
+
+        const quota = snap.dailyEmailQuota !== undefined ? snap.dailyEmailQuota : 0;
+        const cap = quota > 100 ? 1500 : 100;
+        document.getElementById('set-quota-text').textContent = `${quota} / ${cap} left`;
+        document.getElementById('set-quota-bar').style.width = `${Math.min(100, Math.round((quota / cap) * 100))}%`;
+      }
+
+      function syncFooterPreview() {
+        document.getElementById('preview-footer-sender').textContent =
+          sanitizePlainText(document.getElementById('set-sender-name').value) || 'Minimalistic Me Design Agency';
+        document.getElementById('preview-footer-address').textContent =
+          sanitizePlainText(document.getElementById('set-canspam-address').value) || 'Kingston, Jamaica';
+        document.getElementById('preview-footer-url').textContent =
+          document.getElementById('set-public-url').value.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '') || 'book.minimalisticme.com';
+      }
+
+      async function loadAuditLog() {
+        const list = document.getElementById('set-audit-list');
+        clearNode(list);
+        list.appendChild(el('div', 'py-6 text-center font-label text-[10px] text-[#666662]', 'LOADING SECURITY AUDIT LOG...'));
+        try {
+          const res = await apiCall('getArchivedData', { section: 'audit' });
+          state.auditLog = res.auditLog || [];
+          state.auditLoaded = true;
+          drawAuditList();
+        } catch (err) {
+          clearNode(list);
+          list.appendChild(el('div', 'py-6 text-center text-[#FF0000]', err.message || 'Could not load audit log.'));
+        }
+      }
+
+      function drawAuditList() {
+        const list = document.getElementById('set-audit-list');
+        clearNode(list);
+        const rows = state.auditFilter === 'ALL'
+          ? state.auditLog
+          : state.auditLog.filter((item) => String(item.status || '').toUpperCase() === state.auditFilter);
+
+        if (rows.length === 0) {
+          list.appendChild(el('div', 'py-6 text-center text-[#666662]', 'No audit events match this filter.'));
+          return;
+        }
+        rows.forEach((item) => {
+          const row = el('div', 'py-3 flex flex-wrap items-center justify-between gap-2');
+          const left = el('div');
+          const cls = item.status === 'REJECTED' ? 'text-[#FF0000]' : item.status === 'WARNING' ? 'text-[#B45309]' : 'text-[#0A0A0A]';
+          left.appendChild(el('span', `font-label text-[10px] font-bold mr-2 ${cls}`, `[${item.eventType}]`));
+          left.appendChild(el('span', 'text-[#333330]', item.details));
+          row.appendChild(left);
+          row.appendChild(el('div', 'text-[11px] text-[#666662] tabular-nums', `${item.timestampJa} · ${item.actor}`));
+          list.appendChild(row);
+        });
+      }
+
+      /* =======================================================================
+         12. EVENT BINDINGS & BOOTSTRAP
+         ======================================================================= */
+      function bindEvents() {
+        document.getElementById('mme-toast-close').addEventListener('click', () => {
+          document.getElementById('mme-toast').classList.remove('is-visible');
+        });
+
+        document.getElementById('btn-relay-open-here').addEventListener('click', () => showPompGate());
+
+        // Demo Preview Mode Entry / Exit
+        document.getElementById('btn-enter-demo-mode').addEventListener('click', () => {
+          state.demoMode = true;
+          state.snapshot = cloneDemoSnap(buildDemoDb());
+          state.archivedBookings = [];
+          state.archivedLoaded = false;
+          state.auditLoaded = false;
+          showDashboardShell();
+          document.getElementById('studio-sync-meta').textContent = 'Sample Data Preview Mode · Jamaica (EST)';
+          showToast('Opened Studio Control in offline sample preview mode.', 'DEMO PREVIEW');
+        });
+
+        document.getElementById('btn-exit-demo-mode').addEventListener('click', () => {
+          state.demoMode = false;
+          clearSessionLocally();
+          showPompGate();
+        });
+
+        // POMP Request Email Button (Live GAS)
+        document.getElementById('btn-request-pomp').addEventListener('click', async () => {
+          const btn = document.getElementById('btn-request-pomp');
+          const lbl = document.getElementById('btn-request-pomp-label');
+          const statusEl = document.getElementById('pomp-sent-status');
+          btn.disabled = true;
+          lbl.textContent = 'Sending Magic PIN...';
+          statusEl.classList.add('hidden');
+          document.getElementById('pomp-error-msg').classList.add('hidden');
+
+          try {
+            state.demoMode = false;
+            const res = await apiCall('requestOwnerPomp');
+            statusEl.textContent = `Magic PIN sent to ${res.maskedEmail} · Valid for 10 minutes (Requested ${res.requestedAtJa}).`;
+            statusEl.classList.remove('hidden');
+
+            state.pompExpiresAtMs = Date.now() + (res.ttlSeconds || 600) * 1000;
+            const badge = document.getElementById('pomp-ttl-badge');
+            badge.classList.remove('hidden');
+            if (state.pompTimerId) clearInterval(state.pompTimerId);
+            const tick = () => {
+              const rem = Math.max(0, Math.ceil((state.pompExpiresAtMs - Date.now()) / 1000));
+              badge.textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+              if (rem === 0) clearInterval(state.pompTimerId);
+            };
+            tick();
+            state.pompTimerId = setInterval(tick, 1000);
+
+            const first = document.querySelector('.pomp-digit-input');
+            if (first) first.focus();
+          } catch (err) {
+            const errEl = document.getElementById('pomp-error-msg');
+            errEl.textContent = err.message || 'Could not send Magic PIN.';
+            errEl.classList.remove('hidden');
+          } finally {
+            btn.disabled = false;
+            lbl.textContent = 'Resend Magic PIN to Owner Email';
+          }
+        });
+
+        // 6 Auto-Advancing POMP Inputs + Paste
+        const pompInputs = Array.from(document.querySelectorAll('.pomp-digit-input'));
+        pompInputs.forEach((inp, idx) => {
+          inp.addEventListener('input', () => {
+            const digits = inp.value.replace(/\D/g, '');
+            if (digits.length > 1) {
+              digits.slice(0, 6).split('').forEach((ch, offset) => {
+                if (pompInputs[offset]) pompInputs[offset].value = ch;
+              });
+              pompInputs[Math.min(5, digits.length)].focus();
+            } else {
+              inp.value = digits;
+              if (digits && idx < 5) pompInputs[idx + 1].focus();
+            }
+            document.getElementById('pomp-error-msg').classList.add('hidden');
+            syncPompBtnState();
+          });
+
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !inp.value && idx > 0) {
+              pompInputs[idx - 1].focus();
+              pompInputs[idx - 1].value = '';
+              syncPompBtnState();
+            } else if (e.key === 'Enter' && !document.getElementById('btn-verify-pomp').disabled) {
+              submitOwnerPompPin(pompInputs.map((i) => i.value.trim()).join(''));
+            }
+          });
+
+          inp.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+            pasted.split('').forEach((ch, offset) => {
+              if (pompInputs[offset]) pompInputs[offset].value = ch;
+            });
+            syncPompBtnState();
+            if (pasted.length === 6) submitOwnerPompPin(pasted);
+          });
+        });
+
+        document.getElementById('btn-verify-pomp').addEventListener('click', () => {
+          submitOwnerPompPin(pompInputs.map((i) => i.value.trim()).join(''));
+        });
+
+        // Top Bar Controls
+        document.getElementById('btn-studio-sync').addEventListener('click', () => syncDashboard(true));
+        document.getElementById('btn-studio-logout').addEventListener('click', async () => {
+          if (!state.demoMode) {
+            try { await apiCall('logoutOwnerSession'); } catch (_e) {}
+          }
+          state.demoMode = false;
+          clearSessionLocally();
+          showPompGate();
+          showToast('Studio Control Dashboard locked.', 'LOCKED');
+        });
+
+        // Primary Tabs
+        document.querySelectorAll('.studio-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.studioTab));
+        });
+
+        // Call Sheet Subtabs & Filters
+        document.querySelectorAll('#cs-subtabs .studio-subtab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#cs-subtabs .studio-subtab-btn').forEach((b) => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            state.csFilter = btn.dataset.csFilter;
+            renderCallSheetTab();
+          });
+        });
+        document.getElementById('cs-search-input').addEventListener('input', (e) => { state.csSearch = e.target.value; renderCallSheetTab(); });
+        document.getElementById('cs-service-filter').addEventListener('change', (e) => { state.csService = e.target.value; renderCallSheetTab(); });
+        document.getElementById('cs-readiness-filter').addEventListener('change', (e) => { state.csReadiness = e.target.value; renderCallSheetTab(); });
+        document.getElementById('cs-sort-select').addEventListener('change', (e) => { state.csSort = e.target.value; renderCallSheetTab(); });
+
+        // CSV Export
+        document.getElementById('btn-export-csv').addEventListener('click', () => {
+          const all = getAllBookings();
+          if (all.length === 0) {
+            showToast('No bookings available to export.', 'EXPORT');
+            return;
+          }
+          const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+          const cols = ['Booking_ID', 'Status', 'Service', 'Schedule_JA', 'Client_Name', 'Client_Email', 'Client_Phone', 'Project_Name', 'Budget', 'Readiness', 'Needed_By', 'Target_Audiences', 'Discovery_Source', 'Meet_URL', 'Project_Goals', 'Studio_Notes'];
+          const rows = [cols.join(',')];
+          all.forEach((b) => {
+            rows.push([
+              b.bookingId, b.status, b.serviceTitle, b.slotDisplayJa, b.clientName, b.clientEmail,
+              b.clientPhone, b.projectName, b.budget, b.projectReadiness, b.neededByDate,
+              b.targetAudiences, b.discoverySource, b.meetUrl, b.goals, b.ownerPrepNotes
+            ].map(esc).join(','));
+          });
+          const blob = new Blob([rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `MinimalisticMe-Bookings-${getTodayInJamaica().key}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`Exported ${all.length} bookings to CSV.`, 'EXPORTED');
+        });
+
+        // Analytics Subtabs & Filters
+        document.querySelectorAll('#analytics-subtabs .studio-subtab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#analytics-subtabs .studio-subtab-btn').forEach((b) => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            state.anSubtab = btn.dataset.anSubtab;
+            ['overview', 'services', 'clients'].forEach((id) => {
+              document.getElementById(`an-subpanel-${id}`).classList.toggle('hidden', id !== state.anSubtab);
+            });
+          });
+        });
+        document.getElementById('analytics-year-select').addEventListener('change', (e) => { state.anYear = e.target.value; state.anSelectedMonth = null; renderAnalyticsTab(); });
+        document.getElementById('analytics-range-select').addEventListener('change', (e) => { state.anRange = e.target.value; state.anSelectedMonth = null; renderAnalyticsTab(); });
+        document.getElementById('analytics-status-scope').addEventListener('change', (e) => { state.anStatusScope = e.target.value; renderAnalyticsTab(); });
+        document.getElementById('btn-analytics-load-archive').addEventListener('click', loadArchivedBookings);
+
+        // Modals Close & Decline Handler
+        document.getElementById('btn-close-dossier').addEventListener('click', () => {
+          document.getElementById('studio-dossier-modal').classList.add('hidden');
+        });
+        const closeDecline = () => document.getElementById('studio-decline-modal').classList.add('hidden');
+        document.getElementById('btn-close-decline').addEventListener('click', closeDecline);
+        document.getElementById('btn-cancel-decline-modal').addEventListener('click', closeDecline);
+
+        // Backdrop click closes modals
+        document.getElementById('studio-dossier-modal').addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+        });
+        document.getElementById('studio-decline-modal').addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) closeDecline();
+        });
+
+        document.querySelectorAll('#decline-presets .mme-segment-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#decline-presets .mme-segment-btn').forEach((b) => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            document.getElementById('decline-reason-input').value = btn.dataset.reason;
+          });
+        });
+
+        document.getElementById('btn-confirm-decline').addEventListener('click', async () => {
+          const b = state.activeDeclineBooking;
+          if (!b) return;
+          const reason = sanitizePlainText(document.getElementById('decline-reason-input').value, true) ||
+            'An unexpected studio scheduling conflict arose. Please choose another open time that works for you.';
+          const btn = document.getElementById('btn-confirm-decline');
+          const lbl = document.getElementById('btn-confirm-decline-label');
+          btn.disabled = true;
+          lbl.textContent = 'Cancelling...';
+          try {
+            const res = await apiCall('declineBooking', { bookingId: b.bookingId, reason });
+            if (res.dashboard) persistSnapshotLocally(res.dashboard);
+            closeDecline();
+            hydrateDashboardViews();
+            showToast(`Booking ${b.bookingId} cancelled, Google Calendar slot freed, and client notified.`, 'CANCELLED');
+          } catch (err) {
+            showToast(err.message || 'Could not cancel booking.', 'ERROR');
+          } finally {
+            btn.disabled = false;
+            lbl.textContent = 'Cancel & Notify Client';
+          }
+        });
+
+        // Availability Presets, Blackouts & Save
+        document.getElementById('av-rule-buffer').addEventListener('input', computeWeeklyCapacity);
+        document.getElementById('btn-preset-monfri').addEventListener('click', () => {
+          if (!state.draftAvailability) return;
+          ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].forEach((d) => {
+            state.draftAvailability.weekdays[d] = { active: true, startTime: '09:00', endTime: '17:00' };
+          });
+          ['Saturday', 'Sunday'].forEach((d) => {
+            state.draftAvailability.weekdays[d] = { active: false, startTime: '09:00', endTime: '17:00' };
+          });
+          // Re-render weekday rows from updated draft without losing blackouts
+          const tempSnap = { ...state.snapshot, availability: state.draftAvailability };
+          state.snapshot = tempSnap;
+          renderAvailabilityTab();
+          showToast('Applied Mon–Fri 9:00 AM – 5:00 PM EST preset. Tap Save to publish.', 'PRESET APPLIED');
+        });
+
+        document.getElementById('btn-add-blackout').addEventListener('click', () => {
+          const dateVal = document.getElementById('av-blackout-date').value;
+          const reasonVal = sanitizePlainText(document.getElementById('av-blackout-reason').value) || 'Studio Unavailable';
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+            showToast('Choose a valid blackout date first.', 'DATE REQUIRED');
+            return;
+          }
+          const list = state.draftAvailability.blackoutDates;
+          if (list.some((x) => x.date === dateVal)) {
+            showToast('That date is already blocked.', 'DUPLICATE');
+            return;
+          }
+          list.push({ date: dateVal, reason: reasonVal });
+          document.getElementById('av-blackout-date').value = '';
+          document.getElementById('av-blackout-reason').value = '';
+          renderBlackoutsList();
+        });
+
+        document.getElementById('btn-save-availability').addEventListener('click', async () => {
+          const av = state.draftAvailability;
+          av.rules.minNoticeHours = parseInt(document.getElementById('av-rule-notice').value, 10) || 12;
+          av.rules.maxWindowDays = parseInt(document.getElementById('av-rule-window').value, 10) || 60;
+          av.rules.bufferMin = parseInt(document.getElementById('av-rule-buffer').value, 10);
+          if (isNaN(av.rules.bufferMin)) av.rules.bufferMin = 15;
+
+          const btn = document.getElementById('btn-save-availability');
+          btn.disabled = true;
+          btn.textContent = 'Saving...';
+          try {
+            const res = await apiCall('updateAvailability', { availability: av });
+            if (res.dashboard) persistSnapshotLocally(res.dashboard);
+            showToast('Weekly availability, buffer rules, and blackout dates saved.', 'SCHEDULE SAVED');
+          } catch (err) {
+            showToast(err.message || 'Could not save availability.', 'ERROR');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Save Availability Changes';
+          }
+        });
+
+        // Services Add & Save
+        document.getElementById('btn-add-service-row').addEventListener('click', () => {
+          state.draftServices.push({
+            id: `svc-custom-${Date.now()}`,
+            active: true,
+            title: 'New Design Service',
+            durationMin: 45,
+            priceLabel: 'Free Consultation',
+            briefTrack: 'custom',
+            description: 'Describe what clients will discuss during this consultation.'
+          });
+          drawServicesEditor();
+        });
+
+        document.getElementById('btn-save-services').addEventListener('click', async () => {
+          const valid = state.draftServices.filter((s) => sanitizePlainText(s.title));
+          if (valid.length === 0) {
+            showToast('Keep at least one service with a title.', 'REQUIRED');
+            return;
+          }
+          const btn = document.getElementById('btn-save-services');
+          btn.disabled = true;
+          btn.textContent = 'Saving...';
+          try {
+            const res = await apiCall('updateServices', { services: valid });
+            if (res.dashboard) persistSnapshotLocally(res.dashboard);
+            hydrateDashboardViews();
+            showToast('Design services saved & synced to public booking page.', 'SERVICES SAVED');
+          } catch (err) {
+            showToast(err.message || 'Could not save services.', 'ERROR');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Save Services';
+          }
+        });
+
+        // Settings Subtabs, Footer Preview, Copy Links & Save
+        document.querySelectorAll('#settings-subtabs .studio-subtab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#settings-subtabs .studio-subtab-btn').forEach((b) => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            state.setSubtab = btn.dataset.setSubtab;
+            document.getElementById('set-subpanel-email').classList.toggle('hidden', state.setSubtab !== 'email');
+            document.getElementById('set-subpanel-audit').classList.toggle('hidden', state.setSubtab !== 'audit');
+            if (state.setSubtab === 'audit' && !state.auditLoaded) loadAuditLog();
+          });
+        });
+
+        ['set-sender-name', 'set-canspam-address', 'set-public-url'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', syncFooterPreview);
+        });
+        document.getElementById('audit-status-filter').addEventListener('change', (e) => {
+          state.auditFilter = e.target.value;
+          drawAuditList();
+        });
+        document.getElementById('btn-refresh-audit').addEventListener('click', loadAuditLog);
+
+        document.getElementById('btn-copy-booking-url').addEventListener('click', () => {
+          const url = (state.snapshot && state.snapshot.settings && state.snapshot.settings.publicSiteUrl) || CONFIG.DEFAULT_PUBLIC_URL;
+          showToast(copyTextSafe(url) ? 'Public Booking Page link copied!' : 'Could not copy link.', 'COPIED');
+        });
+        document.getElementById('btn-copy-dashboard-url').addEventListener('click', () => {
+          const url = (state.snapshot && state.snapshot.settings && state.snapshot.settings.dashboardUrl) || `${CONFIG.DEFAULT_PUBLIC_URL}dashboard/`;
+          showToast(copyTextSafe(url) ? 'Studio Dashboard (/dashboard/) link copied!' : 'Could not copy link.', 'COPIED');
+        });
+
+        document.getElementById('btn-save-settings').addEventListener('click', async () => {
+          const senderName = sanitizePlainText(document.getElementById('set-sender-name').value);
+          const canSpamAddress = sanitizePlainText(document.getElementById('set-canspam-address').value);
+          const urlCheck = normalizeAndValidateHttpsUrl(document.getElementById('set-public-url').value);
+          if (!senderName || !canSpamAddress) {
+            showToast('Sender Name and CAN-SPAM Business Address are required.', 'CHECK SETTINGS');
+            return;
+          }
+          if (!urlCheck.valid) {
+            showToast('Enter a valid HTTPS Public Booking Site URL.', 'CHECK URL');
+            return;
+          }
+          const btn = document.getElementById('btn-save-settings');
+          btn.disabled = true;
+          btn.textContent = 'Saving...';
+          try {
+            const res = await apiCall('updateStudioSettings', {
+              settings: { senderName, canSpamAddress, publicSiteUrl: urlCheck.normalized }
+            });
+            if (res.dashboard) persistSnapshotLocally(res.dashboard);
+            renderSettingsTab();
+            showToast('Email compliance & studio settings saved.', 'SETTINGS SAVED');
+          } catch (err) {
+            showToast(err.message || 'Could not save settings.', 'ERROR');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Save Email & Studio Settings';
+          }
+        });
+      }
+
+      /* =======================================================================
+         13. INITIALIZE ON PAGE LOAD
+         ======================================================================= */
+      function initDashboard() {
+        document.getElementById('footer-year').textContent = String(getTodayInJamaica().year);
+        setupCrossTabRelayListener();
+        bindEvents();
+
+        // 1. Check for incoming 1-Tap POMP ?pin=XXXXXX from Gmail email
+        const incomingPin = extractPinFromUrl();
+        if (incomingPin) {
+          runRelayTabHandshake(incomingPin);
+          return;
+        }
+
+        // 2. Sub-Second Stale-While-Revalidate Session Restore (~15ms paint)
+        try {
+          const savedToken = sessionStorage.getItem(STORAGE.TOKEN);
+          const savedSnapRaw = sessionStorage.getItem(STORAGE.SNAP);
+          if (savedToken && savedSnapRaw) {
+            state.sessionToken = savedToken;
+            state.snapshot = JSON.parse(savedSnapRaw);
+            showDashboardShell();
+            syncDashboard(false);
+            return;
+          }
+        } catch (_e) {}
+
+        showPompGate();
+      }
+
+      document.addEventListener('DOMContentLoaded', initDashboard);
+    })();
+  </script>
+</body>
+</html>
