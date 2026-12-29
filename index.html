@@ -510,6 +510,17 @@
       color: var(--mme-red);
     }
 
+    .mme-question-panel.has-group-error {
+      border-color: var(--mme-red);
+      border-top-color: var(--mme-red);
+      box-shadow: inset 3px 0 0 var(--mme-red);
+    }
+
+    .mme-group-error {
+      outline: 1.5px solid var(--mme-red);
+      outline-offset: 4px;
+    }
+
     /* Brand Aesthetic Compass Studio Sliders */
     .mme-slider {
       -webkit-appearance: none;
@@ -1225,20 +1236,23 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <label for="brief-project-name" class="block font-label text-[11px] font-bold text-[#0A0A0A] mb-2">
-                BRAND, ARTIST OR PROJECT NAME <span class="text-[#666662] font-normal">(OPTIONAL)</span>
+                BRAND, ARTIST OR PROJECT NAME <span class="text-[#FF0000]" data-req-badge="projectName">*</span>
               </label>
               <input
                 type="text"
                 id="brief-project-name"
                 maxlength="120"
+                data-required-short="true"
                 class="mme-input"
                 placeholder="e.g. Kingston Sound, Studio Noir, New Single"
+                required
               />
+              <p id="brief-project-name-error" class="text-xs text-[#FF0000] mt-1 hidden">Please enter your brand, artist, or project name.</p>
             </div>
 
             <div>
               <label for="brief-brand-link" class="block font-label text-[11px] font-bold text-[#0A0A0A] mb-2">
-                CURRENT INSTAGRAM, WEBSITE OR ARTIST PAGE <span class="text-[#666662] font-normal">(OPTIONAL)</span>
+                CURRENT INSTAGRAM, WEBSITE OR ARTIST PAGE <span class="text-[#FF0000]" data-req-badge="brandLink">*</span>
               </label>
               <input
                 type="text"
@@ -1246,18 +1260,19 @@
                 id="brief-brand-link"
                 maxlength="200"
                 class="mme-input"
-                placeholder="@yourhandle or yourwebsite.com"
+                placeholder='@yourhandle, yourwebsite.com, or "None"'
                 autocomplete="off"
+                required
               />
-              <p id="brief-brand-link-error" class="text-xs text-[#FF0000] mt-1 hidden"></p>
+              <p id="brief-brand-link-error" class="text-xs text-[#FF0000] mt-1 hidden">Enter your @handle, website link, or type "None" if not launched yet.</p>
             </div>
           </div>
 
-          <!-- Universal Target Audience Group (1-Tap, Up to 2 Selections) -->
+          <!-- Universal Target Audience Group (1-Tap, 1 to 2 Required) -->
           <div>
             <div class="flex items-center justify-between gap-2 mb-2.5">
               <span class="font-label text-[11px] font-bold text-[#0A0A0A]">
-                TARGET AUDIENCE GROUP <span class="text-[#666662] font-normal">(SELECT UP TO 2)</span>
+                TARGET AUDIENCE GROUP <span class="text-[#666662] font-normal">(SELECT 1–2)</span> <span class="text-[#FF0000]" data-req-badge="targetAudiences">*</span>
               </span>
               <span id="audience-count-label" class="font-label text-[10px] text-[#666662] tabular-nums">0 / 2 SELECTED</span>
             </div>
@@ -1270,18 +1285,20 @@
               <button type="button" class="mme-segment-btn" data-audience="Community / Family">Community / Family</button>
               <button type="button" class="mme-segment-btn" data-audience="Christians">Christians</button>
             </div>
+            <p id="target-audience-error" class="text-xs text-[#FF0000] mt-1.5 hidden">Please select at least 1 target audience group (up to 2).</p>
           </div>
 
           <!-- Universal Primary Output Usage (Print vs. Digital) -->
           <div>
             <span class="block font-label text-[11px] font-bold text-[#0A0A0A] mb-2.5">
-              PRIMARY OUTPUT USAGE <span class="text-[#666662] font-normal">(PRINT VS. DIGITAL)</span>
+              PRIMARY OUTPUT USAGE <span class="text-[#666662] font-normal">(PRINT VS. DIGITAL)</span> <span class="text-[#FF0000]" data-req-badge="outputUsage">*</span>
             </span>
             <div id="output-usage-group" class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Primary Output Usage">
               <button type="button" class="mme-segment-btn" data-usage="Digital / Social Only">Digital / Social Only</button>
               <button type="button" class="mme-segment-btn" data-usage="Print / Physical Only">Print / Physical Only</button>
               <button type="button" class="mme-segment-btn" data-usage="Both Print & Digital">Both Print &amp; Digital</button>
             </div>
+            <p id="output-usage-error" class="text-xs text-[#FF0000] mt-1.5 hidden">Please select whether your designs are for digital, print, or both.</p>
           </div>
 
           <!-- Side-by-Side 1-Tap Qualifiers: Approval + Project Readiness -->
@@ -1290,7 +1307,7 @@
             <div id="panel-decision-maker" class="mme-question-panel">
               <div>
                 <div class="flex items-center justify-between gap-2 pb-2.5 mb-3.5 border-b border-[#E2E2E0]">
-                  <span class="font-label text-[10px] font-bold text-[#0A0A0A] tracking-[0.16em]">01 · DESIGN APPROVAL</span>
+                  <span class="font-label text-[10px] font-bold text-[#0A0A0A] tracking-[0.16em]">01 · DESIGN APPROVAL <span class="text-[#FF0000]" data-req-badge="decisionMaker">*</span></span>
                   <span class="panel-status-label font-label text-[9px] font-bold tracking-[0.14em]">PICK ONE</span>
                 </div>
                 <span class="block font-display font-extrabold text-sm text-black leading-snug mb-3">
@@ -1302,13 +1319,14 @@
                 <button type="button" class="mme-segment-btn" data-approver="Me + Partner / Team">Me + Partner / Team</button>
                 <button type="button" class="mme-segment-btn" data-approver="Label / Client / Board">Label / Client / Board</button>
               </div>
+              <p id="decision-maker-error" class="text-xs text-[#FF0000] mt-2 hidden">Please select who will approve the final design.</p>
             </div>
 
             <!-- Right Independent Question Panel -->
             <div id="panel-project-readiness" class="mme-question-panel">
               <div>
                 <div class="flex items-center justify-between gap-2 pb-2.5 mb-3.5 border-b border-[#E2E2E0]">
-                  <span class="font-label text-[10px] font-bold text-[#0A0A0A] tracking-[0.16em]">02 · PROJECT READINESS</span>
+                  <span class="font-label text-[10px] font-bold text-[#0A0A0A] tracking-[0.16em]">02 · PROJECT READINESS <span class="text-[#FF0000]" data-req-badge="projectReadiness">*</span></span>
                   <span class="panel-status-label font-label text-[9px] font-bold tracking-[0.14em]">PICK ONE</span>
                 </div>
                 <span class="block font-display font-extrabold text-sm text-black leading-snug mb-3">
@@ -1320,6 +1338,7 @@
                 <button type="button" class="mme-segment-btn" data-readiness="Getting Quotes / Comparing">Getting Quotes / Comparing</button>
                 <button type="button" class="mme-segment-btn" data-readiness="Planning for Later">Planning for Later</button>
               </div>
+              <p id="project-readiness-error" class="text-xs text-[#FF0000] mt-2 hidden">Please select where you are in your project right now.</p>
             </div>
           </div>
 
@@ -1327,31 +1346,35 @@
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start pt-2 border-t border-[#E2E2E0]">
             <div class="sm:col-span-5">
               <label for="brief-needed-by" class="block font-label text-[11px] font-bold text-[#0A0A0A] mb-2">
-                FINAL DESIGNS NEEDED BY <span class="text-[#FF0000]">*</span>
+                FINAL DESIGNS NEEDED BY <span class="text-[#FF0000]" data-req-badge="neededByDate">*</span>
               </label>
               <input
                 type="date"
                 id="brief-needed-by"
                 class="mme-input"
+                required
               />
-              <p id="brief-needed-by-error" class="text-xs text-[#FF0000] mt-1 hidden">Select a target delivery date, or choose "Flexible / Planning".</p>
+              <p id="brief-needed-by-error" class="text-xs text-[#FF0000] mt-1 hidden">Please select a target delivery date (approximate is fine if flexible).</p>
             </div>
 
             <div class="sm:col-span-7 sm:border-l sm:border-[#E2E2E0] sm:pl-6">
-              <span class="block font-label text-[11px] font-bold text-[#0A0A0A] mb-2">TARGET TURNAROUND PACE</span>
+              <span class="block font-label text-[11px] font-bold text-[#0A0A0A] mb-2">
+                TARGET TURNAROUND PACE <span class="text-[#FF0000]" data-req-badge="timeline">*</span>
+              </span>
               <div id="timeline-segments" class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Target Turnaround Pace">
                 <button type="button" class="mme-segment-btn" data-timeline="Urgent (1–2 Weeks)">Urgent (1–2 Weeks)</button>
-                <button type="button" class="mme-segment-btn is-active" data-timeline="Within 1 Month">Within 1 Month</button>
+                <button type="button" class="mme-segment-btn" data-timeline="Within 1 Month">Within 1 Month</button>
                 <button type="button" class="mme-segment-btn" data-timeline="1–3 Months">1–3 Months</button>
                 <button type="button" class="mme-segment-btn" data-timeline="Flexible / Planning">Flexible / Planning</button>
               </div>
+              <p id="timeline-error" class="text-xs text-[#FF0000] mt-1.5 hidden">Please select your target turnaround pace.</p>
             </div>
           </div>
 
           <!-- Assets Already Ready (1-Tap Multi-Select for First Meeting Prep) -->
           <div>
             <span class="block font-label text-[11px] font-bold text-[#0A0A0A] mb-2.5">
-              WHAT DO YOU ALREADY HAVE READY? <span class="text-[#666662] font-normal">(TAP ALL THAT APPLY)</span>
+              WHAT DO YOU ALREADY HAVE READY? <span class="text-[#666662] font-normal">(TAP ALL THAT APPLY)</span> <span class="text-[#FF0000]" data-req-badge="assetsReady">*</span>
             </span>
             <div id="assets-ready-group" class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="group" aria-label="Assets Already Ready">
               <button type="button" class="mme-segment-btn" data-asset="Logo / Brand Files">Logo / Brand Files</button>
@@ -1359,13 +1382,14 @@
               <button type="button" class="mme-segment-btn" data-asset="Text / Copy Ready">Text / Copy Ready</button>
               <button type="button" class="mme-segment-btn" data-asset="Starting From Scratch">Starting From Scratch</button>
             </div>
+            <p id="assets-ready-error" class="text-xs text-[#FF0000] mt-1.5 hidden">Please select what you already have ready (or choose "Starting From Scratch").</p>
           </div>
 
           <!-- Estimated Budget Slider ($50 – $5,000 USD) + Need a Budget Quote Toggle -->
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <label for="slider-budget" class="font-label text-[11px] font-bold text-[#0A0A0A]">
-                ESTIMATED PROJECT BUDGET <span class="text-[#666662] font-normal">(USD)</span>
+                ESTIMATED PROJECT BUDGET <span class="text-[#666662] font-normal">(USD)</span> <span class="text-[#FF0000]">*</span>
               </label>
               <span id="val-budget-display" class="font-display font-extrabold text-base text-[#FF0000] tabular-nums">$500 USD</span>
             </div>
@@ -1412,7 +1436,7 @@
           <div>
             <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
               <label for="brief-goals" class="block font-label text-[11px] font-bold text-[#0A0A0A]">
-                PROJECT SCOPE &amp; GOALS <span class="text-[#FF0000]">*</span>
+                PROJECT SCOPE &amp; GOALS <span class="text-[#FF0000]" data-req-badge="goals">*</span>
               </label>
               <span class="font-label text-[10px] text-[#666662] tabular-nums">MIN 40 WORDS</span>
             </div>
@@ -1424,6 +1448,7 @@
               rows="4"
               maxlength="2000"
               data-longform="true"
+              data-required-longform="true"
               data-min-words="40"
               class="mme-input resize-y"
               placeholder="Example: We are launching a new 6-track EP next month and need cohesive cover art plus promotional posters. The sound blends modern dancehall with retro vinyl aesthetics, aimed at young music fans across Jamaica and the UK. Key text includes the artist name, EP title, and release date..."
@@ -1438,13 +1463,12 @@
               <span id="brief-goals-count" class="text-[#666662] ml-auto font-semibold tabular-nums">0 / 40 WORDS MIN (40 MORE NEEDED)</span>
             </div>
           </div>
-
-          <!-- Optional Inspiration Links (Auto-adds https:// safely) -->
+          <!-- Required Inspiration Links (Auto-adds https:// safely) -->
           <div>
             <label for="brief-links-input" class="block font-label text-[11px] font-bold text-[#0A0A0A] mb-1.5">
-              VISUAL REFERENCES <span class="text-[#666662] font-normal">(OPTIONAL · UP TO 3 LINKS)</span>
+              VISUAL REFERENCES <span class="text-[#666662] font-normal" id="brief-links-sub-label">(1–3 LINKS REQUIRED)</span> <span class="text-[#FF0000]" data-req-badge="inspirationLinks">*</span>
             </label>
-            <p class="text-xs text-[#666662] mb-2.5">Add links to Pinterest boards, websites, or references you like — we automatically add https:// if omitted.</p>
+            <p class="text-xs text-[#666662] mb-2.5">Add links to Pinterest boards, websites, Instagram posts, or design references you like — we automatically add https:// if omitted.</p>
             <div class="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
@@ -1462,10 +1486,10 @@
             <div id="brief-links-list" class="mt-3 space-y-2"></div>
           </div>
 
-          <!-- Referral / Discovery Source (1-Tap) -->
+          <!-- Referral / Discovery Source (Required 1-Tap) -->
           <div class="pt-1">
             <span class="block font-label text-[11px] font-bold text-[#0A0A0A] mb-2.5">
-              HOW DID YOU HEAR ABOUT MINIMALISTIC ME? <span class="text-[#666662] font-normal">(OPTIONAL)</span>
+              HOW DID YOU HEAR ABOUT MINIMALISTIC ME? <span class="text-[#FF0000]" data-req-badge="discoverySource">*</span>
             </span>
             <div id="discovery-source-group" class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-label="How you heard about Minimalistic Me">
               <button type="button" class="mme-segment-btn" data-source="Instagram">Instagram</button>
@@ -1473,6 +1497,7 @@
               <button type="button" class="mme-segment-btn" data-source="Google / Web">Google / Web</button>
               <button type="button" class="mme-segment-btn" data-source="Past Client">Past Client</button>
             </div>
+            <p id="discovery-source-error" class="text-xs text-[#FF0000] mt-1.5 hidden">Please let us know how you heard about Minimalistic Me.</p>
           </div>
         </div>
       </div>
@@ -1676,7 +1701,7 @@
 
           <div>
             <label for="client-phone" class="block font-label text-[11px] font-bold text-[#0A0A0A] mb-2">
-              WHATSAPP / PHONE <span class="text-[#666662] font-normal">(OPTIONAL · NUMBERS ONLY)</span>
+              WHATSAPP / PHONE <span class="text-[#666662] font-normal">(NUMBERS ONLY)</span> <span class="text-[#FF0000]" data-req-badge="clientPhone">*</span>
             </label>
             <input
               type="tel"
@@ -1687,9 +1712,10 @@
               autocomplete="tel-national"
               class="mme-input tabular-nums"
               placeholder="e.g. 18765550192"
+              required
             />
             <p class="text-[11px] text-[#666662] mt-1">Numbers only — include your country/area code without spaces or symbols.</p>
-            <p id="client-phone-error" class="text-xs text-[#FF0000] mt-1 hidden">Please enter 7 to 15 digits using numbers only.</p>
+            <p id="client-phone-error" class="text-xs text-[#FF0000] mt-1 hidden">Please enter your phone / WhatsApp number (7 to 15 digits, numbers only).</p>
           </div>
         </div>
 
@@ -2730,18 +2756,19 @@
           durationMin: 45,
           priceLabel: 'Free Consultation',
           briefTrack: 'custom',
-          defaultBudgetUsd: 0,
+          defaultBudgetUsd: 500,
           description: 'Planning a multi-asset campaign or custom creative package? Book this to scope your full project.'
         }
       ];
 
-      // Specialty-Adaptive Brief Questions (Zero duplicate fields with universal Part C)
+      // Specialty-Adaptive Brief Questions (All mandatory by default unless specified otherwise in Dashboard/Sheet)
       const ADAPTIVE_TRACKS = {
         album_cover: [
           {
             key: 'musicReleaseFormat',
             label: 'Music Release Type',
             type: 'select',
+            required: true,
             options: ['Single Cover', 'EP / Mixtape Cover', 'Full Album Cover + Tracklist', 'Deluxe / Vinyl Edition']
           },
           {
@@ -2754,7 +2781,8 @@
           {
             key: 'targetReleaseDate',
             label: 'Target Release Date',
-            type: 'date'
+            type: 'date',
+            required: true
           }
         ],
         box_art: [
@@ -2762,6 +2790,7 @@
             key: 'boxArtFormat',
             label: 'Box Art / Key Art Format',
             type: 'select',
+            required: true,
             options: ['Movie / Film Key Art', 'TV / Streaming Series Art', 'Game / Physical Box Packaging', 'Digital Product Box Art']
           },
           {
@@ -2774,7 +2803,8 @@
           {
             key: 'targetLaunchDate',
             label: 'Target Release / Premiere Date',
-            type: 'date'
+            type: 'date',
+            required: true
           }
         ],
         branding: [
@@ -2782,6 +2812,7 @@
             key: 'brandStage',
             label: 'Current Brand Stage',
             type: 'select',
+            required: true,
             options: ['New Brand Launch', 'Full Rebrand', 'Visual Identity Refresh']
           }
         ],
@@ -2789,7 +2820,8 @@
           {
             key: 'eventDate',
             label: 'Event or Campaign Launch Date',
-            type: 'date'
+            type: 'date',
+            required: true
           }
         ],
         mockups: [
@@ -2804,6 +2836,7 @@
             key: 'existingAssets',
             label: 'Do You Already Have Vector Logos?',
             type: 'select',
+            required: true,
             options: ['Yes — Ready in AI / SVG / PDF', 'Partially — Need Cleanup', 'No — Need Logo Design Too']
           }
         ],
@@ -2819,9 +2852,26 @@
             key: 'projectStage',
             label: 'Current Readiness',
             type: 'select',
+            required: true,
             options: ['Concept / Idea Stage', 'Assets Partially Ready', 'Ready for Immediate Kickoff']
           }
         ]
+      };
+
+      const DEFAULT_REQUIRED_FIELDS = {
+        projectName: true,
+        brandLink: true,
+        targetAudiences: true,
+        outputUsage: true,
+        decisionMaker: true,
+        projectReadiness: true,
+        neededByDate: true,
+        timeline: true,
+        assetsReady: true,
+        goals: true,
+        inspirationLinks: true,
+        discoverySource: true,
+        clientPhone: true
       };
 
       const STAGE_TRANSITION_LABELS = {
@@ -2840,6 +2890,7 @@
         currentStage: 1,
         isTransitioning: false,
         services: DEFAULT_SERVICES.slice(),
+        requiredFields: { ...DEFAULT_REQUIRED_FIELDS },
         selectedService: null,
         compass: {
           minimalToMaximal: 35,
@@ -2854,7 +2905,7 @@
         decisionMaker: '',
         projectReadiness: '',
         neededByDate: '',
-        timeline: 'Within 1 Month',
+        timeline: '',
         assetsReady: [],
         budgetAmount: 500,
         budgetNeedsQuote: false,
@@ -2905,17 +2956,12 @@
        * Defense-in-depth XSS Sanitizer for all plain-text & multiline inputs.
        * Strips HTML/script tags, angle brackets, control bytes, and inline
        * dangerous URI schemes before storing in state or sending to GAS.
-       * (Combined with strict textContent-only DOM rendering throughout the app.)
        */
       function sanitizePlainText(rawInput, preserveNewlines = false) {
         let str = String(rawInput || '');
-        // Remove null bytes and invisible control characters
         str = str.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
-        // Remove full <script>, <style>, <iframe>, <object>, <embed> blocks
         str = str.replace(/<\s*(script|style|iframe|object|embed)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
-        // Strip any remaining HTML tags and stray angle brackets
         str = str.replace(/<[^>]*>/g, '').replace(/[<>]/g, '');
-        // Neutralize dangerous inline URI/event handler strings
         str = str.replace(/(javascript|vbscript|data\s*:\s*text\/html)\s*:/gi, '');
         if (!preserveNewlines) {
           str = str.replace(/[\r\n]+/g, ' ');
@@ -2923,24 +2969,16 @@
         return str.trim();
       }
 
-      /**
-       * Count meaningful sanitized words in a long-form text input.
-       * Strips HTML/script markup first and requires tokens to contain at least
-       * one letter or digit so punctuation or tag filler cannot bypass the 40-word minimum.
-       */
       function countMeaningfulWords(text) {
         const cleaned = sanitizePlainText(text, true);
         if (!cleaned) return 0;
         return cleaned.split(/\s+/).filter((token) => /[A-Za-z0-9]/.test(token)).length;
       }
 
-      /**
-       * Update live word-count status, hairline progress bar, and error state
-       * for any long-form textarea marked with data-longform="true".
-       */
       function updateLongFormStatus(textareaEl) {
         if (!textareaEl) return 0;
         const minWords = parseInt(textareaEl.dataset.minWords, 10) || CONFIG.MIN_LONGFORM_WORDS;
+        const isReq = textareaEl.dataset.requiredLongform !== 'false';
         const words = countMeaningfulWords(textareaEl.value);
         const remaining = Math.max(0, minWords - words);
         const pct = Math.min(100, Math.round((words / minWords) * 100));
@@ -2959,6 +2997,10 @@
             countEl.textContent = `${words} WORDS · READY ✓`;
             countEl.classList.remove('text-[#666662]', 'text-[#FF0000]');
             countEl.classList.add('text-[#0A0A0A]');
+          } else if (!isReq && words === 0) {
+            countEl.textContent = `OPTIONAL · ${minWords} WORDS IF FILLED`;
+            countEl.classList.remove('text-[#0A0A0A]', 'text-[#FF0000]');
+            countEl.classList.add('text-[#666662]');
           } else {
             countEl.textContent = `${words} / ${minWords} WORDS MIN (${remaining} MORE NEEDED)`;
             countEl.classList.remove('text-[#0A0A0A]');
@@ -2966,7 +3008,7 @@
           }
         }
 
-        if (words >= minWords) {
+        if (words >= minWords || (!isReq && words === 0)) {
           textareaEl.classList.remove('has-error');
           if (errorEl) errorEl.classList.add('hidden');
         }
@@ -2975,18 +3017,18 @@
       }
 
       /**
-       * Universal validator for all required short single-line text inputs
-       * (non-empty check) and all long-form textareas (>= 40 words) inside a stage.
+       * Universal validator for all required short single-line text/select inputs,
+       * required date pickers, and long-form textareas (>= 40 words) inside a container.
        */
       function validateStageTextInputs(stageEl) {
         if (!stageEl) return { valid: true };
 
-        // 1. Validate required short single-line text inputs (non-empty after XSS sanitization)
+        // 1. Validate required short single-line text & select inputs
         const shortInputs = Array.from(stageEl.querySelectorAll('[data-required-short="true"]'));
         for (let i = 0; i < shortInputs.length; i++) {
           const inp = shortInputs[i];
-          const val = sanitizePlainText(inp.value);
-          inp.value = val;
+          const val = inp.tagName === 'SELECT' ? String(inp.value || '').trim() : sanitizePlainText(inp.value);
+          if (inp.tagName !== 'SELECT') inp.value = val;
           const errEl = document.getElementById(`${inp.id}-error`);
           if (!val) {
             inp.classList.add('has-error');
@@ -2995,22 +3037,48 @@
               valid: false,
               el: inp,
               toastTitle: 'REQUIRED FIELD',
-              toastMsg: 'Please fill out the highlighted project detail before continuing.'
+              toastMsg: 'Please complete the highlighted project detail before continuing.'
             };
           }
           inp.classList.remove('has-error');
           if (errEl) errEl.classList.add('hidden');
         }
 
-        // 2. Validate all long-form multiline inputs (40-word minimum after XSS sanitization)
+        // 2. Validate required date inputs
+        const dateInputs = Array.from(stageEl.querySelectorAll('[data-required-date="true"]'));
+        for (let i = 0; i < dateInputs.length; i++) {
+          const dInp = dateInputs[i];
+          const errEl = document.getElementById(`${dInp.id}-error`);
+          if (!String(dInp.value || '').trim()) {
+            dInp.classList.add('has-error');
+            if (errEl) errEl.classList.remove('hidden');
+            return {
+              valid: false,
+              el: dInp,
+              toastTitle: 'DATE REQUIRED',
+              toastMsg: 'Please select a date for the highlighted field before continuing.'
+            };
+          }
+          dInp.classList.remove('has-error');
+          if (errEl) errEl.classList.add('hidden');
+        }
+
+        // 3. Validate all long-form multiline inputs (40-word minimum when mandatory)
         const longFields = Array.from(stageEl.querySelectorAll('textarea[data-longform="true"]'));
         for (let i = 0; i < longFields.length; i++) {
           const ta = longFields[i];
           ta.value = sanitizePlainText(ta.value, true);
+          const isReq = ta.dataset.requiredLongform !== 'false';
           const minWords = parseInt(ta.dataset.minWords, 10) || CONFIG.MIN_LONGFORM_WORDS;
           const words = updateLongFormStatus(ta);
           const errEl = document.getElementById(`${ta.id}-error`);
           const countEl = document.getElementById(`${ta.id}-count`);
+
+          if (!isReq && words === 0) {
+            ta.classList.remove('has-error');
+            if (errEl) errEl.classList.add('hidden');
+            continue;
+          }
 
           if (words < minWords) {
             const needed = minWords - words;
@@ -3033,6 +3101,66 @@
         }
 
         return { valid: true };
+      }
+
+      /**
+       * Checks if a universal Page 2 / Contact question is mandatory.
+       * All questions default to mandatory (true) unless explicitly marked false
+       * through the Studio Control Dashboard or StudioSettings Google Sheet.
+       */
+      function isFieldRequired(fieldKey) {
+        return !state.requiredFields || state.requiredFields[fieldKey] !== false;
+      }
+
+      /**
+       * Updates mandatory (*) vs (OPTIONAL) badges and DOM attributes across
+       * universal Page 2 & Step 04 fields based on Dashboard / Sheet overrides.
+       */
+      function applyRequiredFieldsUi() {
+        document.querySelectorAll('[data-req-badge]').forEach((badge) => {
+          const key = badge.dataset.reqBadge;
+          const req = isFieldRequired(key);
+          if (req) {
+            badge.textContent = '*';
+            badge.className = 'text-[#FF0000]';
+          } else {
+            badge.textContent = '(OPTIONAL)';
+            badge.className = 'text-[#666662] font-normal';
+          }
+        });
+
+        const projectNameEl = document.getElementById('brief-project-name');
+        if (projectNameEl) {
+          const req = isFieldRequired('projectName');
+          projectNameEl.required = req;
+          if (req) projectNameEl.dataset.requiredShort = 'true';
+          else delete projectNameEl.dataset.requiredShort;
+        }
+
+        const brandLinkEl = document.getElementById('brief-brand-link');
+        if (brandLinkEl) {
+          const req = isFieldRequired('brandLink');
+          brandLinkEl.required = req;
+          brandLinkEl.placeholder = req ? '@yourhandle, yourwebsite.com, or "None"' : '@yourhandle or yourwebsite.com';
+        }
+
+        const neededByEl = document.getElementById('brief-needed-by');
+        if (neededByEl) neededByEl.required = isFieldRequired('neededByDate');
+
+        const goalsEl = document.getElementById('brief-goals');
+        if (goalsEl) {
+          const req = isFieldRequired('goals');
+          goalsEl.required = req;
+          goalsEl.dataset.requiredLongform = req ? 'true' : 'false';
+        }
+
+        const linksSub = document.getElementById('brief-links-sub-label');
+        if (linksSub) {
+          linksSub.textContent = isFieldRequired('inspirationLinks') ? '(1–3 LINKS REQUIRED)' : '(UP TO 3 LINKS)';
+        }
+
+        const phoneEl = document.getElementById('client-phone');
+        if (phoneEl) phoneEl.required = isFieldRequired('clientPhone');
       }
 
       /**
@@ -3067,11 +3195,23 @@
 
       /**
        * Brand / Social Link Normalizer:
-       * Accepts @handles OR bare domain/URLs (automatically adding https://).
+       * Accepts @handles, bare domain/URLs (automatically adding https://),
+       * or an explicit "None" / "N/A". Empty is allowed only if marked optional
+       * in the Dashboard or Google Sheet.
        */
-      function normalizeBrandOrSocialInput(rawInput) {
-        const trimmed = String(rawInput || '').trim();
-        if (!trimmed) return { valid: true, value: '', isUrl: false };
+      function normalizeBrandOrSocialInput(rawInput, isRequired = true) {
+        const trimmed = sanitizePlainText(rawInput);
+        if (!trimmed) {
+          if (!isRequired) return { valid: true, value: '', isUrl: false };
+          return {
+            valid: false,
+            reason: 'Please enter your @handle, website link, or type "None" if not launched yet.'
+          };
+        }
+
+        if (/^(none|n\/a|na|not launched yet|no page yet|none \/ not launched yet)$/i.test(trimmed)) {
+          return { valid: true, value: 'None / Not Launched Yet', isUrl: false };
+        }
 
         if (/^@[A-Za-z0-9._-]{2,60}$/.test(trimmed)) {
           return { valid: true, value: trimmed, isUrl: false };
@@ -3081,7 +3221,7 @@
         if (!checked.valid) {
           return {
             valid: false,
-            reason: 'Enter an @handle (e.g. @minimalisticme) or a valid link (e.g. yoursite.com).'
+            reason: 'Enter an @handle (e.g. @minimalisticme), a valid link (e.g. yoursite.com), or "None".'
           };
         }
         return { valid: true, value: checked.normalized, isUrl: true };
@@ -3095,11 +3235,13 @@
       }
 
       /**
-       * Optional phone validator: empty is allowed; otherwise requires 7–15 digits.
+       * Phone validator: requires 7–15 numeric digits when mandatory (default);
+       * allows empty only if explicitly marked optional in Dashboard/Sheet.
        */
-      function isValidPhoneDigits(rawDigits) {
+      function isValidPhoneDigits(rawDigits, isRequired = true) {
         const clean = sanitizeDigitsOnly(rawDigits, 15);
-        return clean === '' || /^[0-9]{7,15}$/.test(clean);
+        if (!clean) return !isRequired;
+        return /^[0-9]{7,15}$/.test(clean);
       }
 
       /**
@@ -3759,16 +3901,14 @@
         state.selectedService = svc;
         if (changed) {
           state.adaptiveAnswers = {};
-          // Apply this service's configured default starting project budget (or default to Quote if 0)
+          // Always keep "Need a Budget Quote" unselected by default so clients actively engage with the budget slider
+          state.budgetNeedsQuote = false;
           const defBudget = svc.defaultBudgetUsd !== undefined ? Number(svc.defaultBudgetUsd) : 500;
-          if (!isNaN(defBudget) && defBudget >= 50) {
-            state.budgetNeedsQuote = false;
-            state.budgetAmount = Math.min(5000, Math.round(defBudget / 50) * 50);
-            const sliderEl = document.getElementById('slider-budget');
-            if (sliderEl) sliderEl.value = String(state.budgetAmount);
-          } else if (defBudget === 0) {
-            state.budgetNeedsQuote = true;
-          }
+          state.budgetAmount = (!isNaN(defBudget) && defBudget >= 50)
+            ? Math.min(5000, Math.round(defBudget / 50) * 50)
+            : 500;
+          const sliderEl = document.getElementById('slider-budget');
+          if (sliderEl) sliderEl.value = String(state.budgetAmount);
           syncBudgetUi();
         }
         renderSpecialtyIndex();
@@ -3804,14 +3944,18 @@
         }
 
         fields.forEach((field) => {
+          // Mandatory by default UNLESS explicitly set required: false via Dashboard or Google Sheet
+          const isReq = field.required !== false;
           const wrapper = el('div', field.type === 'textarea' ? 'sm:col-span-2' : '');
           const label = el('label', 'block font-label text-[11px] font-bold text-[#0A0A0A] mb-2');
           const inputId = `adaptive-${field.key}`;
           label.setAttribute('for', inputId);
           label.appendChild(document.createTextNode(field.label));
-          if (field.required || field.type === 'textarea') {
-            label.appendChild(document.createTextNode(' '));
+          label.appendChild(document.createTextNode(' '));
+          if (isReq) {
             label.appendChild(el('span', 'text-[#FF0000]', '*'));
+          } else {
+            label.appendChild(el('span', 'text-[#666662] font-normal', '(OPTIONAL)'));
           }
           wrapper.appendChild(label);
 
@@ -3819,18 +3963,32 @@
             const select = el('select', 'mme-input');
             select.id = inputId;
             select.dataset.adaptiveKey = field.key;
+            select.required = isReq;
             const opts = Array.isArray(field.options) && field.options.length > 0 ? field.options : ['Standard'];
+            const placeholderOpt = el('option', '', isReq ? `Select ${field.label}...` : `Optional — Select ${field.label}...`);
+            placeholderOpt.value = '';
+            select.appendChild(placeholderOpt);
             opts.forEach((optText) => {
               const opt = el('option', '', optText);
               opt.value = optText;
               select.appendChild(opt);
             });
-            select.value = state.adaptiveAnswers[field.key] || opts[0];
+            select.value = state.adaptiveAnswers[field.key] || '';
             state.adaptiveAnswers[field.key] = select.value;
+            if (isReq) select.dataset.requiredShort = 'true';
+            wrapper.appendChild(select);
+
+            const selErr = el('p', 'text-xs text-[#FF0000] mt-1 hidden', `Please choose ${field.label.toLowerCase()}.`);
+            selErr.id = `${inputId}-error`;
+            wrapper.appendChild(selErr);
+
             select.addEventListener('change', () => {
               state.adaptiveAnswers[field.key] = select.value;
+              if (select.value || !isReq) {
+                select.classList.remove('has-error');
+                selErr.classList.add('hidden');
+              }
             });
-            wrapper.appendChild(select);
           } else if (field.type === 'textarea') {
             const minWords = field.minWords || CONFIG.MIN_LONGFORM_WORDS;
             const textarea = el('textarea', 'mme-input resize-y');
@@ -3839,7 +3997,9 @@
             textarea.maxLength = 2000;
             textarea.dataset.adaptiveKey = field.key;
             textarea.dataset.longform = 'true';
+            textarea.dataset.requiredLongform = isReq ? 'true' : 'false';
             textarea.dataset.minWords = String(minWords);
+            textarea.required = isReq;
             if (field.placeholder) textarea.placeholder = field.placeholder;
             textarea.value = state.adaptiveAnswers[field.key] || '';
             wrapper.appendChild(textarea);
@@ -3855,7 +4015,7 @@
             const metaRow = el('div', 'flex flex-wrap items-center justify-between gap-2 mt-1.5 text-[11px]');
             const errSpan = el('span', 'text-[#FF0000] font-medium hidden', `Please write at least ${minWords} words.`);
             errSpan.id = `${inputId}-error`;
-            const countSpan = el('span', 'text-[#666662] ml-auto font-semibold tabular-nums', `0 / ${minWords} WORDS MIN`);
+            const countSpan = el('span', 'text-[#666662] ml-auto font-semibold tabular-nums', isReq ? `0 / ${minWords} WORDS MIN` : `OPTIONAL · ${minWords} WORDS IF FILLED`);
             countSpan.id = `${inputId}-count`;
             metaRow.appendChild(errSpan);
             metaRow.appendChild(countSpan);
@@ -3880,30 +4040,39 @@
             input.type = field.type;
             input.dataset.adaptiveKey = field.key;
             if (field.placeholder) input.placeholder = field.placeholder;
-            if (field.type === 'date') input.min = getTodayInJamaica().key;
+            if (field.type === 'date') {
+              input.min = getTodayInJamaica().key;
+              if (isReq) input.dataset.requiredDate = 'true';
+            } else if (isReq) {
+              input.dataset.requiredShort = 'true';
+            }
             input.maxLength = 160;
             input.value = state.adaptiveAnswers[field.key] || '';
-            if (field.required && field.type === 'text') {
-              input.dataset.requiredShort = 'true';
-              input.required = true;
-            }
+            input.required = isReq;
             wrapper.appendChild(input);
 
-            let errMsg = null;
-            if (field.required && field.type === 'text') {
-              errMsg = el('p', 'text-xs text-[#FF0000] mt-1 hidden', `Please enter ${field.label.toLowerCase()}.`);
-              errMsg.id = `${inputId}-error`;
-              wrapper.appendChild(errMsg);
-            }
+            const errMsg = el(
+              'p',
+              'text-xs text-[#FF0000] mt-1 hidden',
+              field.type === 'date'
+                ? `Please select ${field.label.toLowerCase()}.`
+                : `Please enter ${field.label.toLowerCase()}.`
+            );
+            errMsg.id = `${inputId}-error`;
+            wrapper.appendChild(errMsg);
 
-            input.addEventListener('input', () => {
+            const onChangeOrInput = () => {
               const cleaned = field.type === 'date' ? input.value : sanitizePlainText(input.value);
               state.adaptiveAnswers[field.key] = cleaned;
-              if (cleaned) {
+              if (cleaned || !isReq) {
                 input.classList.remove('has-error');
-                if (errMsg) errMsg.classList.add('hidden');
+                errMsg.classList.add('hidden');
               }
-            });
+            };
+            input.addEventListener('input', onChangeOrInput);
+            if (field.type === 'date') {
+              input.addEventListener('change', onChangeOrInput);
+            }
             if (field.type === 'text') {
               input.addEventListener('blur', () => {
                 const cleaned = sanitizePlainText(input.value);
@@ -4542,10 +4711,16 @@
           });
         });
 
-        // STEP 02: Brand / Project Name & Current Brand / Social Link (Auto-HTTPS)
+        // STEP 02: Brand / Project Name & Current Brand / Social Link (Mandatory + Auto-HTTPS)
         const projectNameEl = document.getElementById('brief-project-name');
+        const projectNameErrEl = document.getElementById('brief-project-name-error');
         projectNameEl.addEventListener('input', () => {
-          state.projectName = sanitizePlainText(projectNameEl.value);
+          const cleaned = sanitizePlainText(projectNameEl.value);
+          state.projectName = cleaned;
+          if (cleaned) {
+            projectNameEl.classList.remove('has-error');
+            projectNameErrEl.classList.add('hidden');
+          }
         });
         projectNameEl.addEventListener('blur', () => {
           const cleaned = sanitizePlainText(projectNameEl.value);
@@ -4578,7 +4753,9 @@
           }
         });
 
-        // STEP 02: Universal Target Audience Group (Up to 2 Selections)
+        // STEP 02: Universal Target Audience Group (Mandatory 1–2 Selections)
+        const audienceGroupEl = document.getElementById('target-audience-group');
+        const audienceErrEl = document.getElementById('target-audience-error');
         const audienceButtons = Array.from(document.querySelectorAll('#target-audience-group .mme-segment-btn'));
         const audienceCountLabel = document.getElementById('audience-count-label');
         audienceButtons.forEach((btn) => {
@@ -4597,20 +4774,30 @@
               state.targetAudiences.push(val);
             }
             audienceCountLabel.textContent = `${state.targetAudiences.length} / 2 SELECTED`;
+            if (state.targetAudiences.length > 0) {
+              audienceGroupEl.classList.remove('mme-group-error');
+              audienceErrEl.classList.add('hidden');
+            }
           });
         });
 
-        // STEP 02: Universal Primary Output Usage (Print vs. Digital)
+        // STEP 02: Universal Primary Output Usage (Mandatory)
+        const usageGroupEl = document.getElementById('output-usage-group');
+        const usageErrEl = document.getElementById('output-usage-error');
         const usageButtons = Array.from(document.querySelectorAll('#output-usage-group .mme-segment-btn'));
         usageButtons.forEach((btn) => {
           btn.addEventListener('click', () => {
             usageButtons.forEach((b) => b.classList.remove('is-active'));
             btn.classList.add('is-active');
             state.outputUsage = btn.dataset.usage;
+            usageGroupEl.classList.remove('mme-group-error');
+            usageErrEl.classList.add('hidden');
           });
         });
 
-        // STEP 02: Approval / Decision-Maker Check (Independent Panel 01)
+        // STEP 02: Approval / Decision-Maker Check (Mandatory Independent Panel 01)
+        const approverPanelEl = document.getElementById('panel-decision-maker');
+        const approverErrEl = document.getElementById('decision-maker-error');
         const approverButtons = Array.from(document.querySelectorAll('#decision-maker-group .mme-segment-btn'));
         approverButtons.forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -4618,10 +4805,14 @@
             btn.classList.add('is-active');
             state.decisionMaker = btn.dataset.approver;
             syncQuestionPanelState('panel-decision-maker', true);
+            approverPanelEl.classList.remove('has-group-error');
+            approverErrEl.classList.add('hidden');
           });
         });
 
-        // STEP 02: Project Readiness / Call Intent (Independent Panel 02)
+        // STEP 02: Project Readiness / Call Intent (Mandatory Independent Panel 02)
+        const readinessPanelEl = document.getElementById('panel-project-readiness');
+        const readinessErrEl = document.getElementById('project-readiness-error');
         const readinessButtons = Array.from(document.querySelectorAll('#project-readiness-group .mme-segment-btn'));
         readinessButtons.forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -4629,48 +4820,53 @@
             btn.classList.add('is-active');
             state.projectReadiness = btn.dataset.readiness;
             syncQuestionPanelState('panel-project-readiness', true);
+            readinessPanelEl.classList.remove('has-group-error');
+            readinessErrEl.classList.add('hidden');
           });
         });
 
-        // STEP 02: Referral / Discovery Source (Optional Toggleable 1-Tap)
+        // STEP 02: Referral / Discovery Source (Mandatory 1-Tap)
+        const sourceGroupEl = document.getElementById('discovery-source-group');
+        const sourceErrEl = document.getElementById('discovery-source-error');
         const sourceButtons = Array.from(document.querySelectorAll('#discovery-source-group .mme-segment-btn'));
         sourceButtons.forEach((btn) => {
           btn.addEventListener('click', () => {
-            const wasActive = btn.classList.contains('is-active');
             sourceButtons.forEach((b) => b.classList.remove('is-active'));
-            if (wasActive) {
-              state.discoverySource = '';
-            } else {
-              btn.classList.add('is-active');
-              state.discoverySource = btn.dataset.source;
-            }
+            btn.classList.add('is-active');
+            state.discoverySource = btn.dataset.source;
+            sourceGroupEl.classList.remove('mme-group-error');
+            sourceErrEl.classList.add('hidden');
           });
         });
 
-        // STEP 02: Final Designs Needed-By Date
+        // STEP 02: Final Designs Needed-By Date (Mandatory)
         const neededByEl = document.getElementById('brief-needed-by');
         neededByEl.min = getTodayInJamaica().key;
         neededByEl.addEventListener('change', () => {
           state.neededByDate = neededByEl.value;
-          neededByEl.classList.remove('has-error');
-          document.getElementById('brief-needed-by-error').classList.add('hidden');
+          if (neededByEl.value) {
+            neededByEl.classList.remove('has-error');
+            document.getElementById('brief-needed-by-error').classList.add('hidden');
+          }
         });
 
-        // STEP 02: Timeline Segments
+        // STEP 02: Timeline Segments (Mandatory)
+        const timelineGroupEl = document.getElementById('timeline-segments');
+        const timelineErrEl = document.getElementById('timeline-error');
         const timelineButtons = document.querySelectorAll('#timeline-segments .mme-segment-btn');
         timelineButtons.forEach((btn) => {
           btn.addEventListener('click', () => {
             timelineButtons.forEach((b) => b.classList.remove('is-active'));
             btn.classList.add('is-active');
             state.timeline = btn.dataset.timeline;
-            if (state.timeline === 'Flexible / Planning') {
-              neededByEl.classList.remove('has-error');
-              document.getElementById('brief-needed-by-error').classList.add('hidden');
-            }
+            timelineGroupEl.classList.remove('mme-group-error');
+            timelineErrEl.classList.add('hidden');
           });
         });
 
-        // STEP 02: Assets Ready (1-Tap Multi-Select)
+        // STEP 02: Assets Ready (Mandatory 1-Tap Multi-Select)
+        const assetsGroupEl = document.getElementById('assets-ready-group');
+        const assetsErrEl = document.getElementById('assets-ready-error');
         const assetButtons = Array.from(document.querySelectorAll('#assets-ready-group .mme-segment-btn'));
         assetButtons.forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -4687,6 +4883,10 @@
             state.assetsReady = assetButtons
               .filter((b) => b.classList.contains('is-active'))
               .map((b) => b.dataset.asset);
+            if (state.assetsReady.length > 0) {
+              assetsGroupEl.classList.remove('mme-group-error');
+              assetsErrEl.classList.add('hidden');
+            }
           });
         });
 
@@ -4721,11 +4921,12 @@
         });
         updateLongFormStatus(goalsEl);
 
-        // STEP 02: Inspiration Links (Auto-adds https:// + Strict Safety Check)
+        // STEP 02: Inspiration Links (Mandatory 1–3 Links · Auto-adds https:// + Safety Check)
         const linkInput = document.getElementById('brief-links-input');
         const linkErr = document.getElementById('brief-link-error');
         const addInspirationLink = () => {
           linkErr.classList.add('hidden');
+          linkInput.classList.remove('has-error');
           if (state.inspirationLinks.length >= CONFIG.MAX_INSPIRATION_LINKS) {
             linkErr.textContent = `Maximum ${CONFIG.MAX_INSPIRATION_LINKS} visual reference links allowed.`;
             linkErr.classList.remove('hidden');
@@ -4733,6 +4934,7 @@
           }
           const check = normalizeAndValidateHttpsUrl(linkInput.value);
           if (!check.valid) {
+            linkInput.classList.add('has-error');
             linkErr.textContent = check.reason;
             linkErr.classList.remove('hidden');
             return;
@@ -4748,6 +4950,10 @@
         };
 
         document.getElementById('btn-add-link').addEventListener('click', addInspirationLink);
+        linkInput.addEventListener('input', () => {
+          linkInput.classList.remove('has-error');
+          linkErr.classList.add('hidden');
+        });
         linkInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
@@ -4755,16 +4961,25 @@
           }
         });
 
-        // STEP 02 -> STEP 03 (Sanitize, Validate Required Short/Long Fields, & Advance)
+        // STEP 02 -> STEP 03 (Strict Mandatory Validation Across EVERY Step 02 Question)
         document.getElementById('btn-step2-next').addEventListener('click', () => {
-          // 1. Sanitize project name & goals
+          const focusAndAlert = (targetEl, msg, title) => {
+            if (targetEl) {
+              targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              if (typeof targetEl.focus === 'function' && /INPUT|TEXTAREA|SELECT|BUTTON/.test(targetEl.tagName)) {
+                setTimeout(() => targetEl.focus(), 180);
+              }
+            }
+            showToast(msg, title);
+          };
+
+          // 1. Sanitize text fields & sync all specialty-adaptive inputs
           projectNameEl.value = sanitizePlainText(projectNameEl.value);
           state.projectName = projectNameEl.value;
           state.neededByDate = neededByEl.value;
           goalsEl.value = sanitizePlainText(goalsEl.value, true);
           state.goals = goalsEl.value;
 
-          // 2. Sanitize & sync all specialty-adaptive inputs
           document.querySelectorAll('#adaptive-fields-container [data-adaptive-key]').forEach((fieldEl) => {
             const key = fieldEl.dataset.adaptiveKey;
             if (fieldEl.tagName === 'SELECT' || fieldEl.type === 'date') {
@@ -4777,58 +4992,154 @@
             }
           });
 
-          // 3. Validate optional Current Brand / Social Link if provided
-          const rawBrandLink = brandLinkEl.value.trim();
-          if (rawBrandLink) {
-            const brandCheck = normalizeBrandOrSocialInput(rawBrandLink);
-            if (!brandCheck.valid) {
-              brandLinkEl.classList.add('has-error');
-              brandLinkErrEl.textContent = brandCheck.reason;
-              brandLinkErrEl.classList.remove('hidden');
-              brandLinkEl.focus();
-              showToast(brandCheck.reason, 'CHECK BRAND LINK');
-              return;
-            }
-            brandLinkEl.value = brandCheck.value;
-            state.brandLink = brandCheck.value;
-            brandLinkEl.classList.remove('has-error');
-            brandLinkErrEl.classList.add('hidden');
-          } else {
-            state.brandLink = '';
+          // 2. Validate Part B Specialty-Adaptive Questions (Mandatory unless specified optional in Dashboard/Sheet)
+          const adaptiveContainerEl = document.getElementById('adaptive-fields-container');
+          const adaptiveCheck = validateStageTextInputs(adaptiveContainerEl);
+          if (!adaptiveCheck.valid) {
+            focusAndAlert(adaptiveCheck.el, adaptiveCheck.toastMsg, adaptiveCheck.toastTitle);
+            return;
           }
 
-          // 4. Validate Final Designs Needed-By Date (waived if Flexible / Planning)
+          // 3. Validate Brand / Artist / Project Name
+          if (isFieldRequired('projectName') && !state.projectName) {
+            projectNameEl.classList.add('has-error');
+            projectNameErrEl.classList.remove('hidden');
+            focusAndAlert(projectNameEl, 'Please enter your brand, artist, or project name.', 'PROJECT NAME REQUIRED');
+            return;
+          }
+          projectNameEl.classList.remove('has-error');
+          projectNameErrEl.classList.add('hidden');
+
+          // 4. Validate Current Brand / Social Link (@handle, URL, or "None"; optional only if overridden)
+          const brandCheck = normalizeBrandOrSocialInput(brandLinkEl.value, isFieldRequired('brandLink'));
+          if (!brandCheck.valid) {
+            brandLinkEl.classList.add('has-error');
+            brandLinkErrEl.textContent = brandCheck.reason;
+            brandLinkErrEl.classList.remove('hidden');
+            focusAndAlert(brandLinkEl, brandCheck.reason, 'BRAND PAGE REQUIRED');
+            return;
+          }
+          brandLinkEl.value = brandCheck.value;
+          state.brandLink = brandCheck.value;
+          brandLinkEl.classList.remove('has-error');
+          brandLinkErrEl.classList.add('hidden');
+
+          // 5. Validate Target Audience Group (1–2)
+          if (isFieldRequired('targetAudiences') && state.targetAudiences.length === 0) {
+            audienceGroupEl.classList.add('mme-group-error');
+            audienceErrEl.classList.remove('hidden');
+            focusAndAlert(audienceGroupEl, 'Please select at least 1 target audience group.', 'AUDIENCE REQUIRED');
+            return;
+          }
+          audienceGroupEl.classList.remove('mme-group-error');
+          audienceErrEl.classList.add('hidden');
+
+          // 6. Validate Primary Output Usage
+          if (isFieldRequired('outputUsage') && !state.outputUsage) {
+            usageGroupEl.classList.add('mme-group-error');
+            usageErrEl.classList.remove('hidden');
+            focusAndAlert(usageGroupEl, 'Please select your primary output usage (Digital, Print, or Both).', 'USAGE REQUIRED');
+            return;
+          }
+          usageGroupEl.classList.remove('mme-group-error');
+          usageErrEl.classList.add('hidden');
+
+          // 7. Validate Design Approval
+          if (isFieldRequired('decisionMaker') && !state.decisionMaker) {
+            approverPanelEl.classList.add('has-group-error');
+            approverErrEl.classList.remove('hidden');
+            focusAndAlert(approverPanelEl, 'Please select who will approve the final design.', 'APPROVAL REQUIRED');
+            return;
+          }
+          approverPanelEl.classList.remove('has-group-error');
+          approverErrEl.classList.add('hidden');
+
+          // 8. Validate Project Readiness
+          if (isFieldRequired('projectReadiness') && !state.projectReadiness) {
+            readinessPanelEl.classList.add('has-group-error');
+            readinessErrEl.classList.remove('hidden');
+            focusAndAlert(readinessPanelEl, 'Please select where you are in your project right now.', 'READINESS REQUIRED');
+            return;
+          }
+          readinessPanelEl.classList.remove('has-group-error');
+          readinessErrEl.classList.add('hidden');
+
+          // 9. Validate Final Designs Needed-By Date
           const neededByErrEl = document.getElementById('brief-needed-by-error');
-          if (!state.neededByDate && state.timeline !== 'Flexible / Planning') {
+          if (isFieldRequired('neededByDate') && !state.neededByDate) {
             neededByEl.classList.add('has-error');
             neededByErrEl.classList.remove('hidden');
-            neededByEl.focus();
-            showToast('Select when you need your final designs, or choose "Flexible / Planning".', 'DELIVERY DATE');
+            focusAndAlert(neededByEl, 'Please select when you need your final designs.', 'DELIVERY DATE REQUIRED');
             return;
           }
           neededByEl.classList.remove('has-error');
           neededByErrEl.classList.add('hidden');
 
-          // 5. Validate all required short single-line inputs & 40-word minimum long-form inputs
+          // 10. Validate Target Turnaround Pace
+          if (isFieldRequired('timeline') && !state.timeline) {
+            timelineGroupEl.classList.add('mme-group-error');
+            timelineErrEl.classList.remove('hidden');
+            focusAndAlert(timelineGroupEl, 'Please select your target turnaround pace.', 'TURNAROUND REQUIRED');
+            return;
+          }
+          timelineGroupEl.classList.remove('mme-group-error');
+          timelineErrEl.classList.add('hidden');
+
+          // 11. Validate Assets Ready (at least 1)
+          if (isFieldRequired('assetsReady') && state.assetsReady.length === 0) {
+            assetsGroupEl.classList.add('mme-group-error');
+            assetsErrEl.classList.remove('hidden');
+            focusAndAlert(assetsGroupEl, 'Please select what you already have ready (or "Starting From Scratch").', 'ASSETS REQUIRED');
+            return;
+          }
+          assetsGroupEl.classList.remove('mme-group-error');
+          assetsErrEl.classList.add('hidden');
+
+          // 12. Validate Project Scope & Goals (>= 40 words when mandatory) & any remaining Part C text/longform inputs
           const stage2El = document.getElementById('stage-2');
           const textValidation = validateStageTextInputs(stage2El);
           if (!textValidation.valid) {
-            if (textValidation.el) textValidation.el.focus();
-            showToast(textValidation.toastMsg, textValidation.toastTitle);
+            focusAndAlert(textValidation.el, textValidation.toastMsg, textValidation.toastTitle);
             return;
           }
 
-          // 6. Auto-add any valid pending reference URL left in the input box
+          // 13. Validate Visual References (Auto-add pending URL if typed; require >= 1 unless overridden optional)
           if (linkInput.value.trim() && state.inspirationLinks.length < CONFIG.MAX_INSPIRATION_LINKS) {
             const pendingLink = normalizeAndValidateHttpsUrl(linkInput.value);
-            if (pendingLink.valid && !state.inspirationLinks.includes(pendingLink.normalized)) {
+            if (!pendingLink.valid) {
+              linkInput.classList.add('has-error');
+              linkErr.textContent = pendingLink.reason;
+              linkErr.classList.remove('hidden');
+              focusAndAlert(linkInput, pendingLink.reason, 'CHECK REFERENCE LINK');
+              return;
+            }
+            if (!state.inspirationLinks.includes(pendingLink.normalized)) {
               state.inspirationLinks.push(pendingLink.normalized);
               linkInput.value = '';
               renderInspirationLinksList();
             }
           }
+          if (isFieldRequired('inspirationLinks') && state.inspirationLinks.length === 0) {
+            linkInput.classList.add('has-error');
+            linkErr.textContent = 'Please add at least 1 visual reference link (e.g. pinterest.com/... or instagram.com/...).';
+            linkErr.classList.remove('hidden');
+            focusAndAlert(linkInput, 'Please add at least 1 visual reference link so we can see your visual taste.', 'REFERENCE REQUIRED');
+            return;
+          }
+          linkInput.classList.remove('has-error');
+          linkErr.classList.add('hidden');
 
-          // 7. Advance to Step 03 Calendar
+          // 14. Validate Discovery Source
+          if (isFieldRequired('discoverySource') && !state.discoverySource) {
+            sourceGroupEl.classList.add('mme-group-error');
+            sourceErrEl.classList.remove('hidden');
+            focusAndAlert(sourceGroupEl, 'Please let us know how you heard about Minimalistic Me.', 'SOURCE REQUIRED');
+            return;
+          }
+          sourceGroupEl.classList.remove('mme-group-error');
+          sourceErrEl.classList.add('hidden');
+
+          // 15. Advance to Step 03 Calendar
           runSlitShutterTransition(3, () => {
             loadAndRenderCalendarMonth();
           });
@@ -4931,7 +5242,7 @@
           if (clientPhoneEl.value !== digits) {
             clientPhoneEl.value = digits;
           }
-          if (isValidPhoneDigits(digits)) {
+          if (isValidPhoneDigits(digits, isFieldRequired('clientPhone'))) {
             clientPhoneEl.classList.remove('has-error');
             clientPhoneErrEl.classList.add('hidden');
           }
@@ -4944,14 +5255,14 @@
           const end = clientPhoneEl.selectionEnd || 0;
           const merged = clientPhoneEl.value.slice(0, start) + digits + clientPhoneEl.value.slice(end);
           clientPhoneEl.value = sanitizeDigitsOnly(merged, 15);
-          if (isValidPhoneDigits(clientPhoneEl.value)) {
+          if (isValidPhoneDigits(clientPhoneEl.value, isFieldRequired('clientPhone'))) {
             clientPhoneEl.classList.remove('has-error');
             clientPhoneErrEl.classList.add('hidden');
           }
         });
         clientPhoneEl.addEventListener('blur', () => {
           clientPhoneEl.value = sanitizeDigitsOnly(clientPhoneEl.value, 15);
-          if (!isValidPhoneDigits(clientPhoneEl.value)) {
+          if (clientPhoneEl.value && !isValidPhoneDigits(clientPhoneEl.value, false)) {
             clientPhoneEl.classList.add('has-error');
             clientPhoneErrEl.classList.remove('hidden');
           } else {
@@ -5000,7 +5311,7 @@
             clientEmailErrEl.classList.add('hidden');
           }
 
-          if (!isValidPhoneDigits(phoneVal)) {
+          if (!isValidPhoneDigits(phoneVal, isFieldRequired('clientPhone'))) {
             clientPhoneEl.classList.add('has-error');
             clientPhoneErrEl.classList.remove('hidden');
             hasError = true;
@@ -5241,7 +5552,7 @@
         state.decisionMaker = '';
         state.projectReadiness = '';
         state.neededByDate = '';
-        state.timeline = 'Within 1 Month';
+        state.timeline = '';
         state.assetsReady = [];
         state.budgetAmount = 500;
         state.budgetNeedsQuote = false;
@@ -5254,18 +5565,31 @@
         state.confirmedBooking = null;
         state.loadedAtMs = Date.now();
 
-        document.getElementById('brief-project-name').value = '';
+        const resetProjectNameEl = document.getElementById('brief-project-name');
+        resetProjectNameEl.value = '';
+        resetProjectNameEl.classList.remove('has-error');
+        document.getElementById('brief-project-name-error').classList.add('hidden');
         const resetBrandLinkEl = document.getElementById('brief-brand-link');
         resetBrandLinkEl.value = '';
         resetBrandLinkEl.classList.remove('has-error');
         document.getElementById('brief-brand-link-error').classList.add('hidden');
+        document.getElementById('target-audience-group').classList.remove('mme-group-error');
+        document.getElementById('target-audience-error').classList.add('hidden');
         document.querySelectorAll('#target-audience-group .mme-segment-btn').forEach((b) => b.classList.remove('is-active'));
         document.getElementById('audience-count-label').textContent = '0 / 2 SELECTED';
+        document.getElementById('output-usage-group').classList.remove('mme-group-error');
+        document.getElementById('output-usage-error').classList.add('hidden');
         document.querySelectorAll('#output-usage-group .mme-segment-btn').forEach((b) => b.classList.remove('is-active'));
+        document.getElementById('panel-decision-maker').classList.remove('has-group-error');
+        document.getElementById('decision-maker-error').classList.add('hidden');
         document.querySelectorAll('#decision-maker-group .mme-segment-btn').forEach((b) => b.classList.remove('is-active'));
         syncQuestionPanelState('panel-decision-maker', false);
+        document.getElementById('panel-project-readiness').classList.remove('has-group-error');
+        document.getElementById('project-readiness-error').classList.add('hidden');
         document.querySelectorAll('#project-readiness-group .mme-segment-btn').forEach((b) => b.classList.remove('is-active'));
         syncQuestionPanelState('panel-project-readiness', false);
+        document.getElementById('discovery-source-group').classList.remove('mme-group-error');
+        document.getElementById('discovery-source-error').classList.add('hidden');
         document.querySelectorAll('#discovery-source-group .mme-segment-btn').forEach((b) => b.classList.remove('is-active'));
         document.getElementById('brief-needed-by').value = '';
         document.getElementById('brief-needed-by').classList.remove('has-error');
@@ -5275,11 +5599,18 @@
         resetGoalsEl.classList.remove('has-error');
         document.getElementById('brief-goals-error').classList.add('hidden');
         updateLongFormStatus(resetGoalsEl);
-        document.getElementById('brief-links-input').value = '';
+        const resetLinkInput = document.getElementById('brief-links-input');
+        resetLinkInput.value = '';
+        resetLinkInput.classList.remove('has-error');
+        document.getElementById('brief-link-error').classList.add('hidden');
         renderInspirationLinksList();
+        document.getElementById('assets-ready-group').classList.remove('mme-group-error');
+        document.getElementById('assets-ready-error').classList.add('hidden');
         document.querySelectorAll('#assets-ready-group .mme-segment-btn').forEach((b) => b.classList.remove('is-active'));
+        document.getElementById('timeline-segments').classList.remove('mme-group-error');
+        document.getElementById('timeline-error').classList.add('hidden');
         document.querySelectorAll('#timeline-segments .mme-segment-btn').forEach((b) => {
-          b.classList.toggle('is-active', b.dataset.timeline === 'Within 1 Month');
+          b.classList.remove('is-active');
         });
         document.getElementById('slider-budget').value = '500';
         syncBudgetUi();
@@ -5313,9 +5644,10 @@
         }
 
         bindEvents();
+        applyRequiredFieldsUi();
         renderSpecialtyIndex();
 
-        // Hydrate live services if connected to GAS Backend
+        // Hydrate live services & Dashboard/Sheet field requirement overrides from GAS Backend
         if (CONFIG.GAS_WEB_APP_URL) {
           try {
             const boot = await apiCall('getPublicBootstrap');
@@ -5323,8 +5655,12 @@
               state.services = boot.services;
               renderSpecialtyIndex();
             }
+            if (boot && boot.requiredFields && typeof boot.requiredFields === 'object') {
+              state.requiredFields = { ...DEFAULT_REQUIRED_FIELDS, ...boot.requiredFields };
+              applyRequiredFieldsUi();
+            }
           } catch (_err) {
-            // Gracefully retain preloaded Minimalistic Me specialty defaults
+            // Gracefully retain preloaded Minimalistic Me specialty & mandatory defaults
           }
         }
       }

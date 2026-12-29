@@ -1122,6 +1122,20 @@
               <p class="text-[11px] text-[#666662] mt-1">Automatically derives <code>dashboard.html</code> for your POMP email unlock links. Update to <strong>https://book.minimalisticme.com/</strong> when your custom subdomain goes live.</p>
             </div>
 
+            <!-- Page 2 & Contact Form Mandatory Field Controls (All Mandatory by Default) -->
+            <div class="pt-4 border-t border-[#E2E2E0] space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-label text-[11px] font-bold text-[#0A0A0A]">PAGE 2 &amp; FORM MANDATORY QUESTIONS</div>
+                  <p class="text-[11px] text-[#666662] mt-0.5 m-0">All questions are mandatory by default. Uncheck any question below to make it optional on the booking page.</p>
+                </div>
+                <button type="button" id="btn-reset-all-mandatory" class="mme-segment-btn min-h-[34px] py-1 px-2.5 font-label text-[9px] font-bold border-[#0A0A0A]">
+                  ALL MANDATORY
+                </button>
+              </div>
+              <div id="set-required-fields-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+
             <div class="pt-2">
               <button type="button" id="btn-save-settings" class="mme-pill-btn mme-pill-primary">
                 Save Email &amp; Studio Settings
@@ -1523,17 +1537,17 @@
 
       const SERVICE_QUESTION_PRESETS = {
         poster: [
-          { key: 'eventDate', label: 'Event or Campaign Launch Date', type: 'date', required: false, placeholder: '', options: [] }
+          { key: 'eventDate', label: 'Event or Campaign Launch Date', type: 'date', required: true, placeholder: '', options: [] }
         ],
         album_cover: [
           { key: 'musicReleaseFormat', label: 'Music Release Type', type: 'select', required: true, placeholder: '', options: ['Single Cover', 'EP / Mixtape Cover', 'Full Album Cover + Tracklist', 'Deluxe / Vinyl Edition'] },
           { key: 'streamingPlatforms', label: 'Primary Release Platforms', type: 'text', required: true, placeholder: 'e.g. Spotify, Apple Music, Audiomack, YouTube', options: [] },
-          { key: 'targetReleaseDate', label: 'Target Release Date', type: 'date', required: false, placeholder: '', options: [] }
+          { key: 'targetReleaseDate', label: 'Target Release Date', type: 'date', required: true, placeholder: '', options: [] }
         ],
         box_art: [
           { key: 'boxArtFormat', label: 'Box Art / Key Art Format', type: 'select', required: true, placeholder: '', options: ['Movie / Film Key Art', 'TV / Streaming Series Art', 'Game / Physical Box Packaging', 'Digital Product Box Art'] },
           { key: 'distributionChannel', label: 'Where Will It Be Featured?', type: 'text', required: true, placeholder: 'e.g. Theatrical, YouTube, Streaming, Retail Packaging', options: [] },
-          { key: 'targetLaunchDate', label: 'Target Release / Premiere Date', type: 'date', required: false, placeholder: '', options: [] }
+          { key: 'targetLaunchDate', label: 'Target Release / Premiere Date', type: 'date', required: true, placeholder: '', options: [] }
         ],
         branding: [
           { key: 'brandStage', label: 'Current Brand Stage', type: 'select', required: true, placeholder: '', options: ['New Brand Launch', 'Full Rebrand', 'Visual Identity Refresh'] }
@@ -1549,69 +1563,97 @@
         blank: []
       };
 
-      function humanizeSpecKey(rawKey) {
-        const clean = String(rawKey || '').trim();
-        if (ADAPTIVE_LABEL_MAP[clean]) return ADAPTIVE_LABEL_MAP[clean];
-        return clean
+      const UNIVERSAL_REQUIRED_FIELDS = [
+        ['projectName', 'Brand / Artist / Project Name'],
+        ['brandLink', 'Current Instagram / Website'],
+        ['targetAudiences', 'Target Audience Group (1–2)'],
+        ['outputUsage', 'Primary Output Usage (Print/Digital)'],
+        ['decisionMaker', 'Final Design Approval'],
+        ['projectReadiness', 'Project Readiness'],
+        ['neededByDate', 'Final Designs Needed-By Date'],
+        ['timeline', 'Target Turnaround Pace'],
+        ['assetsReady', 'Assets Already Ready'],
+        ['goals', 'Project Scope & Goals (40+ Words)'],
+        ['inspirationLinks', 'Visual References (1–3 Links)'],
+        ['discoverySource', 'How They Heard About Us'],
+        ['clientPhone', 'Step 4: WhatsApp / Phone Number']
+      ];
+
+      function humanizeFieldKey(key) {
+        if (ADAPTIVE_LABEL_MAP[key]) return ADAPTIVE_LABEL_MAP[key];
+        return String(key || '')
           .replace(/[_-]+/g, ' ')
           .replace(/([a-z])([A-Z])/g, '$1 $2')
-          .replace(/\b\w/g, (ch) => ch.toUpperCase());
+          .replace(/\b\w/g, (c) => c.toUpperCase())
+          .trim();
       }
 
-      function formatReadableSpecValue(val) {
-        const s = String(val || '').trim();
+      function formatFriendlyDateValue(rawVal) {
+        const s = String(rawVal || '').trim();
         if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
           const [y, m, d] = s.split('-').map(Number);
-          const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+          const dt = new Date(Date.UTC(y, m - 1, d, 17, 0, 0));
           if (!isNaN(dt.getTime())) {
-            return new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(dt);
+            return new Intl.DateTimeFormat('en-US', {
+              timeZone: CONFIG.PRIMARY_TIMEZONE,
+              month: 'long',
+              day: 'numeric',
+              year: 'numeric'
+            }).format(dt);
           }
         }
         return s;
       }
 
-      function extractReadableSpecs(b) {
-        const items = [];
-        if (Array.isArray(b.adaptiveLabeled) && b.adaptiveLabeled.length > 0) {
-          b.adaptiveLabeled.forEach((entry) => {
-            if (entry && entry.value) {
-              items.push({
-                label: entry.label || humanizeSpecKey(entry.key),
-                value: formatReadableSpecValue(entry.value)
-              });
-            }
-          });
-          return items;
+      function getStructuredAdaptiveSpecs(booking) {
+        if (Array.isArray(booking.adaptiveLabeled) && booking.adaptiveLabeled.length > 0) {
+          return booking.adaptiveLabeled
+            .filter((item) => item && item.value)
+            .map((item) => ({
+              label: item.label || humanizeFieldKey(item.key),
+              value: formatFriendlyDateValue(item.value)
+            }));
         }
-        if (b.dossier && b.dossier.adaptiveAnswers && typeof b.dossier.adaptiveAnswers === 'object') {
-          Object.keys(b.dossier.adaptiveAnswers).forEach((k) => {
-            const v = b.dossier.adaptiveAnswers[k];
-            if (v) items.push({ label: humanizeSpecKey(k), value: formatReadableSpecValue(v) });
-          });
-          if (items.length > 0) return items;
+        const dossier = booking.dossier || {};
+        if (Array.isArray(dossier.adaptiveLabeled) && dossier.adaptiveLabeled.length > 0) {
+          return dossier.adaptiveLabeled
+            .filter((item) => item && item.value)
+            .map((item) => ({
+              label: item.label || humanizeFieldKey(item.key),
+              value: formatFriendlyDateValue(item.value)
+            }));
         }
-        if (b.adaptiveSummary) {
-          String(b.adaptiveSummary).split('|').forEach((segment) => {
-            const trimmed = segment.trim();
-            if (!trimmed) return;
-            const colonIdx = trimmed.indexOf(':');
-            if (colonIdx > 0) {
-              const rawK = trimmed.slice(0, colonIdx).trim();
-              const rawV = trimmed.slice(colonIdx + 1).trim();
-              if (rawV) items.push({ label: humanizeSpecKey(rawK), value: formatReadableSpecValue(rawV) });
-            } else {
-              items.push({ label: 'Specification', value: trimmed });
-            }
-          });
+        if (dossier.adaptiveAnswers && typeof dossier.adaptiveAnswers === 'object') {
+          const entries = Object.entries(dossier.adaptiveAnswers).filter(([, v]) => String(v || '').trim());
+          if (entries.length > 0) {
+            return entries.map(([k, v]) => ({
+              label: humanizeFieldKey(k),
+              value: formatFriendlyDateValue(v)
+            }));
+          }
         }
-        return items;
+        if (booking.adaptiveSummary) {
+          return String(booking.adaptiveSummary)
+            .split('|')
+            .map((part) => part.trim())
+            .filter(Boolean)
+            .map((part) => {
+              const colonIdx = part.indexOf(':');
+              if (colonIdx === -1) return { label: 'Detail', value: part };
+              const k = part.slice(0, colonIdx).trim();
+              const v = part.slice(colonIdx + 1).trim();
+              return { label: humanizeFieldKey(k), value: formatFriendlyDateValue(v) };
+            })
+            .filter((item) => item.value);
+        }
+        return [];
       }
 
       function isRealMeetUrl(url) {
         return Boolean(url && /^https:\/\/meet\.google\.com\/[a-z0-9-]+/i.test(String(url).trim()));
       }
 
-      function createMeetIconSvg(size = 16) {
+      function createMeetIconSvg(size = 18) {
         const NS = 'http://www.w3.org/2000/svg';
         const svg = document.createElementNS(NS, 'svg');
         svg.setAttribute('width', String(size));
@@ -1619,7 +1661,7 @@
         svg.setAttribute('viewBox', '0 0 48 48');
         svg.setAttribute('fill', 'none');
         svg.setAttribute('aria-hidden', 'true');
-        [
+        const paths = [
           ['#00832d', 'M26 24l6 6.8 8 5.2V12l-8 5.2z'],
           ['#0066da', 'M6 34v5c0 1.7 1.3 3 3 3h5l1-6-1-5-8 3z'],
           ['#e94235', 'M14 6L6 14l8 3 1-5-1-6z'],
@@ -1627,7 +1669,8 @@
           ['#00ac47', 'M40 12v24c0 1.1-.9 2-2 2h-6l-6-7 6-7 8-12z'],
           ['#ffba00', 'M14 6h18c1.7 0 3 1.3 3 3v7l-9 8-12-10V6z'],
           ['#00ac47', 'M14 34h12l9 5c0 1.7-1.3 3-3 3H14v-8z']
-        ].forEach(([fill, d]) => {
+        ];
+        paths.forEach(([fill, d]) => {
           const path = document.createElementNS(NS, 'path');
           path.setAttribute('fill', fill);
           path.setAttribute('d', d);
@@ -1637,72 +1680,20 @@
       }
 
       /* =======================================================================
-         4. LIVE GAS API LAYER (100% PRODUCTION)
-         ======================================================================= */
-      async function apiCall(action, payload = {}) {
-        const body = { action, ...payload };
-        if (state.sessionToken && !body.sessionToken) {
-          body.sessionToken = state.sessionToken;
-        }
-
-        let res;
-        try {
-          res = await fetch(CONFIG.GAS_WEB_APP_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(body)
-          });
-        } catch (_netErr) {
-          throw new Error('Could not reach the Minimalistic Me backend. Please check your connection and try again.');
-        }
-
-        if (!res.ok) {
-          throw new Error(`Server returned HTTP ${res.status}. Please try again.`);
-        }
-
-        let data;
-        try {
-          data = await res.json();
-        } catch (_parseErr) {
-          throw new Error('Unexpected response from Google Apps Script. Confirm the deployment is active ("Execute as: Me", "Access: Anyone").');
-        }
-
-        if (!data || data.ok === false) {
-          if (data && data.code === 'UNAUTHORIZED') {
-            clearSharedSession('Your session expired after 1 hour of inactivity. Please unlock with a Magic PIN.');
-          }
-          throw new Error((data && data.message) || 'Action could not be completed.');
-        }
-
-        if (state.sessionToken) {
-          recordUserActivity(true);
-        }
-
-        return data;
-      }
-
-      /* =======================================================================
-         5. SHARED MULTI-TAB SESSION & 1-HOUR INACTIVITY ENGINE (localStorage)
+         4. SHARED MULTI-TAB SESSION STORAGE & 1-HOUR INACTIVITY GUARD
          ======================================================================= */
       function readSharedSession() {
         try {
           const token = localStorage.getItem(STORAGE.TOKEN);
-          const lastActive = parseInt(localStorage.getItem(STORAGE.LAST_ACTIVE) || '0', 10);
-          const snapRaw = localStorage.getItem(STORAGE.SNAP);
-          if (!token || !lastActive) return null;
-          if ((Date.now() - lastActive) > CONFIG.SESSION_IDLE_TIMEOUT_MS) {
-            // Expired after 1 hour of inactivity
-            localStorage.removeItem(STORAGE.TOKEN);
-            localStorage.removeItem(STORAGE.SNAP);
-            localStorage.removeItem(STORAGE.LAST_ACTIVE);
-            return { expired: true };
+          if (!token) return null;
+          const lastActive = parseInt(localStorage.getItem(STORAGE.LAST_ACTIVE), 10) || 0;
+          if (lastActive > 0 && (Date.now() - lastActive) > CONFIG.SESSION_IDLE_TIMEOUT_MS) {
+            clearSharedSession('');
+            return { expired: true, token: null, snapshot: null };
           }
-          return {
-            expired: false,
-            token,
-            lastActive,
-            snapshot: snapRaw ? JSON.parse(snapRaw) : null
-          };
+          const snapRaw = localStorage.getItem(STORAGE.SNAP);
+          const snapshot = snapRaw ? JSON.parse(snapRaw) : null;
+          return { expired: false, token, snapshot };
         } catch (_e) {
           return null;
         }
@@ -1710,14 +1701,14 @@
 
       function saveSharedSession(token, snapshot) {
         state.sessionToken = token;
-        state.snapshot = snapshot;
+        state.snapshot = snapshot || state.snapshot;
         const now = Date.now();
         state.lastActivityWriteMs = now;
         try {
           localStorage.setItem(STORAGE.TOKEN, token);
           localStorage.setItem(STORAGE.LAST_ACTIVE, String(now));
-          if (snapshot) {
-            localStorage.setItem(STORAGE.SNAP, JSON.stringify(snapshot));
+          if (state.snapshot) {
+            localStorage.setItem(STORAGE.SNAP, JSON.stringify(state.snapshot));
           }
         } catch (_e) {}
       }
@@ -1749,48 +1740,76 @@
         }
       }
 
-      function recordUserActivity(forceWrite = false) {
+      function recordUserActivity(force = false) {
         if (!state.sessionToken) return;
         const now = Date.now();
-        // Throttle localStorage writes to once every 15 seconds for performance
-        if (!forceWrite && (now - state.lastActivityWriteMs) < 15000) return;
+        if (!force && (now - state.lastActivityWriteMs) < 15000) return;
         state.lastActivityWriteMs = now;
         try {
           localStorage.setItem(STORAGE.LAST_ACTIVE, String(now));
         } catch (_e) {}
       }
 
-      function checkInactivityTimeout() {
-        if (!state.sessionToken) return;
-        try {
-          const lastActive = parseInt(localStorage.getItem(STORAGE.LAST_ACTIVE) || '0', 10);
-          if (!lastActive || (Date.now() - lastActive) > CONFIG.SESSION_IDLE_TIMEOUT_MS) {
-            const tokenToRevoke = state.sessionToken;
-            clearSharedSession('Your session locked automatically after 1 hour of inactivity.');
-            showToast('Locked automatically after 1 hour of inactivity.', 'SESSION TIMEOUT');
-            // Best-effort backend session revoke
-            fetch(CONFIG.GAS_WEB_APP_URL, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'logoutOwnerSession', sessionToken: tokenToRevoke })
-            }).catch(() => {});
-          }
-        } catch (_e) {}
+      function startActivityMonitoring() {
+        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((evtName) => {
+          window.addEventListener(evtName, () => recordUserActivity(false), { passive: true });
+        });
+
+        if (state.idleCheckTimerId) clearInterval(state.idleCheckTimerId);
+        state.idleCheckTimerId = setInterval(() => {
+          if (!state.sessionToken) return;
+          try {
+            const lastActive = parseInt(localStorage.getItem(STORAGE.LAST_ACTIVE), 10) || 0;
+            if (lastActive > 0 && (Date.now() - lastActive) > CONFIG.SESSION_IDLE_TIMEOUT_MS) {
+              clearSharedSession('Your session timed out after 1 hour of inactivity. Request a fresh Magic PIN to unlock.');
+              if (state.broadcastChannel) {
+                state.broadcastChannel.postMessage({ type: 'MME_SESSION_LOCKED' });
+              }
+            }
+          } catch (_e) {}
+        }, 30000);
       }
 
-      function startActivityMonitoring() {
-        const onAct = () => recordUserActivity(false);
-        ['click', 'keydown', 'touchstart', 'scroll'].forEach((evt) => {
-          window.addEventListener(evt, onAct, { passive: true });
-        });
-        document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) {
-            checkInactivityTimeout();
+      /* =======================================================================
+         5. LIVE GAS API LAYER
+         ======================================================================= */
+      async function apiCall(action, payload = {}) {
+        const body = { action, ...payload };
+        if (state.sessionToken && !body.sessionToken) {
+          body.sessionToken = state.sessionToken;
+        }
+        recordUserActivity(false);
+
+        let res;
+        try {
+          res = await fetch(CONFIG.GAS_WEB_APP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(body)
+          });
+        } catch (_netErr) {
+          throw new Error('Could not reach the Minimalistic Me backend. Check your connection and GAS deployment access ("Anyone").');
+        }
+
+        if (!res.ok) {
+          throw new Error(`Server returned HTTP ${res.status}. Please try again.`);
+        }
+
+        let data;
+        try {
+          data = await res.json();
+        } catch (_parseErr) {
+          throw new Error('Unexpected response from Google Apps Script. Confirm the Web App is deployed as "Execute as: Me" and "Who has access: Anyone".');
+        }
+
+        if (!data || data.ok === false) {
+          if (data && data.code === 'UNAUTHORIZED') {
+            clearSharedSession(data.message || 'Session expired. Request a fresh Magic PIN.');
           }
-        });
-        window.addEventListener('focus', checkInactivityTimeout);
-        if (state.idleCheckTimerId) clearInterval(state.idleCheckTimerId);
-        state.idleCheckTimerId = setInterval(checkInactivityTimeout, 30000);
+          throw new Error((data && data.message) || 'Action could not be completed.');
+        }
+
+        return data;
       }
 
       /* =======================================================================
@@ -1820,71 +1839,65 @@
       function setupCrossTabSyncAndRelay() {
         const handleIncomingPin = (pin, relayId) => {
           if (!pin || pin.length !== 6) return;
-          if (relayId && state.handledRelayIds.has(relayId)) return; // Strict deduplication!
+          if (relayId && state.handledRelayIds.has(relayId)) return;
           if (relayId) state.handledRelayIds.add(relayId);
 
-          // Acknowledge immediately so the Relay Tab knows this tab owns the handoff
+          // Acknowledge immediately so the Relay Tab knows this tab took over
           if (state.broadcastChannel) {
             state.broadcastChannel.postMessage({ type: 'MME_PIN_ACK', relayId });
-          } else {
-            try {
-              localStorage.setItem(STORAGE.RELAY_ACK, JSON.stringify({ relayId, ts: Date.now() }));
-              setTimeout(() => localStorage.removeItem(STORAGE.RELAY_ACK), 500);
-            } catch (_e) {}
           }
+          try {
+            localStorage.setItem(STORAGE.RELAY_ACK, JSON.stringify({ relayId, ts: Date.now() }));
+            setTimeout(() => localStorage.removeItem(STORAGE.RELAY_ACK), 400);
+          } catch (_e) {}
 
-          // If this tab is ALREADY unlocked, simply refresh data (no need to burn PIN)
           if (state.sessionToken) {
             syncDashboard(false);
             return;
           }
 
-          // Otherwise fill PIN and trigger a SINGLE verification call
           const inputs = document.querySelectorAll('.pomp-digit-input');
           pin.split('').forEach((ch, idx) => { if (inputs[idx]) inputs[idx].value = ch; });
-          showToast('Magic PIN received from your email link — unlocking...', 'POMP AUTO-INJECT');
+          showToast('Magic PIN injected automatically from Gmail — unlocking...', '1-TAP UNLOCK');
           submitOwnerPompPin(pin);
         };
 
         if (typeof BroadcastChannel !== 'undefined') {
           state.broadcastChannel = new BroadcastChannel(STORAGE.CHANNEL);
           state.broadcastChannel.addEventListener('message', (evt) => {
-            const data = evt.data || {};
-            if (data.type === 'MME_PIN_RELAY') {
-              handleIncomingPin(data.pin, data.relayId);
-            } else if (data.type === 'MME_SESSION_UNLOCKED') {
-              // Another tab logged in — automatically unlock this tab too!
+            const msg = evt.data;
+            if (!msg || !msg.type) return;
+            if (msg.type === 'MME_PIN_RELAY') {
+              handleIncomingPin(msg.pin, msg.relayId);
+            } else if (msg.type === 'MME_SESSION_UNLOCKED') {
               const shared = readSharedSession();
               if (shared && !shared.expired && shared.token) {
                 state.sessionToken = shared.token;
-                if (shared.snapshot) state.snapshot = shared.snapshot;
+                state.snapshot = shared.snapshot;
                 showDashboardShell();
-                if (!state.snapshot) syncDashboard(false);
               }
-            } else if (data.type === 'MME_SESSION_LOCKED') {
+            } else if (msg.type === 'MME_SESSION_LOCKED') {
               clearSharedSession('');
             }
           });
         }
 
-        // Cross-tab localStorage listener (keeps multiple tabs synced & fallback relay)
         window.addEventListener('storage', (evt) => {
-          if (evt.key === STORAGE.RELAY_KEY && evt.newValue && typeof BroadcastChannel === 'undefined') {
+          if (evt.key === STORAGE.RELAY_KEY && evt.newValue) {
             try {
               const msg = JSON.parse(evt.newValue);
               if (msg && msg.pin) handleIncomingPin(msg.pin, msg.relayId);
             } catch (_e) {}
           } else if (evt.key === STORAGE.TOKEN) {
-            if (evt.newValue && !state.sessionToken) {
+            if (!evt.newValue && state.sessionToken) {
+              clearSharedSession('');
+            } else if (evt.newValue && !state.sessionToken) {
               const shared = readSharedSession();
               if (shared && !shared.expired && shared.token) {
                 state.sessionToken = shared.token;
-                if (shared.snapshot) state.snapshot = shared.snapshot;
+                state.snapshot = shared.snapshot;
                 showDashboardShell();
-                if (!state.snapshot) syncDashboard(false);
               }
-            } else if (!evt.newValue && state.sessionToken) {
-              clearSharedSession('');
             }
           }
         });
@@ -1893,7 +1906,7 @@
       function runRelayTabHandshake(pin) {
         scrubPinFromUrlBar();
 
-        // If a valid shared session ALREADY exists, open the dashboard right away without burning the PIN
+        // If already signed in via shared multi-tab session, skip PIN entirely
         const existing = readSharedSession();
         if (existing && !existing.expired && existing.token) {
           state.sessionToken = existing.token;
@@ -1923,30 +1936,30 @@
               onAck();
             }
           });
-          // Send ONCE via BroadcastChannel (never duplicate into localStorage when BC exists!)
           tempCh.postMessage({ type: 'MME_PIN_RELAY', pin, relayId });
-        } else {
-          // Fallback ONLY for legacy browsers without BroadcastChannel
-          const storageAck = (evt) => {
-            if (evt.key === STORAGE.RELAY_ACK && evt.newValue) {
-              try {
-                const parsed = JSON.parse(evt.newValue);
-                if (parsed && parsed.relayId === relayId) {
-                  window.removeEventListener('storage', storageAck);
-                  onAck();
-                }
-              } catch (_e) {}
-            }
-          };
-          window.addEventListener('storage', storageAck);
+        }
+
+        const storageAck = (evt) => {
+          if (evt.key === STORAGE.RELAY_ACK && evt.newValue) {
+            try {
+              const parsed = JSON.parse(evt.newValue);
+              if (parsed && parsed.relayId === relayId) onAck();
+            } catch (_e) {}
+          }
+        };
+        window.addEventListener('storage', storageAck);
+
+        // Only use localStorage relay fallback when BroadcastChannel is unavailable
+        if (!tempCh) {
           try {
             localStorage.setItem(STORAGE.RELAY_KEY, JSON.stringify({ pin, relayId, ts: Date.now() }));
-            setTimeout(() => localStorage.removeItem(STORAGE.RELAY_KEY), 400);
+            setTimeout(() => localStorage.removeItem(STORAGE.RELAY_KEY), 350);
           } catch (_e) {}
         }
 
-        // Wait 320ms for an existing open dashboard.html tab; if none replies, unlock cleanly here
+        // Wait 280ms for an existing open dashboard.html tab; otherwise unlock directly here
         setTimeout(() => {
+          window.removeEventListener('storage', storageAck);
           if (tempCh) tempCh.close();
           if (!acked) {
             showPompGate();
@@ -1954,20 +1967,21 @@
             pin.split('').forEach((ch, idx) => { if (inputs[idx]) inputs[idx].value = ch; });
             submitOwnerPompPin(pin);
           }
-        }, 320);
+        }, 280);
       }
 
       function showPompGate() {
         document.getElementById('studio-relay-view').classList.add('hidden');
         document.getElementById('studio-shell').classList.add('hidden');
         document.getElementById('studio-pomp-gate').classList.remove('hidden');
+        document.getElementById('pomp-error-msg').classList.add('hidden');
       }
 
       function showDashboardShell() {
         document.getElementById('studio-relay-view').classList.add('hidden');
         document.getElementById('studio-pomp-gate').classList.add('hidden');
         document.getElementById('studio-shell').classList.remove('hidden');
-        if (state.snapshot) hydrateDashboardViews();
+        hydrateDashboardViews();
       }
 
       function startResendCooldown(seconds) {
@@ -1977,10 +1991,10 @@
         if (state.pompCooldownTimerId) clearInterval(state.pompCooldownTimerId);
 
         const tick = () => {
-          const wait = Math.max(0, Math.ceil((state.pompCooldownUntilMs - Date.now()) / 1000));
-          if (wait > 0) {
+          const rem = Math.max(0, Math.ceil((state.pompCooldownUntilMs - Date.now()) / 1000));
+          if (rem > 0) {
             btn.disabled = true;
-            lbl.textContent = `Request New PIN in ${wait}s`;
+            lbl.textContent = `Resend Magic PIN (${rem}s)`;
           } else {
             clearInterval(state.pompCooldownTimerId);
             btn.disabled = false;
@@ -1989,6 +2003,14 @@
         };
         tick();
         state.pompCooldownTimerId = setInterval(tick, 1000);
+      }
+
+      function resetResendCooldownImmediately() {
+        if (state.pompCooldownTimerId) clearInterval(state.pompCooldownTimerId);
+        const btn = document.getElementById('btn-request-pomp');
+        const lbl = document.getElementById('btn-request-pomp-label');
+        btn.disabled = false;
+        lbl.textContent = 'Send Fresh Magic PIN';
       }
 
       async function syncDashboard(showFeedback = false) {
@@ -2009,9 +2031,7 @@
 
       async function submitOwnerPompPin(pin) {
         const cleanPin = String(pin || '').replace(/\D/g, '');
-        if (cleanPin.length !== 6) return;
-        // Strict single-flight guard — prevents concurrent double-verification from burning the PIN
-        if (state.isVerifyingPomp) return;
+        if (cleanPin.length !== 6 || state.isVerifyingPomp) return;
         state.isVerifyingPomp = true;
 
         const btn = document.getElementById('btn-verify-pomp');
@@ -2025,23 +2045,19 @@
         try {
           const res = await apiCall('verifyOwnerPomp', { pin: cleanPin });
           saveSharedSession(res.sessionToken, res.dashboard);
-          if (state.pompTimerId) clearInterval(state.pompTimerId);
-
           if (state.broadcastChannel) {
             state.broadcastChannel.postMessage({ type: 'MME_SESSION_UNLOCKED' });
           }
+          if (state.pompTimerId) clearInterval(state.pompTimerId);
 
           showDashboardShell();
           const ms = Math.round(performance.now() - t0);
           document.getElementById('studio-sync-meta').textContent = `Jamaica Time (EST) · Unlocked in ${ms}ms`;
         } catch (err) {
-          errEl.textContent = err.message || 'Invalid or expired Magic PIN. Tap "Send Fresh Magic PIN" for a new code.';
+          errEl.textContent = err.message || 'Invalid or expired Magic PIN. Tap "Send Fresh Magic PIN" above.';
           errEl.classList.remove('hidden');
-          // Immediately unlock the Send PIN button so the owner is NEVER stuck waiting after an error
-          if (state.pompCooldownTimerId) clearInterval(state.pompCooldownTimerId);
-          document.getElementById('btn-request-pomp').disabled = false;
-          document.getElementById('btn-request-pomp-label').textContent = 'Send Fresh Magic PIN';
-
+          // Forgiving UX: immediately let the owner request a fresh PIN on any error
+          resetResendCooldownImmediately();
           document.querySelectorAll('.pomp-digit-input').forEach((inp) => { inp.value = ''; });
           const first = document.querySelector('.pomp-digit-input');
           if (first) first.focus();
@@ -2054,7 +2070,7 @@
 
       function syncPompBtnState() {
         const code = Array.from(document.querySelectorAll('.pomp-digit-input')).map((i) => i.value.trim()).join('');
-        document.getElementById('btn-verify-pomp').disabled = state.isVerifyingPomp || code.length !== 6;
+        document.getElementById('btn-verify-pomp').disabled = code.length !== 6 || state.isVerifyingPomp;
       }
 
       /* =======================================================================
@@ -2077,7 +2093,7 @@
         if (!state.snapshot) return;
         const snap = state.snapshot;
 
-        // Show Calendar v3 setup reminder only if backend reports Calendar Advanced Service isn't enabled
+        // Show Calendar v3 alert banner if backend reports Calendar v3 isn't enabled yet
         const calAlert = document.getElementById('calendar-v3-alert');
         if (calAlert) {
           calAlert.classList.toggle('hidden', snap.calendarV3Ready !== false);
@@ -2211,7 +2227,7 @@
         if (state.csFilter === 'archived' && !state.archivedLoaded) {
           const loadBox = el('div', 'mme-frame p-8 text-center space-y-3');
           loadBox.appendChild(el('div', 'font-display font-extrabold text-xl text-black', `${snap.archivedCount || 0} Archived Bookings Available`));
-          loadBox.appendChild(el('p', 'text-xs text-[#666662] m-0', 'Older bookings (>90 days) load on demand so your Dashboard opens in under 1 second.'));
+          loadBox.appendChild(el('p', 'text-xs text-[#666662] m-0', 'Older bookings (>90 days) load on demand so your Dashboard opens rapidly.'));
           const loadBtn = el('button', 'mme-pill-btn mme-pill-primary text-xs mt-2', 'Load Archived Bookings');
           loadBtn.type = 'button';
           loadBtn.addEventListener('click', loadArchivedBookings);
@@ -2275,7 +2291,7 @@
             mviGrid.appendChild(c);
           };
           addCell('EST. BUDGET', b.budget, true);
-          addCell('NEEDED BY', b.neededByDate || b.timeline);
+          addCell('NEEDED BY', formatFriendlyDateValue(b.neededByDate) || b.timeline);
           addCell('TARGET AUDIENCE', b.targetAudiences);
           addCell('FINAL APPROVAL', b.decisionMaker);
           card.appendChild(mviGrid);
@@ -2306,14 +2322,19 @@
           btnDossier.addEventListener('click', () => openDossierModal(b));
           leftBtns.appendChild(btnDossier);
 
-          if (b.status === 'CONFIRMED' && isRealMeetUrl(b.meetUrl)) {
-            const meetA = el('a', 'mme-pill-btn mme-pill-yellow text-xs min-h-[40px] py-2 px-4');
-            meetA.href = b.meetUrl;
-            meetA.target = '_blank';
-            meetA.rel = 'noopener noreferrer';
-            meetA.appendChild(createMeetIconSvg(16));
-            meetA.appendChild(el('span', '', 'Join Google Meet'));
-            leftBtns.appendChild(meetA);
+          if (b.status === 'CONFIRMED') {
+            if (isRealMeetUrl(b.meetUrl)) {
+              const meetA = el('a', 'mme-pill-btn mme-pill-yellow text-xs min-h-[40px] py-2 px-4');
+              meetA.href = b.meetUrl;
+              meetA.target = '_blank';
+              meetA.rel = 'noopener noreferrer';
+              meetA.appendChild(createMeetIconSvg(16));
+              meetA.appendChild(el('span', '', 'Join Google Meet'));
+              leftBtns.appendChild(meetA);
+            } else {
+              const noMeetNote = el('span', 'border border-[#E2E2E0] bg-[#F7F7F5] px-2.5 py-1.5 font-label text-[9px] text-[#666662]', 'NO MEET LINK (ENABLE CAL V3)');
+              leftBtns.appendChild(noMeetNote);
+            }
           }
 
           const gcalLink = el('a', 'mme-segment-btn text-[10px] font-label font-bold border-[#0A0A0A] min-h-[40px] py-2 px-3', 'GOOGLE CALENDAR ↗');
@@ -2397,6 +2418,16 @@
         });
         tools.appendChild(btnCopy);
 
+        if (isRealMeetUrl(b.meetUrl)) {
+          const meetBtn = el('a', 'mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A] bg-[#FFDA00] text-black');
+          meetBtn.href = b.meetUrl;
+          meetBtn.target = '_blank';
+          meetBtn.rel = 'noopener noreferrer';
+          meetBtn.appendChild(createMeetIconSvg(14));
+          meetBtn.appendChild(el('span', '', 'JOIN MEET ↗'));
+          tools.appendChild(meetBtn);
+        }
+
         const gcalA = el('a', 'mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A]', 'GOOGLE CALENDAR ↗');
         gcalA.href = buildGoogleCalendarEventUrl(b, ownerEmail);
         gcalA.target = '_blank';
@@ -2448,7 +2479,7 @@
         addLine(mBox, 'Estimated Budget', b.budget);
         addLine(mBox, 'Readiness', b.projectReadiness);
         addLine(mBox, 'Final Approval', b.decisionMaker);
-        addLine(mBox, 'Needed By', `${b.neededByDate || 'Flexible'} (${b.timeline || '—'})`);
+        addLine(mBox, 'Needed By', `${formatFriendlyDateValue(b.neededByDate) || 'Flexible'} (${b.timeline || '—'})`);
         addLine(mBox, 'Target Audience', b.targetAudiences);
         addLine(mBox, 'Output Usage', b.outputUsage);
         addLine(mBox, 'Assets Ready', b.assetsReady);
@@ -2481,19 +2512,19 @@
         }
         body.appendChild(compBox);
 
-        // Structured, Human-Readable Specialty Specifications (Zero raw camelCase/pipe dumps!)
-        const readableSpecs = extractReadableSpecs(b);
-        if (readableSpecs.length > 0) {
-          const adBox = el('div', 'mme-paper-surface p-4 sm:p-5 border-l-4 border-[#0A0A0A]');
-          adBox.appendChild(el('div', 'font-label text-[10px] font-bold text-[#0A0A0A] pb-2.5 mb-3 border-b border-[#E2E2E0]', 'SPECIALTY SPECIFICATIONS'));
-          const specGrid = el('div', 'grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3');
-          readableSpecs.forEach((spec) => {
-            const cell = el('div', 'border-b border-[#E2E2E0] pb-2');
-            cell.appendChild(el('div', 'font-label text-[9px] text-[#666662] mb-0.5', spec.label));
-            cell.appendChild(el('div', 'text-xs sm:text-sm font-bold text-[#0A0A0A] leading-snug', spec.value));
-            specGrid.appendChild(cell);
+        // Clean Human-Readable Specialty Specifications Grid
+        const specItems = getStructuredAdaptiveSpecs(b);
+        if (specItems.length > 0) {
+          const adBox = el('div', 'mme-paper-surface p-4 space-y-3');
+          adBox.appendChild(el('div', 'font-label text-[10px] font-bold text-[#0A0A0A] pb-2 border-b border-[#E2E2E0]', 'SPECIALTY SPECIFICATIONS'));
+          const adGrid = el('div', 'grid grid-cols-1 sm:grid-cols-2 gap-3');
+          specItems.forEach((sp) => {
+            const cell = el('div', 'bg-white border border-[#E2E2E0] p-3');
+            cell.appendChild(el('div', 'font-label text-[9px] text-[#666662] mb-1', sp.label));
+            cell.appendChild(el('div', 'text-xs font-bold text-[#0A0A0A] leading-snug', sp.value));
+            adGrid.appendChild(cell);
           });
-          adBox.appendChild(specGrid);
+          adBox.appendChild(adGrid);
           body.appendChild(adBox);
         }
 
@@ -2556,11 +2587,7 @@
       }
 
       function buildPlainTextBrief(b) {
-        const specs = extractReadableSpecs(b);
-        const specsBlock = specs.length > 0
-          ? ['Specialty Specifications:', ...specs.map((s) => `  - ${s.label}: ${s.value}`)].join('\n')
-          : '';
-
+        const specs = getStructuredAdaptiveSpecs(b).map((sp) => `  - ${sp.label}: ${sp.value}`);
         return [
           `MINIMALISTIC ME — CLIENT BRIEF DOSSIER (${b.bookingId})`,
           `Status: ${b.status} | Service: ${b.serviceTitle} (${b.durationMin || 45} min)`,
@@ -2568,11 +2595,11 @@
           `Client: ${b.clientName} | ${b.clientEmail}` + (b.clientPhone ? ` | ${b.clientPhone}` : ''),
           `Brand / Project: ${b.projectName || 'N/A'}` + (b.brandLink ? ` (${b.brandLink})` : ''),
           `Estimated Budget: ${b.budget} | Readiness: ${b.projectReadiness || 'N/A'}`,
-          `Needed By: ${b.neededByDate || 'Flexible'} (${b.timeline || 'N/A'})`,
+          `Needed By: ${formatFriendlyDateValue(b.neededByDate) || 'Flexible'} (${b.timeline || 'N/A'})`,
           `Target Audience: ${b.targetAudiences || 'N/A'} | Usage: ${b.outputUsage || 'N/A'}`,
           `Approval: ${b.decisionMaker || 'N/A'} | Assets Ready: ${b.assetsReady || 'N/A'}`,
           `Visual Direction: ${b.compassSummary || 'N/A'}`,
-          specsBlock,
+          specs.length > 0 ? `Specialty Specifications:\n${specs.join('\n')}` : '',
           `Project Goals:\n${b.goals || '—'}`,
           b.ownerPrepNotes ? `\nPrivate Studio Notes:\n${b.ownerPrepNotes}` : ''
         ].filter(Boolean).join('\n');
@@ -2666,7 +2693,8 @@
         const confirmed = filtered.filter((b) => b.status === 'CONFIRMED').length;
         const completed = filtered.filter((b) => b.status === 'COMPLETED').length;
         const declined = filtered.filter((b) => b.status === 'DECLINED').length;
-        const holdRate = total > 0 ? Math.round(((confirmed + completed) / total) * 100) : 0;
+        const activeOrDone = confirmed + completed;
+        const holdRate = total > 0 ? Math.round((activeOrDone / total) * 100) : 0;
         const cancelRate = total > 0 ? Math.round((declined / total) * 100) : 0;
 
         let pipelineSum = 0;
@@ -3225,7 +3253,9 @@
           const [sh, sm] = String(cfg.startTime || '09:00').split(':').map(Number);
           const [eh, em] = String(cfg.endTime || '17:00').split(':').map(Number);
           const spanMin = (eh * 60 + em) - (sh * 60 + sm);
-          if (spanMin >= 45) slots += Math.floor((spanMin - 45) / stepMin) + 1;
+          if (spanMin >= 45) {
+            slots += Math.floor((spanMin - 45) / stepMin) + 1;
+          }
         });
         document.getElementById('av-capacity-preview').textContent = `~${slots} SLOTS / WEEK`;
       }
@@ -3315,20 +3345,18 @@
       }
 
       /* =======================================================================
-         11. TAB 04: DYNAMIC DESIGN SERVICES, DEFAULT BUDGET & BRIEF BUILDER
+         11. TAB 04: DYNAMIC DESIGN SERVICES, BUDGET & BRIEF QUESTION BUILDER
          ======================================================================= */
       function renderServicesTab() {
         if (!state.snapshot) return;
         state.draftServices = JSON.parse(JSON.stringify(state.snapshot.services || [])).map((svc) => {
-          const track = svc.briefTrack || 'custom';
-          const questions = Array.isArray(svc.customQuestions)
-            ? svc.customQuestions
-            : JSON.parse(JSON.stringify(SERVICE_QUESTION_PRESETS[track] || []));
-          return {
-            ...svc,
-            defaultBudgetUsd: svc.defaultBudgetUsd !== undefined ? Number(svc.defaultBudgetUsd) : (track === 'custom' ? 0 : 500),
-            customQuestions: questions
-          };
+          if (!Array.isArray(svc.customQuestions)) {
+            svc.customQuestions = JSON.parse(JSON.stringify(SERVICE_QUESTION_PRESETS[svc.briefTrack] || []));
+          }
+          if (!svc.defaultBudgetUsd || Number(svc.defaultBudgetUsd) < 50) {
+            svc.defaultBudgetUsd = 500;
+          }
+          return svc;
         });
         drawServicesEditor();
       }
@@ -3341,7 +3369,7 @@
           ['text', 'Short Text Input'],
           ['select', 'Dropdown Choices'],
           ['date', 'Date Picker'],
-          ['textarea', 'Long Paragraph (40+ Words)']
+          ['textarea', 'Long-Form (40+ Words)']
         ];
 
         const presetList = [
@@ -3443,17 +3471,17 @@
           fPrice.appendChild(iPrice);
 
           const fBudget = el('div', 'sm:col-span-3');
-          fBudget.appendChild(el('label', 'block font-label text-[9px] text-[#FF0000] mb-1', 'DEFAULT BUDGET SLIDER (USD, 0=QUOTE)'));
+          fBudget.appendChild(el('label', 'block font-label text-[9px] text-[#FF0000] mb-1', 'DEFAULT BUDGET SLIDER (USD)'));
           const iBudget = el('input', 'mme-input min-h-[42px] py-2 text-xs font-bold tabular-nums');
           iBudget.type = 'number';
-          iBudget.min = '0';
+          iBudget.min = '50';
           iBudget.max = '5000';
           iBudget.step = '50';
-          iBudget.placeholder = '0 = Need a Quote';
-          iBudget.value = String(svc.defaultBudgetUsd || 0);
+          iBudget.placeholder = 'e.g. 500';
+          iBudget.value = String(svc.defaultBudgetUsd >= 50 ? svc.defaultBudgetUsd : 500);
           iBudget.addEventListener('input', () => {
             const n = parseInt(iBudget.value, 10);
-            svc.defaultBudgetUsd = isNaN(n) || n <= 0 ? 0 : Math.min(5000, n);
+            svc.defaultBudgetUsd = isNaN(n) || n < 50 ? 500 : Math.min(5000, n);
           });
           fBudget.appendChild(iBudget);
 
@@ -3506,7 +3534,7 @@
               key: `q_${Date.now().toString(36)}`,
               label: 'New Project Question',
               type: 'text',
-              required: false,
+              required: true,
               placeholder: 'e.g. Enter details here...',
               options: []
             });
@@ -3550,13 +3578,13 @@
                 drawServicesEditor();
               });
               colType.appendChild(selType);
-
-              // Required Toggle
+              // Required Toggle (Mandatory by default unless explicitly unchecked)
               const colReq = el('div', 'sm:col-span-2 flex items-center min-h-[38px]');
               const reqLbl = el('label', 'inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer');
               const reqChk = el('input', 'w-3.5 h-3.5 accent-[#FF0000]');
               reqChk.type = 'checkbox';
-              reqChk.checked = Boolean(q.required);
+              reqChk.checked = q.required !== false;
+              q.required = reqChk.checked;
               reqChk.addEventListener('change', () => { q.required = reqChk.checked; });
               reqLbl.appendChild(reqChk);
               reqLbl.appendChild(document.createTextNode('Required'));
@@ -3643,6 +3671,30 @@
         document.getElementById('set-public-url').value = s.publicSiteUrl || '';
         document.getElementById('set-owner-email-display').textContent = s.ownerEmail || '—';
         syncFooterPreview();
+
+        // Render Page 2 & Contact Mandatory Question Toggles (all mandatory unless explicitly false)
+        const reqMap = s.requiredFields && typeof s.requiredFields === 'object' ? s.requiredFields : {};
+        const reqGrid = document.getElementById('set-required-fields-grid');
+        clearNode(reqGrid);
+        UNIVERSAL_REQUIRED_FIELDS.forEach(([key, labelText]) => {
+          const isReq = reqMap[key] !== false;
+          const lbl = el('label', 'flex items-center justify-between gap-2 border border-[#E2E2E0] bg-[#F7F7F5] px-3 py-2 text-xs cursor-pointer');
+          const left = el('span', 'flex items-center gap-2 font-semibold text-[#0A0A0A]');
+          const chk = el('input', 'w-4 h-4 accent-[#FF0000] shrink-0');
+          chk.type = 'checkbox';
+          chk.dataset.reqFieldKey = key;
+          chk.checked = isReq;
+          left.appendChild(chk);
+          left.appendChild(document.createTextNode(labelText));
+          const tag = el('span', `font-label text-[8px] shrink-0 ${isReq ? 'text-[#FF0000]' : 'text-[#666662]'}`, isReq ? 'MANDATORY' : 'OPTIONAL');
+          chk.addEventListener('change', () => {
+            tag.textContent = chk.checked ? 'MANDATORY' : 'OPTIONAL';
+            tag.className = `font-label text-[8px] shrink-0 ${chk.checked ? 'text-[#FF0000]' : 'text-[#666662]'}`;
+          });
+          lbl.appendChild(left);
+          lbl.appendChild(tag);
+          reqGrid.appendChild(lbl);
+        });
 
         const quota = snap.dailyEmailQuota !== undefined ? snap.dailyEmailQuota : 0;
         const cap = quota > 100 ? 1500 : 100;
@@ -4057,7 +4109,15 @@
         });
         document.getElementById('btn-copy-dashboard-url').addEventListener('click', () => {
           const url = (state.snapshot && state.snapshot.settings && state.snapshot.settings.dashboardUrl) || `${CONFIG.DEFAULT_PUBLIC_URL}dashboard.html`;
-          showToast(copyTextSafe(url) ? 'Studio Dashboard (dashboard.html) link copied!' : 'Could not copy link.', 'COPIED');
+          showToast(copyTextSafe(url) ? 'Studio Dashboard link copied!' : 'Could not copy link.', 'COPIED');
+        });
+
+        document.getElementById('btn-reset-all-mandatory').addEventListener('click', () => {
+          document.querySelectorAll('#set-required-fields-grid input[data-req-field-key]').forEach((chk) => {
+            chk.checked = true;
+            chk.dispatchEvent(new Event('change'));
+          });
+          showToast('All Page 2 & contact questions reset to mandatory. Click Save to apply.', 'ALL MANDATORY');
         });
 
         document.getElementById('btn-save-settings').addEventListener('click', async () => {
@@ -4072,16 +4132,22 @@
             showToast('Enter a valid HTTPS Public Booking Site URL.', 'CHECK URL');
             return;
           }
+
+          const requiredFields = {};
+          document.querySelectorAll('#set-required-fields-grid input[data-req-field-key]').forEach((chk) => {
+            requiredFields[chk.dataset.reqFieldKey] = Boolean(chk.checked);
+          });
+
           const btn = document.getElementById('btn-save-settings');
           btn.disabled = true;
           btn.textContent = 'Saving...';
           try {
             const res = await apiCall('updateStudioSettings', {
-              settings: { senderName, canSpamAddress, publicSiteUrl: urlCheck.normalized }
+              settings: { senderName, canSpamAddress, publicSiteUrl: urlCheck.normalized, requiredFields }
             });
             if (res.dashboard) persistSnapshotLocally(res.dashboard);
             renderSettingsTab();
-            showToast('Email compliance & studio settings saved.', 'SETTINGS SAVED');
+            showToast('Email compliance, mandatory fields & studio settings saved.', 'SETTINGS SAVED');
           } catch (err) {
             showToast(err.message || 'Could not save settings.', 'ERROR');
           } finally {
