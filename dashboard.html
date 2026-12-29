@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
   <!-- =========================================================================
-       MINIMALISTIC ME DESIGN AGENCY — STUDIO CONTROL DASHBOARD (/dashboard/)
-       Architecture  : Standalone Serverless Owner Command Center (Zero-OAuth)
+       MINIMALISTIC ME DESIGN AGENCY — STUDIO CONTROL DASHBOARD (dashboard.html)
+       Architecture  : Production Serverless Owner Command Center (Zero-OAuth)
        Backend API   : Live Google Apps Script Web App (America/Jamaica · EST)
+       Session Model : Shared Multi-Tab Session Token (1-Hour Inactivity Expiry)
        Brand System  : League Spartan & Montserrat · Obsidian / White / Signal Red
                        with Studio Yellow (#FFDA00) strictly as accent
-       Security      : POMP (Passwordless Owner Magic PIN) + Cross-Tab Relay,
-                       Zero innerHTML on dynamic data, strict https:// URLs,
-                       Zero alert() / confirm() dialogs.
+       Security      : POMP (Passwordless Owner Magic PIN) + Single-Flight Cross-Tab
+                       Auto-Inject, Zero innerHTML on dynamic data, strict https://
+                       URLs, Zero alert() / confirm() dialogs.
        ========================================================================= -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -153,7 +154,7 @@
     }
 
     .mme-pill-btn:disabled {
-      opacity: 0.35;
+      opacity: 0.38;
       cursor: not-allowed;
     }
 
@@ -271,43 +272,96 @@
       background: #1E1E1C;
     }
 
-    /* Navigation Tabs & Subtabs */
+    /* 5-Column Zero-Scroll Architectural Navigation Bar */
+    .studio-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      width: 100%;
+    }
+
     .studio-tab-btn {
       border-radius: 0px;
       border-bottom: 3px solid transparent;
-      padding: 0.9rem 1.05rem;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.65rem 0.25rem;
       font-family: var(--font-display);
       font-weight: 800;
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.65);
+      color: rgba(255, 255, 255, 0.68);
       background: transparent;
       cursor: pointer;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      text-align: center;
+      transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .studio-tab-btn:last-child {
+      border-right: none;
+    }
+
+    .studio-tab-btn .tab-idx {
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.42);
+      line-height: 1;
+    }
+
+    .studio-tab-btn .tab-name {
+      font-size: 0.64rem;
+      letter-spacing: 0.07em;
+      line-height: 1.1;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
-      min-height: 46px;
-      transition: color 160ms ease, border-color 160ms ease;
+    }
+
+    @media (min-width: 640px) {
+      .studio-tab-btn {
+        flex-direction: row;
+        gap: 0.42rem;
+        padding: 0.85rem 0.5rem;
+      }
+      .studio-tab-btn .tab-idx {
+        font-size: 0.68rem;
+      }
+      .studio-tab-btn .tab-name {
+        font-size: 0.74rem;
+        letter-spacing: 0.11em;
+      }
     }
 
     .studio-tab-btn:hover {
       color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.04);
     }
 
     .studio-tab-btn.is-active {
       color: var(--mme-yellow);
       border-bottom-color: var(--mme-red);
+      background: rgba(255, 255, 255, 0.05);
     }
 
+    .studio-tab-btn.is-active .tab-idx {
+      color: var(--mme-red);
+    }
+
+    /* Subtabs */
     .studio-subtab-btn {
       border-radius: 0px;
       border: 1px solid var(--mme-rule);
       background: var(--mme-white);
       color: #4A4A46;
-      padding: 0.5rem 0.9rem;
+      padding: 0.5rem 0.85rem;
       font-family: var(--font-display);
       font-weight: 800;
       font-size: 0.68rem;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       cursor: pointer;
       white-space: nowrap;
@@ -366,7 +420,7 @@
       border-color: var(--mme-red);
     }
 
-    /* Modals & Drawers */
+    /* Modals */
     .studio-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -397,7 +451,7 @@
       position: relative;
     }
 
-    /* Toast Notification (Replaces alert / confirm) */
+    /* Toast Notification (Zero alert() / confirm()) */
     #mme-toast {
       position: fixed;
       top: 1rem;
@@ -425,14 +479,6 @@
 
     .chart-bar-col:hover {
       opacity: 0.85;
-    }
-
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
     }
 
     /* Print-Only Branded Dossier Sheet (1-Click Save PDF) */
@@ -478,8 +524,8 @@
 
   <!-- =========================================================================
        VIEW 1: POMP CROSS-TAB AUTO-INJECTION RELAY CONFIRMATION
-       Shown briefly when clicking "1-TAP UNLOCK" from Gmail while /dashboard
-       is already open in another tab.
+       Shown when clicking "1-TAP UNLOCK" from Gmail while another dashboard.html
+       tab is already open — injects PIN cleanly without forcing a second tab.
        ========================================================================= -->
   <section id="studio-relay-view" class="hidden min-h-screen bg-[#0A0A0A] text-white flex items-center justify-center p-6">
     <div class="max-w-md w-full border border-white/20 p-8 relative text-center dark-crosshair">
@@ -488,20 +534,20 @@
       <span class="crosshair-corner crosshair-bl"></span>
       <span class="crosshair-corner crosshair-br"></span>
       <div class="font-label text-[10px] text-[#FFDA00] mb-2">POMP CROSS-TAB AUTO-INJECT</div>
-      <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white mb-3">
+      <h1 id="relay-view-title" class="font-display font-extrabold text-2xl sm:text-3xl text-white mb-3">
         UNLOCKED IN YOUR OPEN TAB.
       </h1>
-      <p class="text-xs sm:text-sm text-white/75 leading-relaxed mb-6">
-        Your 6-digit Magic PIN was securely injected into your already-open Studio Control Dashboard tab and scrubbed from your URL bar. You may safely close this tab.
+      <p id="relay-view-desc" class="text-xs sm:text-sm text-white/75 leading-relaxed mb-6">
+        Your Magic PIN was sent to your already-open Studio Control Dashboard tab and cleared from the address bar. You may safely close this tab, or open the shared session right here.
       </p>
       <button type="button" id="btn-relay-open-here" class="mme-pill-btn mme-pill-yellow w-full text-xs">
-        Open Dashboard Here Instead &rarr;
+        Open Shared Session Here &rarr;
       </button>
     </div>
   </section>
 
   <!-- =========================================================================
-       VIEW 2: POMP SECURITY GATE (PASSWORDLESS OWNER LOGIN)
+       VIEW 2: POMP SECURITY GATE (PASSWORDLESS OWNER LOGIN — LIVE PRODUCTION)
        ========================================================================= -->
   <section id="studio-pomp-gate" class="min-h-screen bg-[#0A0A0A] text-white flex flex-col justify-between">
     <div class="border-b border-white/15 px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
@@ -519,7 +565,7 @@
         </div>
       </div>
 
-      <a href="../" id="link-gate-public" class="font-label text-[10px] text-white/75 hover:text-[#FFDA00] underline min-h-[40px] inline-flex items-center">
+      <a href="./" id="link-gate-public" class="font-label text-[10px] text-white/75 hover:text-[#FFDA00] underline min-h-[40px] inline-flex items-center">
         &larr; Public Booking Page
       </a>
     </div>
@@ -536,14 +582,14 @@
             <span class="w-4 h-[2px] bg-[#FF0000] inline-block"></span>
             <span class="font-label text-[10px] text-[#FFDA00]">ZERO-OAUTH OWNER ACCESS</span>
           </div>
-          <span class="font-label text-[9px] text-white/55 tabular-nums">LIVE GAS CONNECTED</span>
+          <span class="font-label text-[9px] text-white/55 tabular-nums">1-HR SHARED SESSION</span>
         </div>
 
         <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-white leading-tight mb-2">
           STUDIO CONTROL <span class="text-[#FFDA00]">DASHBOARD</span>.
         </h1>
         <p class="text-xs sm:text-sm text-white/70 leading-relaxed mb-6">
-          Request a single-use 6-digit Magic PIN sent exclusively to the studio owner's Gmail. While you check your inbox, the backend pre-warms your speed cache so the entire dashboard opens in one trip.
+          Request a single-use 6-digit Magic PIN sent exclusively to the studio owner's email. Once unlocked, your session stays shared across tabs and remains active for 1 hour of inactivity.
         </p>
 
         <!-- Primary Action: Request Live POMP Email -->
@@ -578,14 +624,9 @@
             <span aria-hidden="true">&rarr;</span>
           </button>
 
-          <div class="mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p class="text-[11px] text-white/55 m-0 leading-relaxed">
-              Keep this tab open — tapping <strong class="text-white/85">1-TAP UNLOCK</strong> in Gmail auto-injects your PIN right here.
-            </p>
-            <button type="button" id="btn-enter-demo-mode" class="shrink-0 border border-white/25 hover:border-[#FFDA00] text-white/75 hover:text-[#FFDA00] px-3 py-1.5 font-label text-[9px] font-bold transition-colors">
-              DEMO PREVIEW &rarr;
-            </button>
-          </div>
+          <p class="text-[11px] text-white/55 mt-4 mb-0 leading-relaxed">
+            Keep this tab open — tapping <strong class="text-white/85">1-TAP UNLOCK DASHBOARD</strong> in Gmail injects your PIN automatically, or paste the 6 digits directly above.
+          </p>
         </div>
       </div>
     </div>
@@ -600,75 +641,67 @@
        ========================================================================= -->
   <div id="studio-shell" class="hidden min-h-screen flex flex-col">
 
-    <!-- Optional Offline Demo Banner (Strictly Hidden in Live GAS Mode) -->
-    <div id="demo-mode-banner" class="hidden bg-[#FFDA00] text-black border-b border-[#0A0A0A] px-4 py-2 text-xs">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <strong class="font-label text-[10px] tracking-[0.14em] mr-2">SAMPLE DATA PREVIEW</strong>
-          <span>You are inspecting the Dashboard with simulated bookings &amp; charts. No changes affect your live Google Sheet.</span>
-        </div>
-        <button type="button" id="btn-exit-demo-mode" class="border border-black bg-black text-white hover:bg-[#FF0000] hover:border-[#FF0000] px-3 py-1 font-label text-[9px] font-bold transition-colors">
-          SWITCH TO LIVE GAS LOGIN &rarr;
-        </button>
-      </div>
-    </div>
-
     <!-- Top Obsidian Studio Command Header -->
     <header class="bg-[#0A0A0A] text-white border-b-4 border-[#FF0000] sticky top-0 z-40">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <!-- Brand Lockup & Global Controls -->
-        <div class="py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-white/15">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 shrink-0">
+        <div class="py-3 flex flex-wrap items-center justify-between gap-2.5 border-b border-white/15">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0">
               <svg viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
                 <circle cx="50" cy="50" r="46" fill="#FFDA00" />
                 <path d="M22,26 Q28,50 22,74 M38,16 Q44,50 38,84 M56,14 Q62,50 56,86 M74,24 Q78,50 74,76" stroke="#0A0A0A" stroke-width="5.5" fill="none" stroke-linecap="round"/>
                 <text x="50" y="59" text-anchor="middle" fill="#0A0A0A" font-family="League Spartan, sans-serif" font-weight="800" font-size="25" letter-spacing="-1">MME</text>
               </svg>
             </div>
-            <div>
-              <div class="font-display font-extrabold text-sm sm:text-base text-white tracking-tight leading-none">
+            <div class="min-w-0">
+              <div class="font-display font-extrabold text-sm sm:text-base text-white tracking-tight leading-none truncate">
                 MINIMALISTIC <span class="text-[#FF0000]">ME</span>
-                <span class="text-[#FFDA00] text-[11px] font-label ml-1.5">STUDIO CONTROL</span>
+                <span class="text-[#FFDA00] text-[10px] sm:text-[11px] font-label ml-1">STUDIO</span>
               </div>
-              <div id="studio-sync-meta" class="text-[10px] text-white/60 mt-1 tabular-nums">
+              <div id="studio-sync-meta" class="text-[10px] text-white/60 mt-1 tabular-nums truncate">
                 Jamaica Time (EST, UTC-5) &middot; Ready
               </div>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btn-studio-sync" class="border border-white/25 hover:border-[#FFDA00] text-white hover:text-[#FFDA00] px-3 py-1.5 font-label text-[10px] font-bold min-h-[38px] transition-colors">
-              SYNC NOW
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <button type="button" id="btn-studio-sync" class="border border-white/25 hover:border-[#FFDA00] text-white hover:text-[#FFDA00] px-2.5 sm:px-3 py-1.5 font-label text-[9px] sm:text-[10px] font-bold min-h-[36px] transition-colors">
+              SYNC
             </button>
-            <a href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener noreferrer" class="border border-white/25 hover:border-white text-white/85 hover:text-white px-3 py-1.5 font-label text-[10px] font-bold min-h-[38px] inline-flex items-center no-underline transition-colors">
+            <a href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex border border-white/25 hover:border-white text-white/85 hover:text-white px-3 py-1.5 font-label text-[10px] font-bold min-h-[36px] items-center no-underline transition-colors">
               CALENDAR &nearr;
             </a>
-            <a href="../" id="link-header-public" target="_blank" rel="noopener noreferrer" class="border border-white/25 hover:border-white text-white/85 hover:text-white px-3 py-1.5 font-label text-[10px] font-bold min-h-[38px] inline-flex items-center no-underline transition-colors">
-              BOOKING PAGE &nearr;
+            <a href="./" id="link-header-public" target="_blank" rel="noopener noreferrer" class="border border-white/25 hover:border-white text-white/85 hover:text-white px-2.5 sm:px-3 py-1.5 font-label text-[9px] sm:text-[10px] font-bold min-h-[36px] inline-flex items-center no-underline transition-colors">
+              SITE &nearr;
             </a>
-            <button type="button" id="btn-studio-logout" class="border border-[#FF0000] bg-[#FF0000] hover:bg-white hover:text-black hover:border-white text-white px-3 py-1.5 font-label text-[10px] font-bold min-h-[38px] transition-colors">
+            <button type="button" id="btn-studio-logout" class="border border-[#FF0000] bg-[#FF0000] hover:bg-white hover:text-black hover:border-white text-white px-2.5 sm:px-3 py-1.5 font-label text-[9px] sm:text-[10px] font-bold min-h-[36px] transition-colors">
               LOCK
             </button>
           </div>
         </div>
 
-        <!-- Primary Navigation Tabs (Horizontal Scrollable on Mobile) -->
-        <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="Studio Control Sections">
+        <!-- 5-Column Zero-Scroll Navigation Header (All 5 Always Visible, No Scroll) -->
+        <nav class="studio-nav-grid" role="tablist" aria-label="Studio Control Sections">
           <button type="button" class="studio-tab-btn is-active" data-studio-tab="callsheet" role="tab" aria-selected="true">
-            01 &middot; Call Sheet <span id="tab-badge-upcoming" class="ml-1 text-[#FFDA00] tabular-nums">(0)</span>
+            <span class="tab-idx">01</span>
+            <span class="tab-name">Calls <span id="tab-badge-upcoming" class="text-[#FFDA00] tabular-nums">(0)</span></span>
           </button>
           <button type="button" class="studio-tab-btn" data-studio-tab="analytics" role="tab" aria-selected="false">
-            02 &middot; Analytics &amp; Insights
+            <span class="tab-idx">02</span>
+            <span class="tab-name">Analytics</span>
           </button>
           <button type="button" class="studio-tab-btn" data-studio-tab="availability" role="tab" aria-selected="false">
-            03 &middot; Availability &amp; Blackouts
+            <span class="tab-idx">03</span>
+            <span class="tab-name">Schedule</span>
           </button>
           <button type="button" class="studio-tab-btn" data-studio-tab="services" role="tab" aria-selected="false">
-            04 &middot; Design Services
+            <span class="tab-idx">04</span>
+            <span class="tab-name">Services</span>
           </button>
           <button type="button" class="studio-tab-btn" data-studio-tab="settings" role="tab" aria-selected="false">
-            05 &middot; Settings &amp; Security
+            <span class="tab-idx">05</span>
+            <span class="tab-name">Settings</span>
           </button>
         </nav>
       </div>
@@ -714,20 +747,20 @@
         <!-- Call Sheet Subtabs + Search / Sort / Filter / Export -->
         <div class="mme-frame p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E2E2E0]">
-            <div id="cs-subtabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <div id="cs-subtabs" class="flex flex-wrap items-center gap-2">
               <button type="button" class="studio-subtab-btn is-active" data-cs-filter="upcoming">Upcoming</button>
               <button type="button" class="studio-subtab-btn" data-cs-filter="today">Today &amp; 48h</button>
-              <button type="button" class="studio-subtab-btn" data-cs-filter="unprepped">Needs Prep Notes</button>
+              <button type="button" class="studio-subtab-btn" data-cs-filter="unprepped">Needs Notes</button>
               <button type="button" class="studio-subtab-btn" data-cs-filter="completed">Completed</button>
-              <button type="button" class="studio-subtab-btn" data-cs-filter="declined">Cancelled / Declined</button>
+              <button type="button" class="studio-subtab-btn" data-cs-filter="declined">Cancelled</button>
               <button type="button" class="studio-subtab-btn" data-cs-filter="archived">Archive (&gt;90d)</button>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="btn-export-csv" class="mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A] px-3.5 py-2 min-h-[40px]">
                 EXPORT CSV
               </button>
               <a href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener noreferrer" class="mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A] px-3.5 py-2 min-h-[40px]">
-                OPEN GOOGLE CALENDAR &nearr;
+                GOOGLE CALENDAR &nearr;
               </a>
             </div>
           </div>
@@ -799,10 +832,10 @@
         </div>
 
         <!-- Analytics Subtabs -->
-        <div id="analytics-subtabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <button type="button" class="studio-subtab-btn is-active" data-an-subtab="overview">01 &middot; Monthly &amp; Yearly Trends</button>
-          <button type="button" class="studio-subtab-btn" data-an-subtab="services">02 &middot; Service Demand &amp; Value</button>
-          <button type="button" class="studio-subtab-btn" data-an-subtab="clients">03 &middot; Clients, Timing &amp; Sources</button>
+        <div id="analytics-subtabs" class="flex flex-wrap items-center gap-2">
+          <button type="button" class="studio-subtab-btn is-active" data-an-subtab="overview">01 &middot; Monthly &amp; Yearly</button>
+          <button type="button" class="studio-subtab-btn" data-an-subtab="services">02 &middot; Service Demand</button>
+          <button type="button" class="studio-subtab-btn" data-an-subtab="clients">03 &middot; Clients &amp; Sources</button>
         </div>
 
         <!-- 4 Executive Analytics KPI Cards -->
@@ -838,7 +871,6 @@
 
         <!-- ANALYTICS SUBTAB 1: MONTHLY & YEARLY TRENDS -->
         <div id="an-subpanel-overview" class="space-y-6">
-          <!-- Interactive 12-Month Stacked Bar Chart -->
           <div class="mme-frame p-5 sm:p-7 relative">
             <span class="crosshair-corner crosshair-tl"></span>
             <span class="crosshair-corner crosshair-tr"></span>
@@ -855,21 +887,17 @@
             </div>
 
             <div id="an-monthly-chart-wrap" class="w-full overflow-x-auto"></div>
-
-            <!-- Selected Month Drill-Down Inspector -->
             <div id="an-month-inspector" class="mt-5 p-4 bg-[#F7F7F5] border-l-4 border-[#FF0000] text-xs flex flex-wrap items-center justify-between gap-3"></div>
           </div>
 
-          <!-- Monthly Service Demand Heatmap Matrix -->
           <div class="mme-frame p-5 sm:p-6">
             <div class="pb-3 mb-4 border-b border-[#E2E2E0]">
               <div class="font-label text-[10px] font-bold text-[#0A0A0A]">SEASONAL SERVICE DEMAND MATRIX (MONTH &times; SERVICE)</div>
-              <p class="text-xs text-[#666662] mt-0.5 m-0">Quickly spot which design services spike during specific months of the year.</p>
+              <p class="text-xs text-[#666662] mt-0.5 m-0">Spot which design services spike during specific months of the year.</p>
             </div>
             <div id="an-service-matrix-wrap" class="w-full overflow-x-auto"></div>
           </div>
 
-          <!-- Year-Over-Year Comparison Cards -->
           <div class="mme-frame p-5 sm:p-6">
             <div class="font-label text-[10px] font-bold text-[#0A0A0A] pb-3 mb-4 border-b border-[#E2E2E0]">
               YEAR-BY-YEAR PERFORMANCE COMPARISON
@@ -881,7 +909,6 @@
         <!-- ANALYTICS SUBTAB 2: SERVICE DEMAND & VALUE -->
         <div id="an-subpanel-services" class="hidden space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Ranked Horizontal Bar Chart -->
             <div class="lg:col-span-7 mme-frame p-5 sm:p-7 relative">
               <span class="crosshair-corner crosshair-tl"></span>
               <div class="pb-4 mb-5 border-b border-[#E2E2E0]">
@@ -891,7 +918,6 @@
               <div id="an-service-bars" class="space-y-4"></div>
             </div>
 
-            <!-- SVG Share Ring + Legend -->
             <div class="lg:col-span-5 mme-frame p-5 sm:p-7 relative">
               <span class="crosshair-corner crosshair-tr"></span>
               <div class="pb-4 mb-5 border-b border-[#E2E2E0]">
@@ -902,7 +928,6 @@
             </div>
           </div>
 
-          <!-- Detailed Service Economics Table -->
           <div class="mme-frame p-5 sm:p-6">
             <div class="font-label text-[10px] font-bold text-[#0A0A0A] pb-3 mb-4 border-b border-[#E2E2E0]">
               SERVICE PIPELINE, AVERAGE BUDGET &amp; CANCELLATION BREAKDOWN
@@ -965,7 +990,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Weekly Schedule -->
           <div class="lg:col-span-7 mme-frame p-5 sm:p-6">
             <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#E2E2E0]">
               <span class="font-label text-[11px] font-bold text-[#0A0A0A]">WEEKLY WORKING DAYS (JAMAICA EST)</span>
@@ -974,7 +998,6 @@
             <div id="av-weekdays-list" class="divide-y divide-[#E2E2E0]"></div>
           </div>
 
-          <!-- Booking Window Rules + Blackout Dates -->
           <div class="lg:col-span-5 space-y-6">
             <div class="mme-frame p-5 sm:p-6 space-y-4">
               <div class="font-label text-[11px] font-bold text-[#0A0A0A] pb-3 border-b border-[#E2E2E0]">
@@ -1081,7 +1104,7 @@
                 PUBLIC BOOKING SITE URL
               </label>
               <input type="text" id="set-public-url" maxlength="180" class="mme-input" placeholder="https://cleo876.github.io/mme-booking/" />
-              <p class="text-[11px] text-[#666662] mt-1">Automatically derives <code>/dashboard/</code> for your POMP email unlock links. Switch to <strong>https://book.minimalisticme.com/</strong> when your custom subdomain is ready.</p>
+              <p class="text-[11px] text-[#666662] mt-1">Automatically derives <code>dashboard.html</code> for your POMP email unlock links. Update to <strong>https://book.minimalisticme.com/</strong> when your custom subdomain goes live.</p>
             </div>
 
             <div class="pt-2">
@@ -1166,7 +1189,7 @@
     <footer class="border-t border-[#E2E2E0] bg-white py-4 px-4 sm:px-8 text-[11px] text-[#666662]">
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
         <span class="font-label tracking-[0.14em]">&copy; <span id="footer-year"></span> MINIMALISTIC ME DESIGN AGENCY &middot; STUDIO CONTROL</span>
-        <span>Primary Timezone: America/Jamaica (EST, UTC-5)</span>
+        <span>Primary Timezone: America/Jamaica (EST, UTC-5) &middot; 1-Hr Shared Session</span>
       </div>
     </footer>
   </div>
@@ -1208,7 +1231,7 @@
         <div class="border border-[#0A0A0A] p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div class="font-label text-[10px] font-bold text-[#0A0A0A]">OPTION A — OPEN IN GOOGLE CALENDAR</div>
-            <p class="text-[11px] text-[#666662] mt-0.5 mb-0">Jump straight to this booking in your Google Calendar to cancel, move, or edit it manually.</p>
+            <p class="text-[11px] text-[#666662] mt-0.5 mb-0">Jump straight to this booking in your Google Calendar to cancel, reschedule, or edit it manually.</p>
           </div>
           <a id="btn-decline-open-gcal" href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener noreferrer" class="mme-segment-btn shrink-0 font-label text-[10px] font-bold border-[#0A0A0A]">
             GOOGLE CALENDAR &nearr;
@@ -1246,26 +1269,31 @@
   <div id="print-dossier-sheet" aria-hidden="true"></div>
 
   <!-- =========================================================================
-       STUDIO CONTROL DASHBOARD ENGINE (COMPLETE, UNTRUNCATED, XSS-SAFE)
+       STUDIO CONTROL DASHBOARD ENGINE (LIVE PRODUCTION · SHARED MULTI-TAB)
        ========================================================================= -->
   <script>
     (function () {
       'use strict';
 
       /* =======================================================================
-         1. CONFIGURATION & STORAGE KEYS
+         1. PRODUCTION CONFIGURATION & SHARED STORAGE KEYS
          ======================================================================= */
       const CONFIG = {
         GAS_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbz8tcjMQOG2fqDeKJBXAwcW1TBJbhMgD5U0yDUB3Iw_q7Ho0EQZV1eHZiNaQx2PKj1onQ/exec',
         PRIMARY_TIMEZONE: 'America/Jamaica',
-        DEFAULT_PUBLIC_URL: 'https://cleo876.github.io/mme-booking/'
+        DEFAULT_PUBLIC_URL: 'https://cleo876.github.io/mme-booking/',
+        SESSION_IDLE_TIMEOUT_MS: 60 * 60 * 1000, // 1 hour of inactivity
+        POMP_RESEND_COOLDOWN_SEC: 20             // Short forgiving 20s resend cooldown
       };
 
+      // Shared across all open dashboard.html tabs via localStorage
       const STORAGE = {
-        TOKEN: 'mme_studio_token',
-        SNAP: 'mme_studio_snap',
-        RELAY_KEY: 'mme_pin_relay_tmp',
-        CHANNEL: 'mme_studio_auth'
+        TOKEN: 'mme_studio_token_v2',
+        SNAP: 'mme_studio_snap_v2',
+        LAST_ACTIVE: 'mme_studio_last_active_v2',
+        RELAY_KEY: 'mme_pin_relay_tmp_v2',
+        RELAY_ACK: 'mme_pin_relay_ack_v2',
+        CHANNEL: 'mme_studio_auth_v2'
       };
 
       const CHART_COLORS = ['#FF0000', '#0A0A0A', '#FFDA00', '#555550', '#9E9E98', '#C8C8C4'];
@@ -1274,7 +1302,6 @@
          2. APPLICATION STATE
          ======================================================================= */
       const state = {
-        demoMode: false,
         sessionToken: null,
         snapshot: null,
         archivedBookings: [],
@@ -1297,9 +1324,15 @@
         anSelectedMonth: null,
         // Settings
         setSubtab: 'email',
-        // POMP / Relay
+        // POMP / Relay / Inactivity Guard
+        isVerifyingPomp: false,
+        handledRelayIds: new Set(),
         pompTimerId: null,
         pompExpiresAtMs: 0,
+        pompCooldownTimerId: null,
+        pompCooldownUntilMs: 0,
+        idleCheckTimerId: null,
+        lastActivityWriteMs: 0,
         broadcastChannel: null,
         // Active Modals & Drafts
         activeDossierBooking: null,
@@ -1309,7 +1342,7 @@
       };
 
       /* =======================================================================
-         3. XSS-SAFE DOM HELPERS, SANITIZERS & UTILITIES
+         3. XSS-SAFE DOM HELPERS, SANITIZERS & TIME UTILITIES
          ======================================================================= */
       function el(tag, className, text) {
         const node = document.createElement(tag);
@@ -1437,13 +1470,8 @@
         return m ? parseFloat(m[1]) : null;
       }
 
-      /**
-       * Builds a direct Google Calendar deep link for a specific booking event
-       * (uses Google Calendar's eid format when eventId & ownerEmail exist,
-       * falling back cleanly to that exact day view in Google Calendar).
-       */
       function buildGoogleCalendarEventUrl(booking, ownerEmail) {
-        if (booking && booking.calendarEventId && !String(booking.calendarEventId).startsWith('demo_') && ownerEmail) {
+        if (booking && booking.calendarEventId && ownerEmail) {
           try {
             const eid = btoa(`${booking.calendarEventId} ${ownerEmail}`).replace(/=+$/, '');
             return `https://calendar.google.com/calendar/event?eid=${encodeURIComponent(eid)}`;
@@ -1456,7 +1484,7 @@
         return 'https://calendar.google.com/calendar/u/0/r';
       }
 
-      function createMeetIconSvg(size = 18) {
+      function createMeetIconSvg(size = 16) {
         const NS = 'http://www.w3.org/2000/svg';
         const svg = document.createElementNS(NS, 'svg');
         svg.setAttribute('width', String(size));
@@ -1464,7 +1492,7 @@
         svg.setAttribute('viewBox', '0 0 48 48');
         svg.setAttribute('fill', 'none');
         svg.setAttribute('aria-hidden', 'true');
-        const paths = [
+        [
           ['#00832d', 'M26 24l6 6.8 8 5.2V12l-8 5.2z'],
           ['#0066da', 'M6 34v5c0 1.7 1.3 3 3 3h5l1-6-1-5-8 3z'],
           ['#e94235', 'M14 6L6 14l8 3 1-5-1-6z'],
@@ -1472,8 +1500,7 @@
           ['#00ac47', 'M40 12v24c0 1.1-.9 2-2 2h-6l-6-7 6-7 8-12z'],
           ['#ffba00', 'M14 6h18c1.7 0 3 1.3 3 3v7l-9 8-12-10V6z'],
           ['#00ac47', 'M14 34h12l9 5c0 1.7-1.3 3-3 3H14v-8z']
-        ];
-        paths.forEach(([fill, d]) => {
+        ].forEach(([fill, d]) => {
           const path = document.createElementNS(NS, 'path');
           path.setAttribute('fill', fill);
           path.setAttribute('d', d);
@@ -1483,13 +1510,9 @@
       }
 
       /* =======================================================================
-         4. LIVE GAS API LAYER + OPTIONAL DEMO PREVIEW ENGINE
+         4. LIVE GAS API LAYER (100% PRODUCTION)
          ======================================================================= */
       async function apiCall(action, payload = {}) {
-        if (state.demoMode) {
-          return runDemoApi(action, payload);
-        }
-
         const body = { action, ...payload };
         if (state.sessionToken && !body.sessionToken) {
           body.sessionToken = state.sessionToken;
@@ -1503,7 +1526,7 @@
             body: JSON.stringify(body)
           });
         } catch (_netErr) {
-          throw new Error('Network error reaching the Minimalistic Me backend. Verify your internet connection and GAS deployment access ("Anyone").');
+          throw new Error('Could not reach the Minimalistic Me backend. Please check your connection and try again.');
         }
 
         if (!res.ok) {
@@ -1514,212 +1537,139 @@
         try {
           data = await res.json();
         } catch (_parseErr) {
-          throw new Error('Unexpected response from Google Apps Script. Confirm the Web App is deployed as "Execute as: Me" and "Who has access: Anyone".');
+          throw new Error('Unexpected response from Google Apps Script. Confirm the deployment is active ("Execute as: Me", "Access: Anyone").');
         }
 
         if (!data || data.ok === false) {
           if (data && data.code === 'UNAUTHORIZED') {
-            clearSessionLocally();
-            showPompGate();
+            clearSharedSession('Your session expired after 1 hour of inactivity. Please unlock with a Magic PIN.');
           }
           throw new Error((data && data.message) || 'Action could not be completed.');
+        }
+
+        if (state.sessionToken) {
+          recordUserActivity(true);
         }
 
         return data;
       }
 
-      /* --- Optional Offline Sample Dataset (Strict UI Preview Only) --- */
-      let demoDb = null;
-      function buildDemoDb() {
-        if (demoDb) return demoDb;
-        const today = getTodayInJamaica();
-        const yr = today.year;
-        const makeSlot = (y, m0, d, hrJa) => {
-          const s = new Date(Date.UTC(y, m0, d, hrJa + 5, 0, 0));
-          const e = new Date(s.getTime() + 45 * 60000);
-          return { startIso: s.toISOString(), endIso: e.toISOString() };
-        };
-        const offsetSlot = (daysAhead, hrJa) => {
-          const s = new Date(Date.UTC(today.year, today.month, today.day + daysAhead, hrJa + 5, 0, 0));
-          const e = new Date(s.getTime() + 45 * 60000);
-          return { startIso: s.toISOString(), endIso: e.toISOString() };
-        };
-        const mk = (o) => ({
-          bookingId: o.id,
-          createdAtJa: 'Sample Record (EST)',
-          status: o.status,
-          serviceTitle: o.service,
-          durationMin: 45,
-          slotStartIso: o.slot.startIso,
-          slotEndIso: o.slot.endIso,
-          slotDisplayJa: formatJamaicaShortTime(o.slot.startIso),
-          clientTimezone: o.tz || CONFIG.PRIMARY_TIMEZONE,
-          slotDisplayClient: o.tz && o.tz !== CONFIG.PRIMARY_TIMEZONE ? `Client TZ: ${o.tz}` : '',
-          calendarEventId: `demo_${o.id}`,
-          meetUrl: `https://meet.google.com/mme-${o.id.slice(-3).toLowerCase()}-jm`,
-          clientName: o.name,
-          clientEmail: o.email,
-          clientPhone: o.phone || '',
-          projectName: o.project || '',
-          brandLink: o.brandLink || '',
-          targetAudiences: o.audiences || 'Music & Entertainment Fans',
-          outputUsage: o.usage || 'Both Print & Digital',
-          decisionMaker: o.approver || 'Just Me',
-          projectReadiness: o.readiness || 'Ready to Start Soon',
-          neededByDate: o.neededBy || `${yr + 1}-01-25`,
-          timeline: o.timeline || 'Within 1 Month',
-          assetsReady: o.assets || 'Logo / Brand Files, Photos / Imagery',
-          budget: o.budget || '$950 USD',
-          discoverySource: o.source || 'Instagram',
-          compassSummary: `Clean↔Bold: ${o.c1 || 45}/100 | Classic↔Edgy: ${o.c2 || 60}/100 | B&W↔Colorful: ${o.c3 || 50}/100`,
-          goals: o.goals,
-          adaptiveSummary: o.adaptive || '',
-          inspirationLinks: o.links || [],
-          dossier: { compass: { minimalToMaximal: o.c1 || 45, timelessToDisruptive: o.c2 || 60, monoToVibrant: o.c3 || 50 } },
-          ownerPrepNotes: o.notes || '',
-          reminder24hSent: 'YES',
-          reminder1hSent: 'NO',
-          declineReason: o.declineReason || ''
-        });
-
-        const recent = [
-          mk({ id: 'MME-842190', status: 'CONFIRMED', service: 'Album & Single Covers', slot: offsetSlot(0, 14), tz: 'Europe/London', name: 'Marcus Reid', email: 'marcus@kingstonsound.co.uk', phone: '447700900412', project: 'Midnight Dub EP', brandLink: '@marcussoundja', audiences: 'Music & Entertainment Fans, Youth / Gen-Z & Culture', approver: 'Me + Partner / Team', readiness: 'Ready to Start Soon', budget: '$1,250 USD', source: 'Instagram', c1: 60, c2: 80, c3: 45, adaptive: 'Music Release Type: EP / Mixtape Cover | Platforms: Spotify, Apple Music, Vinyl', links: ['https://www.behance.net/'], goals: 'We are releasing a 6-track roots and modern dub EP next month and need an unmistakable front cover plus back tracklist and streaming canvas adaptation. We want tactile print grain, bold Swiss typography, and clean contrast that reads sharply on both Spotify thumbnails and 12-inch vinyl sleeves.', notes: 'Check @marcussoundja before call. Quote vinyl bleed add-on.' }),
-          mk({ id: 'MME-910422', status: 'CONFIRMED', service: 'Branding Guideline Documents', slot: offsetSlot(1, 11), tz: 'America/Jamaica', name: 'Tashana Brooks', email: 'tashana@gracefulharvest.org', phone: '18765550194', project: 'Graceful Harvest Ministry', brandLink: 'https://gracefulharvest.org', audiences: 'Christians, Community / Family', approver: 'Label / Client / Board', readiness: 'Ready to Start Soon', budget: '$1,800 USD', source: 'Referral', c1: 25, c2: 20, c3: 50, goals: 'Our church and community outreach organization already has a logo, but our flyers, projection slides, and youth event banners look inconsistent every week. We need a complete branding guideline document with clear font pairings, color palettes, logo rules, and social templates so volunteers stay aligned.' }),
-          mk({ id: 'MME-773015', status: 'CONFIRMED', service: 'Poster Designs', slot: offsetSlot(3, 15), tz: 'America/New_York', name: 'Devon Walters', email: 'devon@caribbeancinema.com', phone: '13055550821', project: 'Kingston Film Night', brandLink: '@kingstonfilmnight', audiences: 'Youth / Gen-Z & Culture, Luxury / High-End', readiness: 'Getting Quotes / Comparing', budget: 'Need a Budget Quote', source: 'Google / Web', goals: 'Hosting an outdoor independent short-film showcase in New Kingston and want a collector-grade poster series in both 24x36 print format and vertical Instagram story cuts blending classic film festival minimalism with contemporary Jamaican architectural energy.' }),
-          mk({ id: 'MME-698104', status: 'CONFIRMED', service: 'Box Art & Film Key Art', slot: offsetSlot(5, 10), tz: 'America/Jamaica', name: 'Andre Campbell', email: 'andre@redhillpictures.jm', project: 'Sunline Documentary', audiences: 'Music & Entertainment Fans, Everyday Consumers', usage: 'Digital / Social Only', readiness: 'Ready to Start Soon', budget: '$2,200 USD', source: 'Past Client', goals: 'Finished post-production on our feature-length music documentary and need theatrical key art plus horizontal and vertical streaming thumbnails for festival submissions and YouTube release with dramatic title treatment and billing block typography.' }),
-          mk({ id: 'MME-501112', status: 'COMPLETED', service: 'Poster Designs', slot: makeSlot(yr, 10, 18, 14), name: 'Keisha Grant', email: 'keisha@pulseevents.jm', budget: '$650 USD', source: 'Instagram', audiences: 'Youth / Gen-Z & Culture', goals: 'Completed concert poster campaign for November live showcase with high-contrast red and black print deliverables and social teaser formats across all platforms.' }),
-          mk({ id: 'MME-501089', status: 'COMPLETED', service: 'Album & Single Covers', slot: makeSlot(yr, 10, 6, 11), name: 'Rico Blaze', email: 'rico@islandwavemusic.com', budget: '$950 USD', source: 'Referral', goals: 'Completed single cover art and Spotify canvas package for Q4 dancehall release with custom metallic lettering and photography direction.' }),
-          mk({ id: 'MME-500991', status: 'DECLINED', service: 'Brand Mockups & Visual Identity Assets', slot: makeSlot(yr, 10, 12, 16), name: 'Samir Patel', email: 'samir@fastmerch.co', budget: '$250 USD', source: 'Google / Web', readiness: 'Planning for Later', declineReason: 'At capacity for timeline', goals: 'Requested urgent 48-hour apparel mockup pack for 25 SKUs prior to launch; declined politely due to full studio capacity.' }),
-          mk({ id: 'MME-500845', status: 'COMPLETED', service: 'Branding Guideline Documents', slot: makeSlot(yr, 9, 22, 10), name: 'Nadine Stewart', email: 'nadine@bluemountainroast.jm', budget: '$2,400 USD', source: 'Past Client', audiences: 'Luxury / High-End, Everyday Consumers', goals: 'Full 32-page brand guideline manual covering coffee packaging hierarchy, typography standards, embossing specs, and wholesale presentation decks.' }),
-          mk({ id: 'MME-500790', status: 'COMPLETED', service: 'Poster Designs', slot: makeSlot(yr, 9, 14, 14), name: 'Pastor Micah Bell', email: 'micah@newcovenantja.org', budget: '$550 USD', source: 'Referral', audiences: 'Christians, Community / Family', goals: 'Annual youth revival conference poster series, street banners, and Sunday bulletin graphics built around clean modern Swiss editorial typography.' }),
-          mk({ id: 'MME-500712', status: 'COMPLETED', service: 'Album & Single Covers', slot: makeSlot(yr, 9, 4, 15), name: 'Jada Sterling', email: 'jada@sterlingrecords.com', tz: 'America/Toronto', budget: '$1,100 USD', source: 'Instagram', goals: 'Full album cover artwork and booklet direction for R&B vocalist releasing across Canada and Jamaica with cohesive merch mockups.' }),
-          mk({ id: 'MME-500640', status: 'COMPLETED', service: 'Brand Mockups & Visual Identity Assets', slot: makeSlot(yr, 8, 19, 11), name: 'Chantel Morris', email: 'chantel@solskincare.jm', budget: '$1,400 USD', source: 'Instagram', audiences: 'Luxury / High-End', goals: 'Studio-grade 3D dropper bottle, outer carton, and minimalist editorial flat-lay mockups for an organic Jamaican botanical skincare launch.' })
-        ];
-
-        const archived = [
-          mk({ id: 'MME-400512', status: 'COMPLETED', service: 'Album & Single Covers', slot: makeSlot(yr, 7, 21, 13), name: 'Damian Cole', email: 'damian@yardvibe.jm', budget: '$900 USD', source: 'Instagram', goals: 'Summer mixtape cover design and promotional tracklist cards engineered for streaming and street poster distribution.' }),
-          mk({ id: 'MME-400488', status: 'COMPLETED', service: 'Poster Designs', slot: makeSlot(yr, 7, 8, 10), name: 'Alicia Chen', email: 'alicia@kingstonartweek.com', budget: '$850 USD', source: 'Referral', audiences: 'Luxury / High-End, Youth / Gen-Z & Culture', goals: 'Exhibition gallery poster system and wayfinding print graphics for Kingston Art Week showcasing emerging Caribbean artists.' }),
-          mk({ id: 'MME-400399', status: 'COMPLETED', service: 'Box Art & Film Key Art', slot: makeSlot(yr, 6, 15, 15), name: 'Kevon Richards', email: 'kevon@harborfilms.jm', budget: '$1,950 USD', source: 'Past Client', goals: 'Streaming series key art and episodic thumbnail templates for Caribbean anthology drama distributed internationally.' }),
-          mk({ id: 'MME-400310', status: 'COMPLETED', service: 'Branding Guideline Documents', slot: makeSlot(yr, 5, 11, 11), name: 'Dr. Simone Blake', email: 'simone@apexdentalja.com', budget: '$2,100 USD', source: 'Google / Web', audiences: 'Corporate / Business (B2B)', goals: 'Complete corporate identity guideline book for multi-clinic practice including signage standards, stationery, and digital brand kit.' }),
-          mk({ id: 'MME-400240', status: 'COMPLETED', service: 'Album & Single Covers', slot: makeSlot(yr, 4, 24, 14), name: 'Zion Melody', email: 'zion@rootslegacy.com', tz: 'Europe/London', budget: '$1,050 USD', source: 'Instagram', audiences: 'Music & Entertainment Fans, Christians', goals: 'Gospel-reggae full album cover art and physical CD digipak layout ready for UK and Caribbean print houses.' }),
-          mk({ id: 'MME-400142', status: 'COMPLETED', service: 'Poster Designs', slot: makeSlot(yr, 2, 19, 10), name: 'Sasha Edwards', email: 'sasha@reggaesummit.com', budget: '$1,200 USD', source: 'Referral', goals: 'Headliner festival poster, VIP lanyard passes, and stage screen lockups for spring music festival.' }),
-          mk({ id: 'MME-400088', status: 'COMPLETED', service: 'Brand Mockups & Visual Identity Assets', slot: makeSlot(yr, 1, 12, 14), name: 'Owen Barrett', email: 'owen@islandbrew.jm', budget: '$1,300 USD', source: 'Instagram', audiences: 'Everyday Consumers', goals: 'Craft soda can mockups, 6-pack carrier box visualization, and investor pitch deck graphics for local beverage brand.' }),
-          mk({ id: 'MME-400021', status: 'COMPLETED', service: 'Branding Guideline Documents', slot: makeSlot(yr, 0, 22, 11), name: 'Lydia Foster', email: 'lydia@fosterarch.jm', budget: '$2,600 USD', source: 'Past Client', audiences: 'Corporate / Business (B2B), Luxury / High-End', goals: 'Swiss-inspired architectural studio brand guidelines, typography system, and project portfolio grid templates.' }),
-          mk({ id: 'MME-300914', status: 'COMPLETED', service: 'Album & Single Covers', slot: makeSlot(yr - 1, 10, 15, 14), name: 'Kymani Vance', email: 'kymani@vancemusic.com', budget: '$850 USD', source: 'Instagram', goals: 'Prior-year Q4 single cover design and vinyl label graphics used for year-over-year analytics comparison.' }),
-          mk({ id: 'MME-300820', status: 'COMPLETED', service: 'Poster Designs', slot: makeSlot(yr - 1, 8, 9, 11), name: 'Grace Fellowship', email: 'media@gracefellowship.jm', budget: '$600 USD', source: 'Referral', audiences: 'Christians', goals: 'Prior-year autumn worship conference poster and digital promo suite.' })
-        ];
-
-        demoDb = {
-          generatedAtIso: new Date().toISOString(),
-          dailyEmailQuota: 94,
-          bookings: recent,
-          archivedCount: archived.length,
-          archivedList: archived,
-          services: [
-            { id: 'svc-posters', sortOrder: 1, active: true, title: 'Poster Designs', durationMin: 45, priceLabel: 'Free Consultation', briefTrack: 'poster', description: 'High-impact print and digital posters for events, concerts, campaigns, and exhibitions.' },
-            { id: 'svc-album-covers', sortOrder: 2, active: true, title: 'Album & Single Covers', durationMin: 45, priceLabel: 'Free Consultation', briefTrack: 'album_cover', description: 'Custom cover art engineered for singles, EPs, full albums, mixtapes, and streaming releases.' },
-            { id: 'svc-box-art', sortOrder: 3, active: true, title: 'Box Art & Film Key Art', durationMin: 45, priceLabel: 'Free Consultation', briefTrack: 'box_art', description: 'Distinctive box art and key visuals crafted for movies, series, games, and physical or digital packaging.' },
-            { id: 'svc-branding', sortOrder: 4, active: true, title: 'Branding Guideline Documents', durationMin: 45, priceLabel: 'Free Consultation', briefTrack: 'branding', description: 'Comprehensive brand guidelines defining your logo usage, typography, color system, and visual standards.' },
-            { id: 'svc-mockups', sortOrder: 5, active: true, title: 'Brand Mockups & Visual Identity Assets', durationMin: 45, priceLabel: 'Free Consultation', briefTrack: 'mockups', description: 'Studio-grade presentations of your brand across packaging, apparel, products, and print collateral.' },
-            { id: 'svc-custom', sortOrder: 6, active: true, title: 'Custom / Multi-Deliverable Project', durationMin: 45, priceLabel: 'Free Consultation', briefTrack: 'custom', description: 'Planning a multi-asset campaign or custom creative package? Book this to scope your full project.' }
-          ],
-          availability: {
-            weekdays: {
-              Sunday: { active: false, startTime: '09:00', endTime: '17:00' },
-              Monday: { active: true, startTime: '09:00', endTime: '17:00' },
-              Tuesday: { active: true, startTime: '09:00', endTime: '17:00' },
-              Wednesday: { active: true, startTime: '09:00', endTime: '17:00' },
-              Thursday: { active: true, startTime: '09:00', endTime: '17:00' },
-              Friday: { active: true, startTime: '09:00', endTime: '17:00' },
-              Saturday: { active: false, startTime: '10:00', endTime: '14:00' }
-            },
-            rules: { minNoticeHours: 12, maxWindowDays: 60, bufferMin: 15 },
-            blackoutDates: [
-              { date: `${yr}-12-25`, reason: 'Christmas Day' },
-              { date: `${yr + 1}-01-01`, reason: "New Year's Day" }
-            ]
-          },
-          settings: {
-            senderName: 'Minimalistic Me Design Agency',
-            canSpamAddress: 'Kingston, Jamaica (Update your studio address here)',
-            publicSiteUrl: CONFIG.DEFAULT_PUBLIC_URL,
-            dashboardUrl: `${CONFIG.DEFAULT_PUBLIC_URL}dashboard/`,
-            ownerEmail: 'studio@minimalisticme.com',
-            timezone: CONFIG.PRIMARY_TIMEZONE
-          },
-          auditLog: [
-            { timestampJa: 'Today at 10:14 AM EST', eventType: 'OWNER_LOGIN', actor: 'studio@minimalisticme.com', status: 'SUCCESS', details: 'Unlocked Studio Control Dashboard via POMP.' },
-            { timestampJa: 'Yesterday at 4:28 PM EST', eventType: 'BOOKING_CONFIRMED', actor: 'marcus@kingstonsound.co.uk', status: 'SUCCESS', details: 'MME-842190 · Album & Single Covers' },
-            { timestampJa: 'Yesterday at 2:00 PM EST', eventType: 'REMINDERS_SENT', actor: 'system', status: 'SUCCESS', details: '24h: 2 · 1h: 0' },
-            { timestampJa: '2 days ago at 11:05 AM EST', eventType: 'BOT_BLOCKED', actor: 'public', status: 'REJECTED', details: 'Honeypot triggered on OTP request.' }
-          ]
-        };
-        return demoDb;
+      /* =======================================================================
+         5. SHARED MULTI-TAB SESSION & 1-HOUR INACTIVITY ENGINE (localStorage)
+         ======================================================================= */
+      function readSharedSession() {
+        try {
+          const token = localStorage.getItem(STORAGE.TOKEN);
+          const lastActive = parseInt(localStorage.getItem(STORAGE.LAST_ACTIVE) || '0', 10);
+          const snapRaw = localStorage.getItem(STORAGE.SNAP);
+          if (!token || !lastActive) return null;
+          if ((Date.now() - lastActive) > CONFIG.SESSION_IDLE_TIMEOUT_MS) {
+            // Expired after 1 hour of inactivity
+            localStorage.removeItem(STORAGE.TOKEN);
+            localStorage.removeItem(STORAGE.SNAP);
+            localStorage.removeItem(STORAGE.LAST_ACTIVE);
+            return { expired: true };
+          }
+          return {
+            expired: false,
+            token,
+            lastActive,
+            snapshot: snapRaw ? JSON.parse(snapRaw) : null
+          };
+        } catch (_e) {
+          return null;
+        }
       }
 
-      function cloneDemoSnap(db) {
-        return JSON.parse(JSON.stringify({
-          generatedAtIso: new Date().toISOString(),
-          dailyEmailQuota: db.dailyEmailQuota,
-          bookings: db.bookings,
-          archivedCount: db.archivedCount,
-          services: db.services,
-          availability: db.availability,
-          settings: db.settings
-        }));
+      function saveSharedSession(token, snapshot) {
+        state.sessionToken = token;
+        state.snapshot = snapshot;
+        const now = Date.now();
+        state.lastActivityWriteMs = now;
+        try {
+          localStorage.setItem(STORAGE.TOKEN, token);
+          localStorage.setItem(STORAGE.LAST_ACTIVE, String(now));
+          if (snapshot) {
+            localStorage.setItem(STORAGE.SNAP, JSON.stringify(snapshot));
+          }
+        } catch (_e) {}
       }
 
-      function runDemoApi(action, payload) {
-        return new Promise((resolve) => {
-          setTimeout(() => {
-            const db = buildDemoDb();
-            if (action === 'getDashboardData') return resolve({ ok: true, dashboard: cloneDemoSnap(db) });
-            if (action === 'getArchivedData') {
-              return resolve(payload.section === 'audit'
-                ? { ok: true, auditLog: db.auditLog.slice() }
-                : { ok: true, archivedBookings: db.archivedList.slice() });
-            }
-            if (action === 'saveBookingNotes') {
-              const t = db.bookings.find((b) => b.bookingId === payload.bookingId) || db.archivedList.find((b) => b.bookingId === payload.bookingId);
-              if (t) t.ownerPrepNotes = sanitizePlainText(payload.notes, true);
-              return resolve({ ok: true, dashboard: cloneDemoSnap(db) });
-            }
-            if (action === 'markBookingCompleted') {
-              const t = db.bookings.find((b) => b.bookingId === payload.bookingId);
-              if (t) t.status = 'COMPLETED';
-              return resolve({ ok: true, dashboard: cloneDemoSnap(db) });
-            }
-            if (action === 'declineBooking') {
-              const t = db.bookings.find((b) => b.bookingId === payload.bookingId);
-              if (t) {
-                t.status = 'DECLINED';
-                t.declineReason = sanitizePlainText(payload.reason, true);
-              }
-              return resolve({ ok: true, dashboard: cloneDemoSnap(db) });
-            }
-            if (action === 'updateAvailability') {
-              db.availability = JSON.parse(JSON.stringify(payload.availability));
-              return resolve({ ok: true, dashboard: cloneDemoSnap(db) });
-            }
-            if (action === 'updateServices') {
-              db.services = payload.services.map((s, idx) => ({ ...s, sortOrder: idx + 1 }));
-              return resolve({ ok: true, dashboard: cloneDemoSnap(db) });
-            }
-            if (action === 'updateStudioSettings') {
-              db.settings = { ...db.settings, ...payload.settings };
-              db.settings.dashboardUrl = `${db.settings.publicSiteUrl.replace(/\/?$/, '/')}dashboard/`;
-              return resolve({ ok: true, dashboard: cloneDemoSnap(db) });
-            }
-            resolve({ ok: true });
-          }, 120);
+      function persistSnapshotLocally(snap) {
+        state.snapshot = snap;
+        try {
+          localStorage.setItem(STORAGE.SNAP, JSON.stringify(snap));
+        } catch (_e) {}
+      }
+
+      function clearSharedSession(reasonMsg) {
+        state.sessionToken = null;
+        state.snapshot = null;
+        state.archivedBookings = [];
+        state.archivedLoaded = false;
+        state.auditLog = [];
+        state.auditLoaded = false;
+        try {
+          localStorage.removeItem(STORAGE.TOKEN);
+          localStorage.removeItem(STORAGE.SNAP);
+          localStorage.removeItem(STORAGE.LAST_ACTIVE);
+        } catch (_e) {}
+        showPompGate();
+        if (reasonMsg) {
+          const errEl = document.getElementById('pomp-error-msg');
+          errEl.textContent = reasonMsg;
+          errEl.classList.remove('hidden');
+        }
+      }
+
+      function recordUserActivity(forceWrite = false) {
+        if (!state.sessionToken) return;
+        const now = Date.now();
+        // Throttle localStorage writes to once every 15 seconds for performance
+        if (!forceWrite && (now - state.lastActivityWriteMs) < 15000) return;
+        state.lastActivityWriteMs = now;
+        try {
+          localStorage.setItem(STORAGE.LAST_ACTIVE, String(now));
+        } catch (_e) {}
+      }
+
+      function checkInactivityTimeout() {
+        if (!state.sessionToken) return;
+        try {
+          const lastActive = parseInt(localStorage.getItem(STORAGE.LAST_ACTIVE) || '0', 10);
+          if (!lastActive || (Date.now() - lastActive) > CONFIG.SESSION_IDLE_TIMEOUT_MS) {
+            const tokenToRevoke = state.sessionToken;
+            clearSharedSession('Your session locked automatically after 1 hour of inactivity.');
+            showToast('Locked automatically after 1 hour of inactivity.', 'SESSION TIMEOUT');
+            // Best-effort backend session revoke
+            fetch(CONFIG.GAS_WEB_APP_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'logoutOwnerSession', sessionToken: tokenToRevoke })
+            }).catch(() => {});
+          }
+        } catch (_e) {}
+      }
+
+      function startActivityMonitoring() {
+        const onAct = () => recordUserActivity(false);
+        ['click', 'keydown', 'touchstart', 'scroll'].forEach((evt) => {
+          window.addEventListener(evt, onAct, { passive: true });
         });
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            checkInactivityTimeout();
+          }
+        });
+        window.addEventListener('focus', checkInactivityTimeout);
+        if (state.idleCheckTimerId) clearInterval(state.idleCheckTimerId);
+        state.idleCheckTimerId = setInterval(checkInactivityTimeout, 30000);
       }
 
       /* =======================================================================
-         5. POMP AUTHENTICATION & CROSS-TAB AUTO-INJECTION PROTOCOL
+         6. POMP AUTHENTICATION & SINGLE-FLIGHT CROSS-TAB AUTO-INJECTION
          ======================================================================= */
       function extractPinFromUrl() {
-        // Supports /dashboard/?pin=123456 AND fallback #studio?pin=123456
         const searchParams = new URLSearchParams(window.location.search);
         let candidate = String(searchParams.get('pin') || '').replace(/\D/g, '');
         if (candidate.length === 6) return candidate;
@@ -1740,46 +1690,92 @@
         } catch (_e) {}
       }
 
-      function setupCrossTabRelayListener() {
-        const receiveRelayedPin = (pin, relayId) => {
-          if (state.sessionToken || state.demoMode) return;
+      function setupCrossTabSyncAndRelay() {
+        const handleIncomingPin = (pin, relayId) => {
           if (!pin || pin.length !== 6) return;
+          if (relayId && state.handledRelayIds.has(relayId)) return; // Strict deduplication!
+          if (relayId) state.handledRelayIds.add(relayId);
 
+          // Acknowledge immediately so the Relay Tab knows this tab owns the handoff
           if (state.broadcastChannel) {
             state.broadcastChannel.postMessage({ type: 'MME_PIN_ACK', relayId });
+          } else {
+            try {
+              localStorage.setItem(STORAGE.RELAY_ACK, JSON.stringify({ relayId, ts: Date.now() }));
+              setTimeout(() => localStorage.removeItem(STORAGE.RELAY_ACK), 500);
+            } catch (_e) {}
           }
-          try {
-            localStorage.setItem(`${STORAGE.RELAY_KEY}_ack`, JSON.stringify({ relayId, ts: Date.now() }));
-            setTimeout(() => localStorage.removeItem(`${STORAGE.RELAY_KEY}_ack`), 400);
-          } catch (_e) {}
 
+          // If this tab is ALREADY unlocked, simply refresh data (no need to burn PIN)
+          if (state.sessionToken) {
+            syncDashboard(false);
+            return;
+          }
+
+          // Otherwise fill PIN and trigger a SINGLE verification call
           const inputs = document.querySelectorAll('.pomp-digit-input');
           pin.split('').forEach((ch, idx) => { if (inputs[idx]) inputs[idx].value = ch; });
-          showToast('Magic PIN auto-injected from your email link — unlocking...', 'POMP RELAY');
+          showToast('Magic PIN received from your email link — unlocking...', 'POMP AUTO-INJECT');
           submitOwnerPompPin(pin);
         };
 
         if (typeof BroadcastChannel !== 'undefined') {
           state.broadcastChannel = new BroadcastChannel(STORAGE.CHANNEL);
           state.broadcastChannel.addEventListener('message', (evt) => {
-            if (evt.data && evt.data.type === 'MME_PIN_RELAY') {
-              receiveRelayedPin(evt.data.pin, evt.data.relayId);
+            const data = evt.data || {};
+            if (data.type === 'MME_PIN_RELAY') {
+              handleIncomingPin(data.pin, data.relayId);
+            } else if (data.type === 'MME_SESSION_UNLOCKED') {
+              // Another tab logged in — automatically unlock this tab too!
+              const shared = readSharedSession();
+              if (shared && !shared.expired && shared.token) {
+                state.sessionToken = shared.token;
+                if (shared.snapshot) state.snapshot = shared.snapshot;
+                showDashboardShell();
+                if (!state.snapshot) syncDashboard(false);
+              }
+            } else if (data.type === 'MME_SESSION_LOCKED') {
+              clearSharedSession('');
             }
           });
         }
 
+        // Cross-tab localStorage listener (keeps multiple tabs synced & fallback relay)
         window.addEventListener('storage', (evt) => {
-          if (evt.key === STORAGE.RELAY_KEY && evt.newValue) {
+          if (evt.key === STORAGE.RELAY_KEY && evt.newValue && typeof BroadcastChannel === 'undefined') {
             try {
               const msg = JSON.parse(evt.newValue);
-              if (msg && msg.pin) receiveRelayedPin(msg.pin, msg.relayId);
+              if (msg && msg.pin) handleIncomingPin(msg.pin, msg.relayId);
             } catch (_e) {}
+          } else if (evt.key === STORAGE.TOKEN) {
+            if (evt.newValue && !state.sessionToken) {
+              const shared = readSharedSession();
+              if (shared && !shared.expired && shared.token) {
+                state.sessionToken = shared.token;
+                if (shared.snapshot) state.snapshot = shared.snapshot;
+                showDashboardShell();
+                if (!state.snapshot) syncDashboard(false);
+              }
+            } else if (!evt.newValue && state.sessionToken) {
+              clearSharedSession('');
+            }
           }
         });
       }
 
       function runRelayTabHandshake(pin) {
         scrubPinFromUrlBar();
+
+        // If a valid shared session ALREADY exists, open the dashboard right away without burning the PIN
+        const existing = readSharedSession();
+        if (existing && !existing.expired && existing.token) {
+          state.sessionToken = existing.token;
+          state.snapshot = existing.snapshot;
+          showDashboardShell();
+          syncDashboard(false);
+          return;
+        }
+
         const relayId = `rel_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         let acked = false;
 
@@ -1789,36 +1785,41 @@
           document.getElementById('studio-pomp-gate').classList.add('hidden');
           document.getElementById('studio-shell').classList.add('hidden');
           document.getElementById('studio-relay-view').classList.remove('hidden');
-          setTimeout(() => { try { window.close(); } catch (_e) {} }, 350);
+          setTimeout(() => { try { window.close(); } catch (_e) {} }, 400);
         };
 
         let tempCh = null;
         if (typeof BroadcastChannel !== 'undefined') {
           tempCh = new BroadcastChannel(STORAGE.CHANNEL);
           tempCh.addEventListener('message', (evt) => {
-            if (evt.data && evt.data.type === 'MME_PIN_ACK' && evt.data.relayId === relayId) onAck();
+            if (evt.data && evt.data.type === 'MME_PIN_ACK' && evt.data.relayId === relayId) {
+              onAck();
+            }
           });
+          // Send ONCE via BroadcastChannel (never duplicate into localStorage when BC exists!)
           tempCh.postMessage({ type: 'MME_PIN_RELAY', pin, relayId });
+        } else {
+          // Fallback ONLY for legacy browsers without BroadcastChannel
+          const storageAck = (evt) => {
+            if (evt.key === STORAGE.RELAY_ACK && evt.newValue) {
+              try {
+                const parsed = JSON.parse(evt.newValue);
+                if (parsed && parsed.relayId === relayId) {
+                  window.removeEventListener('storage', storageAck);
+                  onAck();
+                }
+              } catch (_e) {}
+            }
+          };
+          window.addEventListener('storage', storageAck);
+          try {
+            localStorage.setItem(STORAGE.RELAY_KEY, JSON.stringify({ pin, relayId, ts: Date.now() }));
+            setTimeout(() => localStorage.removeItem(STORAGE.RELAY_KEY), 400);
+          } catch (_e) {}
         }
 
-        const storageAck = (evt) => {
-          if (evt.key === `${STORAGE.RELAY_KEY}_ack` && evt.newValue) {
-            try {
-              const parsed = JSON.parse(evt.newValue);
-              if (parsed && parsed.relayId === relayId) onAck();
-            } catch (_e) {}
-          }
-        };
-        window.addEventListener('storage', storageAck);
-
-        try {
-          localStorage.setItem(STORAGE.RELAY_KEY, JSON.stringify({ pin, relayId, ts: Date.now() }));
-          setTimeout(() => localStorage.removeItem(STORAGE.RELAY_KEY), 300);
-        } catch (_e) {}
-
-        // Wait 250ms for an existing open /dashboard tab; otherwise unlock right here
+        // Wait 320ms for an existing open dashboard.html tab; if none replies, unlock cleanly here
         setTimeout(() => {
-          window.removeEventListener('storage', storageAck);
           if (tempCh) tempCh.close();
           if (!acked) {
             showPompGate();
@@ -1826,42 +1827,41 @@
             pin.split('').forEach((ch, idx) => { if (inputs[idx]) inputs[idx].value = ch; });
             submitOwnerPompPin(pin);
           }
-        }, 250);
+        }, 320);
       }
 
       function showPompGate() {
         document.getElementById('studio-relay-view').classList.add('hidden');
         document.getElementById('studio-shell').classList.add('hidden');
         document.getElementById('studio-pomp-gate').classList.remove('hidden');
-        document.getElementById('pomp-error-msg').classList.add('hidden');
       }
 
       function showDashboardShell() {
         document.getElementById('studio-relay-view').classList.add('hidden');
         document.getElementById('studio-pomp-gate').classList.add('hidden');
         document.getElementById('studio-shell').classList.remove('hidden');
-        document.getElementById('demo-mode-banner').classList.toggle('hidden', !state.demoMode);
-        hydrateDashboardViews();
+        if (state.snapshot) hydrateDashboardViews();
       }
 
-      function clearSessionLocally() {
-        state.sessionToken = null;
-        state.snapshot = null;
-        state.archivedBookings = [];
-        state.archivedLoaded = false;
-        state.auditLog = [];
-        state.auditLoaded = false;
-        try {
-          sessionStorage.removeItem(STORAGE.TOKEN);
-          sessionStorage.removeItem(STORAGE.SNAP);
-        } catch (_e) {}
-      }
+      function startResendCooldown(seconds) {
+        const btn = document.getElementById('btn-request-pomp');
+        const lbl = document.getElementById('btn-request-pomp-label');
+        state.pompCooldownUntilMs = Date.now() + seconds * 1000;
+        if (state.pompCooldownTimerId) clearInterval(state.pompCooldownTimerId);
 
-      function persistSnapshotLocally(snap) {
-        state.snapshot = snap;
-        if (!state.demoMode) {
-          try { sessionStorage.setItem(STORAGE.SNAP, JSON.stringify(snap)); } catch (_e) {}
-        }
+        const tick = () => {
+          const wait = Math.max(0, Math.ceil((state.pompCooldownUntilMs - Date.now()) / 1000));
+          if (wait > 0) {
+            btn.disabled = true;
+            lbl.textContent = `Request New PIN in ${wait}s`;
+          } else {
+            clearInterval(state.pompCooldownTimerId);
+            btn.disabled = false;
+            lbl.textContent = 'Send Fresh Magic PIN';
+          }
+        };
+        tick();
+        state.pompCooldownTimerId = setInterval(tick, 1000);
       }
 
       async function syncDashboard(showFeedback = false) {
@@ -1872,9 +1872,7 @@
             persistSnapshotLocally(res.dashboard);
             hydrateDashboardViews();
             const ms = Math.round(performance.now() - t0);
-            document.getElementById('studio-sync-meta').textContent = state.demoMode
-              ? `Demo Preview Mode · Synced in ${ms}ms`
-              : `Jamaica Time (EST) · Live Sync in ${ms}ms`;
+            document.getElementById('studio-sync-meta').textContent = `Jamaica Time (EST) · Live Sync in ${ms}ms`;
             if (showFeedback) showToast(`Synced studio data in ${ms}ms.`, 'SYNCED');
           }
         } catch (err) {
@@ -1885,6 +1883,9 @@
       async function submitOwnerPompPin(pin) {
         const cleanPin = String(pin || '').replace(/\D/g, '');
         if (cleanPin.length !== 6) return;
+        // Strict single-flight guard — prevents concurrent double-verification from burning the PIN
+        if (state.isVerifyingPomp) return;
+        state.isVerifyingPomp = true;
 
         const btn = document.getElementById('btn-verify-pomp');
         const lbl = document.getElementById('btn-verify-pomp-label');
@@ -1895,23 +1896,30 @@
 
         const t0 = performance.now();
         try {
-          state.demoMode = false;
           const res = await apiCall('verifyOwnerPomp', { pin: cleanPin });
-          state.sessionToken = res.sessionToken;
-          try { sessionStorage.setItem(STORAGE.TOKEN, res.sessionToken); } catch (_e) {}
-          persistSnapshotLocally(res.dashboard);
+          saveSharedSession(res.sessionToken, res.dashboard);
           if (state.pompTimerId) clearInterval(state.pompTimerId);
+
+          if (state.broadcastChannel) {
+            state.broadcastChannel.postMessage({ type: 'MME_SESSION_UNLOCKED' });
+          }
 
           showDashboardShell();
           const ms = Math.round(performance.now() - t0);
-          document.getElementById('studio-sync-meta').textContent = `Jamaica Time (EST) · Unlocked & loaded in ${ms}ms`;
+          document.getElementById('studio-sync-meta').textContent = `Jamaica Time (EST) · Unlocked in ${ms}ms`;
         } catch (err) {
-          errEl.textContent = err.message || 'Invalid or expired Magic PIN.';
+          errEl.textContent = err.message || 'Invalid or expired Magic PIN. Tap "Send Fresh Magic PIN" for a new code.';
           errEl.classList.remove('hidden');
+          // Immediately unlock the Send PIN button so the owner is NEVER stuck waiting after an error
+          if (state.pompCooldownTimerId) clearInterval(state.pompCooldownTimerId);
+          document.getElementById('btn-request-pomp').disabled = false;
+          document.getElementById('btn-request-pomp-label').textContent = 'Send Fresh Magic PIN';
+
           document.querySelectorAll('.pomp-digit-input').forEach((inp) => { inp.value = ''; });
           const first = document.querySelector('.pomp-digit-input');
           if (first) first.focus();
         } finally {
+          state.isVerifyingPomp = false;
           lbl.textContent = 'Unlock Studio Control';
           syncPompBtnState();
         }
@@ -1919,11 +1927,11 @@
 
       function syncPompBtnState() {
         const code = Array.from(document.querySelectorAll('.pomp-digit-input')).map((i) => i.value.trim()).join('');
-        document.getElementById('btn-verify-pomp').disabled = code.length !== 6;
+        document.getElementById('btn-verify-pomp').disabled = state.isVerifyingPomp || code.length !== 6;
       }
 
       /* =======================================================================
-         6. MASTER VIEW ROUTING & HYDRATION
+         7. MASTER VIEW ROUTING & HYDRATION
          ======================================================================= */
       function getAllBookings() {
         const recent = (state.snapshot && state.snapshot.bookings) || [];
@@ -1942,11 +1950,9 @@
         if (!state.snapshot) return;
         const snap = state.snapshot;
 
-        // Update public booking page links if configured
-        const pubUrl = (snap.settings && snap.settings.publicSiteUrl) || '../';
+        const pubUrl = (snap.settings && snap.settings.publicSiteUrl) || './';
         document.getElementById('link-header-public').href = pubUrl;
 
-        // Populate Call Sheet service dropdown
         const svcSelect = document.getElementById('cs-service-filter');
         const prevSvc = svcSelect.value;
         clearNode(svcSelect);
@@ -1984,7 +1990,7 @@
       }
 
       /* =======================================================================
-         7. TAB 01: STUDIO CALL SHEET, DOSSIERS, NOTES, PRINT PDF & CANCEL
+         8. TAB 01: STUDIO CALL SHEET, DOSSIERS, NOTES, PRINT PDF & CANCEL
          ======================================================================= */
       function renderCallSheetTab() {
         const snap = state.snapshot;
@@ -2030,7 +2036,6 @@
           nextMeetEl.classList.add('hidden');
         }
 
-        // Filter list according to active subtab
         let list = [];
         if (state.csFilter === 'upcoming') {
           list = upcomingAll.slice();
@@ -2060,7 +2065,6 @@
           list = list.filter((b) => b.projectReadiness === state.csReadiness);
         }
 
-        // Sort
         if (state.csSort === 'DATE_DESC') {
           list.sort((a, b) => new Date(b.slotStartIso) - new Date(a.slotStartIso));
         } else if (state.csSort === 'BUDGET_DESC') {
@@ -2101,7 +2105,6 @@
             b.status === 'CONFIRMED' ? 'stamp-confirmed' :
             b.status === 'DECLINED' ? 'stamp-declined' : 'stamp-completed';
 
-          // Card Header Row
           const topRow = el('div', 'flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#E2E2E0]');
           const leftTop = el('div', 'min-w-0');
           const metaLine = el('div', 'flex flex-wrap items-center gap-2 mb-1.5');
@@ -2132,7 +2135,6 @@
           topRow.appendChild(rightTop);
           card.appendChild(topRow);
 
-          // MVI First-Meeting Prep Strip
           const mviGrid = el('div', 'grid grid-cols-2 sm:grid-cols-4 gap-3 py-4 border-b border-[#E2E2E0] text-xs');
           const addCell = (lbl, val, red = false) => {
             const c = el('div');
@@ -2146,7 +2148,6 @@
           addCell('FINAL APPROVAL', b.decisionMaker);
           card.appendChild(mviGrid);
 
-          // Project Goals Excerpt
           card.appendChild(el('p', 'text-xs text-[#4A4A46] leading-relaxed my-4 line-clamp-2', b.goals || 'No project brief provided.'));
 
           if (b.ownerPrepNotes) {
@@ -2165,7 +2166,6 @@
             card.appendChild(decBar);
           }
 
-          // Action Controls Row
           const actions = el('div', 'flex flex-wrap items-center justify-between gap-2.5 pt-2');
           const leftBtns = el('div', 'flex flex-wrap items-center gap-2');
 
@@ -2243,7 +2243,6 @@
         }
       }
 
-      /* --- Client Brief Dossier Modal + Private Notes + PDF + Copy --- */
       function openDossierModal(b) {
         state.activeDossierBooking = b;
         const ownerEmail = (state.snapshot && state.snapshot.settings && state.snapshot.settings.ownerEmail) || '';
@@ -2255,7 +2254,6 @@
         const body = document.getElementById('modal-dossier-body');
         clearNode(body);
 
-        // Quick Toolbar
         const tools = el('div', 'flex flex-wrap items-center gap-2 pb-4 border-b border-[#E2E2E0]');
 
         const btnPdf = el('button', 'mme-segment-btn font-label text-[10px] font-bold border-[#0A0A0A]', 'PRINT / SAVE PDF');
@@ -2290,7 +2288,6 @@
 
         body.appendChild(tools);
 
-        // Two-Column Metadata Grid
         const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 gap-4');
         const addLine = (parent, lbl, val, isUrl = false) => {
           const row = el('div', 'flex justify-between gap-3 border-b border-[#E2E2E0] pb-1.5');
@@ -2329,7 +2326,6 @@
         grid.appendChild(mBox);
         body.appendChild(grid);
 
-        // Brand Aesthetic Compass Visual Bars
         const compass = (b.dossier && b.dossier.compass) || {};
         const compBox = el('div', 'border border-[#E2E2E0] p-4 space-y-3');
         compBox.appendChild(el('div', 'font-label text-[10px] font-bold text-[#0A0A0A]', 'BRAND AESTHETIC COMPASS'));
@@ -2356,7 +2352,6 @@
         }
         body.appendChild(compBox);
 
-        // Adaptive Specs + Project Goals + Links
         if (b.adaptiveSummary) {
           const adBox = el('div', 'mme-paper-surface p-4 text-xs');
           adBox.appendChild(el('div', 'font-label text-[10px] font-bold text-[#0A0A0A] mb-1.5', 'SPECIALTY SPECIFICATIONS'));
@@ -2385,7 +2380,6 @@
           body.appendChild(refBox);
         }
 
-        // Private Studio Prep Notes
         const notesBox = el('div', 'bg-[#0A0A0A] text-white p-5 space-y-3');
         notesBox.appendChild(el('div', 'font-label text-[10px] text-[#FFDA00]', 'PRIVATE STUDIO PREP / CALL NOTES'));
         const ta = el('textarea', 'w-full bg-white text-[#0A0A0A] p-3 text-xs border border-white/20 outline-none resize-y');
@@ -2473,13 +2467,12 @@
       }
 
       /* =======================================================================
-         8. TAB 02: ANALYTICS & INSIGHTS ENGINE
+         9. TAB 02: ANALYTICS & INSIGHTS ENGINE
          ======================================================================= */
       function renderAnalyticsTab() {
         const all = getAllBookings();
         const todayJa = getTodayInJamaica();
 
-        // Populate Year Selector dynamically
         const yearsSet = new Set([String(todayJa.year)]);
         all.forEach((b) => {
           const p = getJamaicaDateParts(b.slotStartIso);
@@ -2501,7 +2494,6 @@
         }
         yearSel.value = state.anYear;
 
-        // Archive button state
         const archBtn = document.getElementById('btn-analytics-load-archive');
         const archCount = (state.snapshot && state.snapshot.archivedCount) || 0;
         if (state.archivedLoaded) {
@@ -2512,17 +2504,12 @@
           archBtn.disabled = false;
         }
 
-        // Apply Year, Range & Status filters
         const filtered = all.filter((b) => {
           const p = getJamaicaDateParts(b.slotStartIso);
           if (!p) return false;
           if (state.anStatusScope === 'ACTIVE_ONLY' && b.status === 'DECLINED') return false;
-          if (state.anRange === 'LAST_12_MONTHS') {
-            return p.dateObj.getTime() >= Date.now() - 365 * 86400000;
-          }
-          if (state.anRange === 'LAST_6_MONTHS') {
-            return p.dateObj.getTime() >= Date.now() - 183 * 86400000;
-          }
+          if (state.anRange === 'LAST_12_MONTHS') return p.dateObj.getTime() >= Date.now() - 365 * 86400000;
+          if (state.anRange === 'LAST_6_MONTHS') return p.dateObj.getTime() >= Date.now() - 183 * 86400000;
           if (state.anYear !== 'ALL' && String(p.year) !== state.anYear) return false;
           if (state.anRange === 'THIS_MONTH') return p.year === todayJa.year && p.month === todayJa.month;
           if (state.anRange === 'Q1') return p.month >= 0 && p.month <= 2;
@@ -2532,13 +2519,11 @@
           return true;
         });
 
-        // Compute Executive KPIs & Service Rollups
         const total = filtered.length;
         const confirmed = filtered.filter((b) => b.status === 'CONFIRMED').length;
         const completed = filtered.filter((b) => b.status === 'COMPLETED').length;
         const declined = filtered.filter((b) => b.status === 'DECLINED').length;
-        const activeOrDone = confirmed + completed;
-        const holdRate = total > 0 ? Math.round((activeOrDone / total) * 100) : 0;
+        const holdRate = total > 0 ? Math.round(((confirmed + completed) / total) * 100) : 0;
         const cancelRate = total > 0 ? Math.round((declined / total) * 100) : 0;
 
         let pipelineSum = 0;
@@ -2728,7 +2713,6 @@
 
         wrap.appendChild(svg);
 
-        // Month Inspector Bar
         const inspectIdx = state.anSelectedMonth !== null ? state.anSelectedMonth : peakIdx;
         const chosen = buckets[inspectIdx];
         const insp = document.getElementById('an-month-inspector');
@@ -2846,7 +2830,6 @@
       }
 
       function renderServiceDemandSubtab(ranked, totalCount) {
-        // 1. Ranked Bars
         const barsWrap = document.getElementById('an-service-bars');
         clearNode(barsWrap);
         if (ranked.length === 0) {
@@ -2876,7 +2859,6 @@
           });
         }
 
-        // 2. Architectural SVG Donut Ring
         const donutWrap = document.getElementById('an-service-donut-wrap');
         clearNode(donutWrap);
         if (ranked.length === 0 || totalCount === 0) {
@@ -2947,7 +2929,6 @@
           donutWrap.appendChild(legend);
         }
 
-        // 3. Detailed Economics Table
         const tblWrap = document.getElementById('an-service-table-wrap');
         clearNode(tblWrap);
         if (ranked.length === 0) {
@@ -3089,7 +3070,7 @@
       }
 
       /* =======================================================================
-         9. TAB 03: AVAILABILITY & BLACKOUT DATES MANAGER
+         10. TAB 03: AVAILABILITY & BLACKOUT DATES MANAGER
          ======================================================================= */
       function computeWeeklyCapacity() {
         const av = state.draftAvailability;
@@ -3101,9 +3082,7 @@
           const [sh, sm] = String(cfg.startTime || '09:00').split(':').map(Number);
           const [eh, em] = String(cfg.endTime || '17:00').split(':').map(Number);
           const spanMin = (eh * 60 + em) - (sh * 60 + sm);
-          if (spanMin >= 45) {
-            slots += Math.floor((spanMin - 45) / stepMin) + 1;
-          }
+          if (spanMin >= 45) slots += Math.floor((spanMin - 45) / stepMin) + 1;
         });
         document.getElementById('av-capacity-preview').textContent = `~${slots} SLOTS / WEEK`;
       }
@@ -3193,7 +3172,7 @@
       }
 
       /* =======================================================================
-         10. TAB 04: DESIGN SERVICES MANAGER
+         11. TAB 04: DESIGN SERVICES MANAGER
          ======================================================================= */
       function renderServicesTab() {
         if (!state.snapshot) return;
@@ -3316,7 +3295,7 @@
       }
 
       /* =======================================================================
-         11. TAB 05: STUDIO SETTINGS & SECURITY AUDIT LOG
+         12. TAB 05: STUDIO SETTINGS & SECURITY AUDIT LOG
          ======================================================================= */
       function renderSettingsTab() {
         const snap = state.snapshot;
@@ -3383,34 +3362,27 @@
       }
 
       /* =======================================================================
-         12. EVENT BINDINGS & BOOTSTRAP
+         13. EVENT BINDINGS & BOOTSTRAP
          ======================================================================= */
       function bindEvents() {
         document.getElementById('mme-toast-close').addEventListener('click', () => {
           document.getElementById('mme-toast').classList.remove('is-visible');
         });
 
-        document.getElementById('btn-relay-open-here').addEventListener('click', () => showPompGate());
-
-        // Demo Preview Mode Entry / Exit
-        document.getElementById('btn-enter-demo-mode').addEventListener('click', () => {
-          state.demoMode = true;
-          state.snapshot = cloneDemoSnap(buildDemoDb());
-          state.archivedBookings = [];
-          state.archivedLoaded = false;
-          state.auditLoaded = false;
-          showDashboardShell();
-          document.getElementById('studio-sync-meta').textContent = 'Sample Data Preview Mode · Jamaica (EST)';
-          showToast('Opened Studio Control in offline sample preview mode.', 'DEMO PREVIEW');
+        // Relay Tab fallback: if shared session is ready, enter immediately
+        document.getElementById('btn-relay-open-here').addEventListener('click', () => {
+          const shared = readSharedSession();
+          if (shared && !shared.expired && shared.token) {
+            state.sessionToken = shared.token;
+            state.snapshot = shared.snapshot;
+            showDashboardShell();
+            if (!state.snapshot) syncDashboard(false);
+          } else {
+            showPompGate();
+          }
         });
 
-        document.getElementById('btn-exit-demo-mode').addEventListener('click', () => {
-          state.demoMode = false;
-          clearSessionLocally();
-          showPompGate();
-        });
-
-        // POMP Request Email Button (Live GAS)
+        // POMP Request Email Button (Forgiving 20-second resend cooldown)
         document.getElementById('btn-request-pomp').addEventListener('click', async () => {
           const btn = document.getElementById('btn-request-pomp');
           const lbl = document.getElementById('btn-request-pomp-label');
@@ -3421,7 +3393,6 @@
           document.getElementById('pomp-error-msg').classList.add('hidden');
 
           try {
-            state.demoMode = false;
             const res = await apiCall('requestOwnerPomp');
             statusEl.textContent = `Magic PIN sent to ${res.maskedEmail} · Valid for 10 minutes (Requested ${res.requestedAtJa}).`;
             statusEl.classList.remove('hidden');
@@ -3438,15 +3409,16 @@
             tick();
             state.pompTimerId = setInterval(tick, 1000);
 
+            startResendCooldown(CONFIG.POMP_RESEND_COOLDOWN_SEC);
+
             const first = document.querySelector('.pomp-digit-input');
             if (first) first.focus();
           } catch (err) {
             const errEl = document.getElementById('pomp-error-msg');
             errEl.textContent = err.message || 'Could not send Magic PIN.';
             errEl.classList.remove('hidden');
-          } finally {
             btn.disabled = false;
-            lbl.textContent = 'Resend Magic PIN to Owner Email';
+            lbl.textContent = 'Try Sending Magic PIN Again';
           }
         });
 
@@ -3496,16 +3468,22 @@
         // Top Bar Controls
         document.getElementById('btn-studio-sync').addEventListener('click', () => syncDashboard(true));
         document.getElementById('btn-studio-logout').addEventListener('click', async () => {
-          if (!state.demoMode) {
-            try { await apiCall('logoutOwnerSession'); } catch (_e) {}
+          const token = state.sessionToken;
+          clearSharedSession('');
+          if (state.broadcastChannel) {
+            state.broadcastChannel.postMessage({ type: 'MME_SESSION_LOCKED' });
           }
-          state.demoMode = false;
-          clearSessionLocally();
-          showPompGate();
-          showToast('Studio Control Dashboard locked.', 'LOCKED');
+          showToast('Studio Control Dashboard locked across all tabs.', 'LOCKED');
+          if (token) {
+            fetch(CONFIG.GAS_WEB_APP_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'logoutOwnerSession', sessionToken: token })
+            }).catch(() => {});
+          }
         });
 
-        // Primary Tabs
+        // Primary 5-Column Tabs
         document.querySelectorAll('.studio-tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => switchTab(btn.dataset.studioTab));
         });
@@ -3577,7 +3555,6 @@
         document.getElementById('btn-close-decline').addEventListener('click', closeDecline);
         document.getElementById('btn-cancel-decline-modal').addEventListener('click', closeDecline);
 
-        // Backdrop click closes modals
         document.getElementById('studio-dossier-modal').addEventListener('click', (e) => {
           if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
         });
@@ -3626,9 +3603,7 @@
           ['Saturday', 'Sunday'].forEach((d) => {
             state.draftAvailability.weekdays[d] = { active: false, startTime: '09:00', endTime: '17:00' };
           });
-          // Re-render weekday rows from updated draft without losing blackouts
-          const tempSnap = { ...state.snapshot, availability: state.draftAvailability };
-          state.snapshot = tempSnap;
+          state.snapshot = { ...state.snapshot, availability: state.draftAvailability };
           renderAvailabilityTab();
           showToast('Applied Mon–Fri 9:00 AM – 5:00 PM EST preset. Tap Save to publish.', 'PRESET APPLIED');
         });
@@ -3735,8 +3710,8 @@
           showToast(copyTextSafe(url) ? 'Public Booking Page link copied!' : 'Could not copy link.', 'COPIED');
         });
         document.getElementById('btn-copy-dashboard-url').addEventListener('click', () => {
-          const url = (state.snapshot && state.snapshot.settings && state.snapshot.settings.dashboardUrl) || `${CONFIG.DEFAULT_PUBLIC_URL}dashboard/`;
-          showToast(copyTextSafe(url) ? 'Studio Dashboard (/dashboard/) link copied!' : 'Could not copy link.', 'COPIED');
+          const url = (state.snapshot && state.snapshot.settings && state.snapshot.settings.dashboardUrl) || `${CONFIG.DEFAULT_PUBLIC_URL}dashboard.html`;
+          showToast(copyTextSafe(url) ? 'Studio Dashboard (dashboard.html) link copied!' : 'Could not copy link.', 'COPIED');
         });
 
         document.getElementById('btn-save-settings').addEventListener('click', async () => {
@@ -3771,34 +3746,38 @@
       }
 
       /* =======================================================================
-         13. INITIALIZE ON PAGE LOAD
+         14. INITIALIZE ON PAGE LOAD
          ======================================================================= */
       function initDashboard() {
         document.getElementById('footer-year').textContent = String(getTodayInJamaica().year);
-        setupCrossTabRelayListener();
+        setupCrossTabSyncAndRelay();
+        startActivityMonitoring();
         bindEvents();
 
-        // 1. Check for incoming 1-Tap POMP ?pin=XXXXXX from Gmail email
+        // 1. Handle incoming 1-Tap POMP ?pin=XXXXXX from Gmail email
         const incomingPin = extractPinFromUrl();
         if (incomingPin) {
           runRelayTabHandshake(incomingPin);
           return;
         }
 
-        // 2. Sub-Second Stale-While-Revalidate Session Restore (~15ms paint)
-        try {
-          const savedToken = sessionStorage.getItem(STORAGE.TOKEN);
-          const savedSnapRaw = sessionStorage.getItem(STORAGE.SNAP);
-          if (savedToken && savedSnapRaw) {
-            state.sessionToken = savedToken;
-            state.snapshot = JSON.parse(savedSnapRaw);
-            showDashboardShell();
-            syncDashboard(false);
-            return;
-          }
-        } catch (_e) {}
+        // 2. Restore shared multi-tab session from localStorage (valid up to 1 hr idle)
+        const shared = readSharedSession();
+        if (shared && !shared.expired && shared.token) {
+          state.sessionToken = shared.token;
+          state.snapshot = shared.snapshot;
+          recordUserActivity(true);
+          showDashboardShell();
+          syncDashboard(false);
+          return;
+        }
 
         showPompGate();
+        if (shared && shared.expired) {
+          const errEl = document.getElementById('pomp-error-msg');
+          errEl.textContent = 'Your previous session expired after 1 hour of inactivity. Request a fresh Magic PIN to unlock.';
+          errEl.classList.remove('hidden');
+        }
       }
 
       document.addEventListener('DOMContentLoaded', initDashboard);
