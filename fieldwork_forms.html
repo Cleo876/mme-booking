@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- =========================================================================
+       THE MICO UNIVERSITY COLLEGE — COMPUTER STUDIES DEPARTMENT
+       FIELDWORK EVALUATION FORM & FIELDWORK PRACTICUM TIMESHEET GENERATOR
+       Placement Site : Minimalistic Me Design Agency
+       PDF Engine     : Direct Vector jsPDF + AutoTable (100% Canvas-Safe PDF
+                        Downloads with Zero Iframe/Print Blocking)
+       ========================================================================= -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mico Fieldwork Forms — Minimalistic Me Design Agency</title>
+
+  <!-- UI Font (Inter) & Formal Document Serif (Times / Georgia fallback) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- jsPDF & jsPDF-AutoTable for Crisp, Selectable Vector PDF Downloads -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    :root {
+      --ink: #111827;
+      --paper: #FFFFFF;
+      --desk: #ECEEF2;
+      --accent: #991B1B;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--desk);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Official Academic Paper Sheet Styling */
+    .official-paper {
+      background: #FFFFFF;
+      color: #000000;
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+      border: 1px solid #CBD5E1;
+      margin: 0 auto;
+    }
+
+    .paper-portrait {
+      width: 100%;
+      max-width: 850px;
+      padding: 36px 42px;
+    }
+
+    .paper-landscape {
+      width: 100%;
+      max-width: 1120px;
+      padding: 30px 34px;
+    }
+
+    @media (max-width: 640px) {
+      .paper-portrait,
+      .paper-landscape {
+        padding: 18px 14px;
+      }
+    }
+
+    /* Inline Form Inputs That Blend Into Official Paper Lines */
+    .doc-line-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #000000;
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      font-size: 13.5px;
+      color: #000000;
+      padding: 1px 4px;
+      outline: none;
+      transition: background-color 150ms ease;
+    }
+
+    .doc-line-input:hover,
+    .doc-line-input:focus {
+      background-color: #FEF9C3;
+    }
+
+    .doc-textarea {
+      width: 100%;
+      background: transparent;
+      border: 1px solid #94A3B8;
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #000000;
+      padding: 6px 8px;
+      outline: none;
+      resize: vertical;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .doc-textarea:hover,
+    .doc-textarea:focus {
+      background-color: #FEFCE8;
+      border-color: #000000;
+    }
+
+    /* Rating Circle Button (3, 2, 1) */
+    .rating-circle-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #000000;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .rating-circle-btn:hover {
+      background: #F1F5F9;
+      border-color: #94A3B8;
+    }
+
+    .rating-circle-btn.is-circled {
+      border: 1.8px solid #000000;
+      background: #FEF08A;
+      color: #000000;
+    }
+
+    /* Grade Box Circled State */
+    .grade-cell-btn {
+      width: 100%;
+      height: 100%;
+      padding: 8px 6px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      font-size: 12.5px;
+      color: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: background-color 140ms ease;
+    }
+
+    .grade-cell-btn:hover {
+      background: #F8FAFC;
+    }
+
+    .grade-pill-ring {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      border: 1.8px solid transparent;
+    }
+
+    .grade-cell-btn.is-circled .grade-pill-ring {
+      border-color: #000000;
+      background: #FEF08A;
+      font-weight: 700;
+    }
+
+    /* Timesheet Official Grid Table */
+    .ts-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      font-size: 12.5px;
+    }
+
+    .ts-table th,
+    .ts-table td {
+      border: 1px solid #000000;
+      padding: 5px 6px;
+      vertical-align: top;
+    }
+
+    .ts-table th {
+      background: #F3F4F6;
+      font-weight: 700;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+    }
+
+    .ts-cell-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      font-size: 12px;
+      color: #000000;
+      outline: none;
+      padding: 2px;
+    }
+
+    .ts-cell-input:focus {
+      background: #FEFCE8;
+    }
+
+    /* Interactive Tap-to-Sign Signature Slot */
+    .sig-slot-btn {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      flex: 1;
+      min-height: 36px;
+      border: none;
+      border-bottom: 1px solid #000000;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px 6px 3px;
+      transition: background-color 150ms ease;
+    }
+
+    .sig-slot-btn:hover {
+      background-color: #FEF9C3;
+    }
+
+    .sig-slot-hint {
+      font-family: 'Inter', sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #64748B;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    .sig-slot-img {
+      max-height: 34px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .ts-row-sig-btn {
+      width: 100%;
+      min-height: 36px;
+      border: 1px dashed transparent;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 2px;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .ts-row-sig-btn:hover {
+      background-color: #FEF9C3;
+      border-color: #94A3B8;
+    }
+
+    .ts-row-sig-img {
+      max-height: 30px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    #sig-pad-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Toast Banner */
+    #app-toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 100;
+      max-width: 390px;
+      transform: translateY(150%);
+      opacity: 0;
+      transition: transform 240ms ease, opacity 240ms ease;
+    }
+
+    #app-toast.is-open {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Native Print Fallback Styling */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .official-paper {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        page-break-after: always;
+      }
+      .doc-textarea {
+        border: none !important;
+        resize: none !important;
+      }
+      .rating-circle-btn.is-circled,
+      .grade-cell-btn.is-circled .grade-pill-ring {
+        background: transparent !important;
+      }
+      .sig-slot-hint {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- =========================================================================
+       TOAST NOTIFICATION (ZERO alert() / confirm())
+       ========================================================================= -->
+  <div id="app-toast" role="status" aria-live="polite" class="no-print bg-slate-900 text-white rounded-xl shadow-2xl border-l-4 border-amber-400 px-4 py-3 flex items-start justify-between gap-3">
+    <div>
+      <div id="toast-title" class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Notice</div>
+      <p id="toast-msg" class="text-xs text-slate-100 mt-0.5 leading-relaxed"></p>
+    </div>
+    <button type="button" id="toast-close" class="text-slate-400 hover:text-white text-base font-bold leading-none px-1">&times;</button>
+  </div>
+
+  <!-- =========================================================================
+       TOP STUDIO CONTROL & PDF EXPORT TOOLBAR (NOT INCLUDED IN EXPORTED PDFs)
+       ========================================================================= -->
+  <header class="no-print sticky top-0 z-40 bg-slate-950 text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500"></span>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">The Mico University College · Computer Studies Dept.</span>
+        </div>
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white mt-0.5">
+          Fieldwork 3B Forms &amp; Vector PDF Pack — <span class="text-slate-300 font-semibold">Minimalistic Me Design Agency</span>
+        </h1>
+      </div>
+
+      <!-- Direct Canvas-Safe PDF Download Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-dl-eval" class="bg-red-600 hover:bg-red-500 active:scale-[0.98] text-white text-xs font-bold px-3.5 py-2.5 rounded-lg shadow transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          <span>Download Evaluation PDF</span>
+        </button>
+
+        <button type="button" id="btn-dl-timesheet" class="bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-slate-950 text-xs font-bold px-3.5 py-2.5 rounded-lg shadow transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          <span>Download Timesheet PDF</span>
+        </button>
+
+        <button type="button" id="btn-dl-both" class="bg-white hover:bg-slate-200 active:scale-[0.98] text-slate-950 text-xs font-extrabold px-3.5 py-2.5 rounded-lg shadow transition flex items-center gap-1.5 cursor-pointer">
+          <span>Download Both PDFs</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Secondary Mode & View Switcher Strip -->
+    <div class="bg-slate-900 border-t border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <!-- Form View Tabs -->
+        <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800">
+          <button type="button" class="view-tab-btn px-3 py-1.5 rounded-md font-semibold bg-white text-slate-950 transition" data-view="both">Show Both Forms</button>
+          <button type="button" class="view-tab-btn px-3 py-1.5 rounded-md font-semibold text-slate-300 hover:text-white transition" data-view="eval">1. Evaluation Form</button>
+          <button type="button" class="view-tab-btn px-3 py-1.5 rounded-md font-semibold text-slate-300 hover:text-white transition" data-view="timesheet">2. Practicum Timesheet</button>
+        </div>
+
+        <!-- Supervisor Review Mode Toggle -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] text-slate-400 font-semibold uppercase tracking-wide">Supervisor Mode:</span>
+          <button type="button" id="btn-mode-draft" class="px-3 py-1.5 rounded-lg font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition cursor-pointer">
+            Suggested Founder Review (Editable)
+          </button>
+          <button type="button" id="btn-mode-blank" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer">
+            Blank Ratings/Remarks (Founder Fills)
+          </button>
+          <button type="button" id="btn-reset-defaults" class="px-2.5 py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+            Reset Draft
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       QUICK SHARED DETAILS BAR (SYNCS AUTOMATICALLY ACROSS BOTH FORMS)
+       ========================================================================= -->
+  <section class="no-print max-w-6xl mx-auto px-4 sm:px-6 mt-6">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Quick Sync Details (Updates Both Official Forms Live)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Fill in your Student Name, Mico ID#, and the Founder's contact details below. You can also click directly on any line, rating, or table cell inside the forms below before exporting your PDFs.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-semibold">Eval Score: <strong id="sync-score-badge" class="text-slate-950">64 / 66 (97%)</strong></span>
+          <span class="px-2.5 py-1 rounded-md bg-red-50 text-red-700 font-semibold">Logged Hours: <strong id="sync-hours-badge" class="text-red-900">45.0 hrs</strong></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+        <div>
+          <label for="shared-student-name" class="block font-semibold text-slate-700 mb-1">Student Full Name</label>
+          <input type="text" id="shared-student-name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-slate-900 outline-none" placeholder="e.g. Cleo Campbell" />
+        </div>
+        <div>
+          <label for="shared-student-id" class="block font-semibold text-slate-700 mb-1">Mico Student ID #</label>
+          <input type="text" id="shared-student-id" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 outline-none" value="20191424" readonly />
+        </div>
+        <div>
+          <label for="shared-date" class="block font-semibold text-slate-700 mb-1">Evaluation Date</label>
+          <input type="text" id="shared-date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-slate-900 outline-none" value="December 31, 2026" />
+        </div>
+        <div>
+          <label for="shared-sup-name" class="block font-semibold text-slate-700 mb-1">Supervisor / Founder's Name</label>
+          <input type="text" id="shared-sup-name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-slate-900 outline-none" placeholder="Enter Founder's Full Name (or leave blank to print)" />
+        </div>
+        <div>
+          <label for="shared-sup-email" class="block font-semibold text-slate-700 mb-1">Supervisor Email</label>
+          <input type="email" id="shared-sup-email" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-slate-900 outline-none" placeholder="e.g. founder@minimalisticme.com" />
+        </div>
+        <div>
+          <label for="shared-sup-phone" class="block font-semibold text-slate-700 mb-1">Supervisor Phone Number</label>
+          <input type="text" id="shared-sup-phone" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-slate-900 outline-none" placeholder="e.g. (876) 555-0199" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       DOCUMENT WORKSPACE (BOTH OFFICIAL MICO FORMS)
+       ========================================================================= -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 mt-6 space-y-10">
+
+    <!-- =======================================================================
+         FORM 1: FIELDWORK EVALUATION FORM (Portrait US Letter Replica)
+         ======================================================================= -->
+    <section id="section-eval-form" class="space-y-2">
+      <div class="no-print max-w-[850px] mx-auto flex items-center justify-between px-1">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Document 1 of 2 · Supervisor Evaluation Form (Fieldwork 3B)</span>
+        <span class="text-xs text-slate-500">Click any number (3 / 2 / 1) or grade box to circle/uncircle</span>
+      </div>
+
+      <div class="overflow-x-auto pb-2">
+        <article id="paper-evaluation" class="official-paper paper-portrait min-w-[680px]">
+          <!-- Official Centered Department Header -->
+          <div class="text-center mb-5">
+            <div class="text-[17px] font-bold tracking-wide uppercase leading-tight">THE MICO UNIVERSITY COLLEGE</div>
+            <div class="text-[14px] font-bold tracking-wide uppercase leading-tight mt-0.5">COMPUTER STUDIES DEPARTMENT</div>
+            <div class="text-[14px] font-bold tracking-wide uppercase underline underline-offset-4 mt-1">FIELDWORK EVALUATION FORM</div>
+          </div>
+
+          <!-- Top Metadata Fields -->
+          <div class="space-y-2 text-[13.5px] mb-4">
+            <div class="flex items-baseline gap-2">
+              <span class="font-bold shrink-0">Student name:</span>
+              <input type="text" id="eval-student-name" class="doc-line-input flex-1" placeholder="(Enter Student Name)" />
+            </div>
+
+            <div class="flex items-baseline gap-2">
+              <span class="font-bold shrink-0">Placement site:</span>
+              <input type="text" id="eval-placement-site" class="doc-line-input flex-1" value="Minimalistic Me Design Agency" />
+            </div>
+
+            <div class="flex items-baseline gap-2">
+              <span class="font-bold shrink-0">Position assigned to Student Apprentice:</span>
+              <input type="text" id="eval-position" class="doc-line-input flex-1" value="Full-Stack Web Developer & Serverless Systems Intern" />
+            </div>
+
+            <div>
+              <div class="font-bold mb-1">Summary of duties involved:</div>
+              <textarea id="eval-duties" rows="4" class="doc-textarea"></textarea>
+            </div>
+
+            <div class="grid grid-cols-12 gap-3 pt-1">
+              <div class="col-span-12 flex items-baseline gap-2">
+                <span class="font-bold shrink-0">Supervisor's Name: <span class="font-normal italic text-[12px]">(please print)</span></span>
+                <input type="text" id="eval-sup-name" class="doc-line-input flex-1" placeholder="" />
+              </div>
+              <div class="col-span-7 flex items-baseline gap-2">
+                <span class="font-bold shrink-0">Email:</span>
+                <input type="text" id="eval-sup-email" class="doc-line-input flex-1" placeholder="" />
+              </div>
+              <div class="col-span-5 flex items-baseline gap-2">
+                <span class="font-bold shrink-0">Phone Number:</span>
+                <input type="text" id="eval-sup-phone" class="doc-line-input flex-1" placeholder="" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Official Rating Legend -->
+          <div class="border border-black bg-[#FAFAFA] px-3 py-2 text-[12px] leading-snug mb-4">
+            <div class="font-bold mb-1">RATING:</div>
+            <div><strong>3 =</strong> Able to perform entry-level Computer Science skills. Limited additional training may be required.</div>
+            <div><strong>2 =</strong> Additional training is required to develop entry-level Computer Science skills required for the industry.</div>
+            <div><strong>1 =</strong> Is familiar with process, but is unable to perform job with entry-level skill.</div>
+          </div>
+
+          <!-- Official 22-Item Work Habits Evaluation Grid -->
+          <div class="mb-3">
+            <div class="font-bold text-[13.5px] underline mb-1.5">Work Habits</div>
+            <table class="w-full border-collapse text-[13px]">
+              <thead>
+                <tr class="border-y border-black bg-[#F5F5F5] text-[11.5px]">
+                  <th class="text-left py-1 px-2 border-l border-black">Criteria</th>
+                  <th class="text-center py-1 px-1 w-[94px] border-r border-black">Rating</th>
+                  <th class="text-left py-1 px-2">Criteria</th>
+                  <th class="text-center py-1 px-1 w-[94px] border-r border-black">Rating</th>
+                </tr>
+              </thead>
+              <tbody id="eval-habits-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Total Points Line -->
+          <div class="flex items-center justify-between border-y border-black py-1.5 px-2 my-3 text-[13.5px]">
+            <div class="flex items-baseline gap-2">
+              <span class="font-bold">TOTAL POINTS:</span>
+              <span id="eval-total-points" class="font-bold underline px-2">64 / 66 (97%)</span>
+            </div>
+            <span class="text-[11.5px] italic text-neutral-700">Max Possible: 66 Points (22 items &times; 3)</span>
+          </div>
+
+          <!-- General Comments -->
+          <div class="mb-3.5">
+            <div class="font-bold text-[13px] mb-1">GENERAL COMMENTS:</div>
+            <textarea id="eval-comments" rows="4" class="doc-textarea"></textarea>
+          </div>
+
+          <!-- Official 4-Tier General Rating Box -->
+          <div class="mb-3.5">
+            <div class="font-bold text-[13px] mb-1.5">
+              GENERAL RATING OF STUDENT <span class="font-normal italic text-[12px]">(Please circle the most appropriate grade):</span>
+            </div>
+            <div class="grid grid-cols-4 border border-black divide-x divide-black">
+              <button type="button" class="grade-cell-btn" data-grade="Excellent">
+                <span class="grade-pill-ring">Excellent<br /><span class="text-[11.5px]">100%–90%</span></span>
+              </button>
+              <button type="button" class="grade-cell-btn" data-grade="Good">
+                <span class="grade-pill-ring">Good<br /><span class="text-[11.5px]">89%–75%</span></span>
+              </button>
+              <button type="button" class="grade-cell-btn" data-grade="Average">
+                <span class="grade-pill-ring">Average<br /><span class="text-[11.5px]">74%–55%</span></span>
+              </button>
+              <button type="button" class="grade-cell-btn" data-grade="Unsatisfactory">
+                <span class="grade-pill-ring">Unsatisfactory<br /><span class="text-[11.5px]">Below 55%</span></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recommendations for Improvement -->
+          <div class="mb-6">
+            <div class="font-bold text-[13px] mb-1">Recommendations for improvement:</div>
+            <textarea id="eval-recommendations" rows="3" class="doc-textarea"></textarea>
+          </div>
+
+          <!-- Official Signature & Date Footer -->
+          <div class="grid grid-cols-12 gap-6 pt-3 text-[13px] items-end">
+            <div class="col-span-8 flex items-end gap-2">
+              <span class="font-bold shrink-0 pb-1">Supervisor's Signature:</span>
+              <button type="button" id="btn-sign-eval-sup" class="sig-slot-btn" aria-label="Tap to draw Supervisor's Signature">
+                <span class="sig-slot-hint no-print">Tap to sign here</span>
+              </button>
+            </div>
+            <div class="col-span-4 flex items-end gap-2">
+              <span class="font-bold shrink-0 pb-1">Date:</span>
+              <input type="text" id="eval-date" class="doc-line-input flex-1" value="December 31, 2026" />
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         FORM 2: FIELDWORK PRACTICUM TIMESHEET (Landscape US Letter Replica)
+         ======================================================================= -->
+    <section id="section-timesheet-form" class="space-y-2">
+      <div class="no-print max-w-[1120px] mx-auto flex flex-wrap items-center justify-between gap-2 px-1">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Document 2 of 2 · Fieldwork Practicum Timesheet (Landscape)</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-add-ts-row" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+            + Add Timesheet Row
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto pb-2">
+        <article id="paper-timesheet" class="official-paper paper-landscape min-w-[900px]">
+          <!-- Official Centered Header -->
+          <div class="text-center mb-4">
+            <div class="text-[16px] font-bold tracking-wide uppercase leading-tight">THE MICO UNIVERSITY COLLEGE - COMPUTER STUDIES DEPARTMENT</div>
+            <div class="text-[14.5px] font-bold tracking-wide uppercase underline underline-offset-4 mt-1">FIELDWORK PRACTICUM TIMESHEET</div>
+          </div>
+
+          <!-- Official Header Metadata Grid -->
+          <table class="ts-table mb-4">
+            <tbody>
+              <tr>
+                <td class="font-bold bg-[#F3F4F6] w-[26%] text-[11.5px] uppercase align-middle">STUDENT'S NAME &amp; ID#</td>
+                <td class="align-middle">
+                  <input type="text" id="ts-student-info" class="ts-cell-input font-semibold text-[13px]" placeholder="(Enter Student Name & Mico ID#)" />
+                </td>
+              </tr>
+              <tr>
+                <td class="font-bold bg-[#F3F4F6] text-[11.5px] uppercase align-middle">NAME OF PLACEMENT SITE</td>
+                <td class="align-middle">
+                  <input type="text" id="ts-placement-site" class="ts-cell-input font-semibold text-[13px]" value="Minimalistic Me Design Agency" />
+                </td>
+              </tr>
+              <tr>
+                <td class="font-bold bg-[#F3F4F6] text-[11.5px] uppercase align-middle">NAME OF SUPERVISOR &amp; CONTACT INFORMATION</td>
+                <td class="align-middle">
+                  <input type="text" id="ts-supervisor-info" class="ts-cell-input text-[13px]" placeholder="Founder / Creative Director — Minimalistic Me Design Agency | Email & Phone" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Official 7-Column Practicum Hours Table -->
+          <table class="ts-table">
+            <thead>
+              <tr>
+                <th class="w-[10.5%]">DATE</th>
+                <th class="w-[9%]">TIME<br />STARTED</th>
+                <th class="w-[9%]">TIME<br />FINISHED</th>
+                <th class="w-[7.5%]">NUMBER<br />OF HOURS</th>
+                <th class="w-[37%]">SUMMARY OF TASK ACCOMPLISHED</th>
+                <th class="w-[12.5%]">SUPERVISOR'S<br />SIGNATURE</th>
+                <th class="w-[14.5%]">REMARKS</th>
+              </tr>
+            </thead>
+            <tbody id="timesheet-tbody"></tbody>
+            <tfoot>
+              <tr class="bg-[#F3F4F6] font-bold">
+                <td colspan="3" class="text-right text-[12px] uppercase align-middle pr-2">TOTAL PRACTICUM HOURS COMPLETED:</td>
+                <td id="ts-total-hours" class="text-center text-[13.5px] font-bold align-middle">45.0</td>
+                <td colspan="3" class="text-[11.5px] font-normal italic align-middle px-2">
+                  All tasks above were completed for Minimalistic Me Design Agency's production serverless consultation booking &amp; studio management platform.
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <!-- Bottom Verification Signature Strip -->
+          <div class="grid grid-cols-12 gap-6 pt-6 text-[12.5px] items-end">
+            <div class="col-span-5 flex items-end gap-2">
+              <span class="font-bold shrink-0 pb-1">Student Signature:</span>
+              <button type="button" id="btn-sign-ts-student" class="sig-slot-btn" aria-label="Tap to draw Student Signature">
+                <span class="sig-slot-hint no-print">Tap to sign</span>
+              </button>
+            </div>
+            <div class="col-span-5 flex items-end gap-2">
+              <span class="font-bold shrink-0 pb-1">Supervisor's Final Signature:</span>
+              <button type="button" id="btn-sign-ts-sup" class="sig-slot-btn" aria-label="Tap to draw Supervisor's Final Signature">
+                <span class="sig-slot-hint no-print">Tap to sign</span>
+              </button>
+            </div>
+            <div class="col-span-2 flex items-end gap-2">
+              <span class="font-bold shrink-0 pb-1">Date:</span>
+              <input type="text" id="ts-final-date" class="doc-line-input flex-1 text-[12px]" value="December 31, 2026" />
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       SMOOTH TAP-TO-SIGN SIGNATURE SCRATCHPAD MODAL
+       Uses high-DPI canvas + quadratic Bezier curve smoothing for fluid ink
+       ========================================================================= -->
+  <div id="sig-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="sig-modal-title">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="bg-slate-950 text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Smooth Ink Scratchpad</div>
+          <h3 id="sig-modal-title" class="text-base font-extrabold mt-0.5">Supervisor's Signature</h3>
+        </div>
+        <button type="button" id="btn-sig-close" class="text-slate-400 hover:text-white text-2xl leading-none px-1 cursor-pointer" aria-label="Close signature pad">&times;</button>
+      </div>
+
+      <!-- Canvas Workspace -->
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-600">Sign smoothly with your finger, stylus, or mouse inside the box below.</span>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-semibold text-slate-500">Ink:</span>
+            <button type="button" class="sig-ink-btn px-2.5 py-1 rounded-md border border-slate-900 bg-slate-900 text-white text-[11px] font-semibold cursor-pointer" data-ink="#0F172A">Black</button>
+            <button type="button" class="sig-ink-btn px-2.5 py-1 rounded-md border border-slate-300 bg-white text-blue-900 text-[11px] font-semibold cursor-pointer" data-ink="#1E3A8A">Blue Pen</button>
+          </div>
+        </div>
+
+        <div id="sig-canvas-wrapper" class="relative w-full h-56 sm:h-64 rounded-xl border-2 border-dashed border-slate-300 bg-[#FCFBF8] overflow-hidden select-none">
+          <!-- Baseline guide inside scratchpad -->
+          <div class="pointer-events-none absolute left-6 right-6 bottom-12 border-b border-slate-300"></div>
+          <div class="pointer-events-none absolute left-6 bottom-6 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Sign above the line</div>
+          <canvas id="sig-pad-canvas"></canvas>
+        </div>
+
+        <!-- Optional Bulk Apply for Supervisor Signature -->
+        <label id="sig-apply-all-wrap" class="hidden flex items-center gap-2.5 rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 cursor-pointer">
+          <input type="checkbox" id="sig-apply-all-check" class="w-4 h-4 accent-slate-950 rounded" />
+          <span>Also place this Supervisor signature on the Timesheet rows and final Supervisor line</span>
+        </label>
+
+        <!-- Action Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-sig-undo" class="px-3 py-2 rounded-lg border border-slate-300 hover:border-slate-900 text-xs font-semibold text-slate-700 cursor-pointer">Undo</button>
+            <button type="button" id="btn-sig-clear" class="px-3 py-2 rounded-lg border border-slate-300 hover:border-red-600 text-xs font-semibold text-red-700 cursor-pointer">Clear</button>
+            <button type="button" id="btn-sig-remove" class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-red-600 cursor-pointer">Remove Saved</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-sig-cancel" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Cancel</button>
+            <button type="button" id="btn-sig-apply" class="px-5 py-2 rounded-lg bg-slate-950 hover:bg-red-600 text-white text-xs font-bold shadow cursor-pointer transition">Apply Signature</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION LOGIC & VECTOR PDF ENGINE (COMPLETE, SELF-CONTAINED)
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. OFFICIAL MICO EVALUATION FORM CRITERIA (EXACT 22 WORK HABITS)
+         ======================================================================= */
+      const WORK_HABIT_PAIRS = [
+        [
+          { id: 'attendance', label: 'Attendance/Punctuality' },
+          { id: 'takes_suggestions', label: 'Takes suggestions' }
+        ],
+        [
+          { id: 'company_policies', label: 'Follows company policies' },
+          { id: 'keeps_on_task', label: 'Keeps on task' }
+        ],
+        [
+          { id: 'deportment', label: 'Deportment/Dress' },
+          { id: 'gets_along', label: 'Gets along with others' }
+        ],
+        [
+          { id: 'follows_instructions', label: 'Follows instructions' },
+          { id: 'quality_of_work', label: 'Quality of work' }
+        ],
+        [
+          { id: 'communication', label: 'Communication Skill' },
+          { id: 'quantity_of_work', label: 'Quantity of work' }
+        ],
+        [
+          { id: 'interest_in_work', label: 'Interest in work' },
+          { id: 'confidentiality', label: 'Maintains confidentiality' }
+        ],
+        [
+          { id: 'initiative', label: 'Initiative' },
+          { id: 'customer_service', label: 'Customer service' }
+        ],
+        [
+          { id: 'accurate_records', label: 'Keeps accurate records' },
+          { id: 'seek_assistance', label: 'Seek assistance' }
+        ],
+        [
+          { id: 'potential_success', label: 'Potential for success' },
+          { id: 'works_in_team', label: 'Works well in team' }
+        ],
+        [
+          { id: 'desire_to_learn', label: 'Shows desire to learn' },
+          { id: 'respect_others', label: 'Show respect for others' }
+        ],
+        [
+          { id: 'technical_skills', label: 'Good technical skills' },
+          { id: 'problem_solving', label: 'Has problem solving skills' }
+        ]
+      ];
+
+      /* =======================================================================
+         2. DEFAULT REALISTIC SUPERVISED INTERNSHIP CONTENT (MINIMALISTIC ME)
+         ======================================================================= */
+      const DEFAULT_EVAL_TEXT = {
+        duties:
+          'Designed, built, and deployed an online client consultation booking website and private management dashboard for Minimalistic Me Design Agency. Responsibilities included translating the agency\'s visual identity into a mobile-friendly experience, capturing structured project briefs ahead of client meetings, automating Google Calendar scheduling and Google Meet links, setting up email verification and automated appointment reminders, and reviewing each milestone with the Founder.',
+        comments:
+          'The student was dependable, receptive to feedback, and easy to collaborate with throughout the placement. Although website development falls outside our team\'s usual graphic design specialty, the intern explained options clearly without unnecessary technical jargon, followed our brand direction closely, and made prompt adjustments after each review. The finished booking system is practical, well-organized, and directly improves how we prepare for client consultations.',
+        recommendations:
+          'Continue preparing brief, plain-language handover notes when delivering technical work to creative or non-technical teams, and allow a little extra buffer time for final cross-device testing before live sign-off.'
+      };
+
+      const HARDCODED_STUDENT_ID = '20191424';
+
+      // Realistic 45.0-hour Practicum Breakdown written in clear professional language
+      const DEFAULT_TIMESHEET_ROWS = [
+        {
+          date: '2026-11-18',
+          start: '9:00 AM',
+          end: '1:00 PM',
+          hours: 4,
+          task: 'Held initial discovery meeting with the Agency Founder to review consultation workflow needs, collect brand identity guidelines (typography, color palette, and logos), and outline the overall booking website plan.',
+          signature: '',
+          signatureImg: '',
+          remarks: ''
+        },
+        {
+          date: '2026-11-21',
+          start: '9:00 AM',
+          end: '2:00 PM',
+          hours: 5,
+          task: 'Planned the site layout and mobile-first interface; configured web hosting and social link previews (WhatsApp, Instagram, Facebook, and X) to ensure clean brand presentation across platforms.',
+          signature: '',
+          signatureImg: '',
+          remarks: ''
+        },
+        {
+          date: '2026-11-25',
+          start: '9:00 AM',
+          end: '3:00 PM',
+          hours: 6,
+          task: 'Built the service selection menu and interactive creative brief section of the booking website, including visual direction sliders, tailored service questions, and the project budget selector.',
+          signature: '',
+          signatureImg: '',
+          remarks: ''
+        },
+        {
+          date: '2026-11-28',
+          start: '9:00 AM',
+          end: '2:00 PM',
+          hours: 5,
+          task: 'Developed the full-month availability calendar, daily 45-minute appointment slot picker, and dual-timezone display anchored to Jamaica Time (EST) with automatic local time conversion for overseas clients.',
+          signature: '',
+          signatureImg: '',
+          remarks: ''
+        },
+        {
+          date: '2026-12-03',
+          start: '9:00 AM',
+          end: '2:00 PM',
+          hours: 5,
+          task: 'Implemented the pre-booking summary review screen, 6-digit client email verification step, final confirmation pass with calendar invite downloads, and refined custom brand transitions after Founder review.',
+          signature: '',
+          signatureImg: '',
+          remarks: ''
+        },
+        {
+          date: '2026-12-09',
+          start: '9:00 AM',
+          end: '1:00 PM',
+          hours: 4,
+          task: 'Added key first-meeting preparation fields requested during supervisor review (target audience, brand links, design approval, and project readiness), enforced mandatory brief standards, and strengthened form input security.',
+          signature: '',
+          signatureImg: '',
+          remarks: ''
+        },
+        {
+          date: '2026-12-16',
+          start: '9:00 AM',
+          end: '3:00 PM',
+          hours: 6,
+          task: 'Built the automated Google Workspace backend with one-click branded studio sheet setup, encrypted verification checks, double-booking prevention locks, automatic Google Calendar & Google Meet creation, and branded notification emails.',
+          signature: '',
+          signatureImg: '',
+          remarks: ''
+        },
+        {
+          date: '2026-12-23',
+          start: '9:00 AM',
+          end: '3:00 PM',
+          hours: 6,
+          task: 'Built the private Studio Control Dashboard featuring passwordless owner PIN sign-in, shared multi-tab sessions, a client brief call sheet with PDF/CSV exports, booking cancellation tools, and monthly/yearly analytics charts.',
+          signature: '',
+          signatureImg: '',
+          remarks: ''
+        },
+        {
+          date: '2026-12-30',
+          start: '10:00 AM',
+          end: '2:00 PM',
+          hours: 4,
+          task: 'Added customizable service and brief-question management controls, completed end-to-end live testing across booking and dashboard workflows, and delivered the final walkthrough and handover to the Agency Founder.',
+          signature: '',
+          signatureImg: '',
+          remarks: ''
+        }
+      ];
+
+      const STORAGE_KEY = 'mico_fieldwork_mme_draft_v3';
+
+      /* =======================================================================
+         3. APPLICATION STATE
+         ======================================================================= */
+      function buildDefaultRatings() {
+        const map = {};
+        WORK_HABIT_PAIRS.flat().forEach((item) => {
+          map[item.id] = 3;
+        });
+        // Realistic, authentic 64/66 (97% — Excellent) supervisor evaluation
+        map.seek_assistance = 2;
+        map.accurate_records = 3;
+        map.attendance = 3;
+        map.communication = 2;
+        return map;
+      }
+
+      const state = {
+        supervisorMode: 'draft', // 'draft' | 'blank'
+        activeView: 'both',      // 'both' | 'eval' | 'timesheet'
+        studentName: '',
+        studentId: HARDCODED_STUDENT_ID,
+        placementSite: 'Minimalistic Me Design Agency',
+        position: 'Web Development Intern',
+        duties: DEFAULT_EVAL_TEXT.duties,
+        supervisorName: '',
+        supervisorEmail: '',
+        supervisorPhone: '',
+        evalDate: 'December 31, 2026',
+        tsFinalDate: 'December 31, 2026',
+        ratings: buildDefaultRatings(),
+        selectedGrade: 'Excellent',
+        comments: DEFAULT_EVAL_TEXT.comments,
+        recommendations: DEFAULT_EVAL_TEXT.recommendations,
+        signatures: {
+          evalSupervisor: '',
+          tsStudent: '',
+          tsSupervisorFinal: ''
+        },
+        timesheetRows: JSON.parse(JSON.stringify(DEFAULT_TIMESHEET_ROWS))
+      };
+
+      /* =======================================================================
+         4. UTILITIES (TOAST, PERSISTENCE, HOUR PARSING)
+         ======================================================================= */
+      let toastTimer = null;
+      function showToast(msg, title = 'Notice') {
+        const elToast = document.getElementById('app-toast');
+        document.getElementById('toast-title').textContent = title;
+        document.getElementById('toast-msg').textContent = msg;
+        elToast.classList.add('is-open');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => elToast.classList.remove('is-open'), 4500);
+      }
+
+      function saveDraftToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_e) {}
+      }
+
+      function loadDraftFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            Object.assign(state, parsed);
+            state.studentId = HARDCODED_STUDENT_ID;
+            if (!state.signatures || typeof state.signatures !== 'object') {
+              state.signatures = { evalSupervisor: '', tsStudent: '', tsSupervisorFinal: '' };
+            }
+            if (!Array.isArray(state.timesheetRows) || state.timesheetRows.length === 0) {
+              state.timesheetRows = JSON.parse(JSON.stringify(DEFAULT_TIMESHEET_ROWS));
+            }
+          }
+        } catch (_e) {}
+      }
+
+      /* =======================================================================
+         4B. SMOOTH QUADRATIC-BEZIER SIGNATURE SCRATCHPAD ENGINE
+         ======================================================================= */
+      const sigPad = {
+        targetKey: null,     // 'evalSupervisor' | 'tsStudent' | 'tsSupervisorFinal' | 'tsRow:N'
+        inkColor: '#0F172A',
+        strokes: [],         // Array of { color, points: [{ x, y, t }] }
+        activeStroke: null,
+        isDrawing: false,
+        canvas: null,
+        ctx: null,
+        dpr: 2
+      };
+
+      function resizeSigCanvas() {
+        const wrap = document.getElementById('sig-canvas-wrapper');
+        const canvas = document.getElementById('sig-pad-canvas');
+        if (!wrap || !canvas) return;
+        const rect = wrap.getBoundingClientRect();
+        const dpr = Math.max(window.devicePixelRatio || 1, 2);
+        sigPad.dpr = dpr;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        sigPad.canvas = canvas;
+        sigPad.ctx = ctx;
+        redrawSigCanvas();
+      }
+
+      function drawSmoothStroke(ctx, stroke) {
+        const pts = stroke.points;
+        if (!pts || pts.length === 0) return;
+
+        ctx.strokeStyle = stroke.color;
+        ctx.fillStyle = stroke.color;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (pts.length === 1) {
+          ctx.beginPath();
+          ctx.arc(pts[0].x, pts[0].y, 1.4, 0, Math.PI * 2);
+          ctx.fill();
+          return;
+        }
+
+        // Smooth quadratic Bezier midpoint curve with subtle velocity-based ink taper
+        let prevMid = { x: pts[0].x, y: pts[0].y };
+        let smoothWidth = 2.5;
+
+        for (let i = 1; i < pts.length; i++) {
+          const p0 = pts[i - 1];
+          const p1 = pts[i];
+          const mid = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 };
+
+          const dx = p1.x - p0.x;
+          const dy = p1.y - p0.y;
+          const dt = Math.max(1, p1.t - p0.t);
+          const velocity = Math.sqrt(dx * dx + dy * dy) / dt;
+          const targetWidth = Math.max(1.5, Math.min(3.1, 2.95 - velocity * 0.72));
+          smoothWidth = smoothWidth * 0.72 + targetWidth * 0.28;
+
+          ctx.beginPath();
+          ctx.lineWidth = smoothWidth;
+          ctx.moveTo(prevMid.x, prevMid.y);
+          ctx.quadraticCurveTo(p0.x, p0.y, mid.x, mid.y);
+          ctx.stroke();
+
+          prevMid = mid;
+        }
+
+        // Connect final midpoint to last point cleanly
+        const last = pts[pts.length - 1];
+        ctx.beginPath();
+        ctx.lineWidth = smoothWidth;
+        ctx.moveTo(prevMid.x, prevMid.y);
+        ctx.lineTo(last.x, last.y);
+        ctx.stroke();
+      }
+
+      function redrawSigCanvas() {
+        const ctx = sigPad.ctx;
+        const canvas = sigPad.canvas;
+        if (!ctx || !canvas) return;
+        ctx.clearRect(0, 0, canvas.width / sigPad.dpr, canvas.height / sigPad.dpr);
+        sigPad.strokes.forEach((st) => drawSmoothStroke(ctx, st));
+      }
+
+      function exportTrimmedSignaturePng() {
+        if (sigPad.strokes.length === 0 || !sigPad.canvas) return '';
+        const src = sigPad.canvas;
+        const w = src.width;
+        const h = src.height;
+        const ctx = src.getContext('2d');
+        const imgData = ctx.getImageData(0, 0, w, h).data;
+
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+        let hasInk = false;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            if (imgData[(y * w + x) * 4 + 3] > 10) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              hasInk = true;
+            }
+          }
+        }
+        if (!hasInk) return '';
+
+        const pad = Math.round(10 * sigPad.dpr);
+        const sx = Math.max(0, minX - pad);
+        const sy = Math.max(0, minY - pad);
+        const sw = Math.min(w - sx, (maxX - minX) + pad * 2);
+        const sh = Math.min(h - sy, (maxY - minY) + pad * 2);
+
+        const out = document.createElement('canvas');
+        out.width = Math.max(1, sw);
+        out.height = Math.max(1, sh);
+        out.getContext('2d').drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
+        return out.toDataURL('image/png');
+      }
+
+      function openSignatureModal(targetKey, titleText, allowBulkSupervisor = false) {
+        sigPad.targetKey = targetKey;
+        sigPad.strokes = [];
+        sigPad.activeStroke = null;
+        sigPad.isDrawing = false;
+
+        document.getElementById('sig-modal-title').textContent = titleText;
+        const bulkWrap = document.getElementById('sig-apply-all-wrap');
+        const bulkChk = document.getElementById('sig-apply-all-check');
+        if (allowBulkSupervisor) {
+          bulkWrap.classList.remove('hidden');
+          bulkChk.checked = false;
+        } else {
+          bulkWrap.classList.add('hidden');
+          bulkChk.checked = false;
+        }
+
+        document.getElementById('sig-modal').classList.remove('hidden');
+        requestAnimationFrame(() => resizeSigCanvas());
+      }
+
+      function closeSignatureModal() {
+        document.getElementById('sig-modal').classList.add('hidden');
+        sigPad.isDrawing = false;
+        sigPad.activeStroke = null;
+      }
+
+      function renderSignatureSlotButton(btnId, dataUrl, placeholderText) {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        while (btn.firstChild) btn.removeChild(btn.firstChild);
+        if (dataUrl) {
+          const img = document.createElement('img');
+          img.src = dataUrl;
+          img.alt = placeholderText;
+          img.className = 'sig-slot-img';
+          btn.appendChild(img);
+        } else {
+          const span = document.createElement('span');
+          span.className = 'sig-slot-hint no-print';
+          span.textContent = placeholderText;
+          btn.appendChild(span);
+        }
+      }
+
+      function renderAllSignaturePreviews() {
+        renderSignatureSlotButton('btn-sign-eval-sup', state.signatures.evalSupervisor, 'Tap to sign here');
+        renderSignatureSlotButton('btn-sign-ts-student', state.signatures.tsStudent, 'Tap to sign');
+        renderSignatureSlotButton('btn-sign-ts-sup', state.signatures.tsSupervisorFinal, 'Tap to sign');
+      }
+
+      function bindSignaturePadEvents() {
+        const canvas = document.getElementById('sig-pad-canvas');
+        if (!canvas) return;
+
+        const getLocalPoint = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          return {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+            t: performance.now()
+          };
+        };
+
+        canvas.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          canvas.setPointerCapture(e.pointerId);
+          sigPad.isDrawing = true;
+          const pt = getLocalPoint(e);
+          sigPad.activeStroke = { color: sigPad.inkColor, points: [pt] };
+          sigPad.strokes.push(sigPad.activeStroke);
+          redrawSigCanvas();
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!sigPad.isDrawing || !sigPad.activeStroke) return;
+          e.preventDefault();
+          const events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
+          const pts = sigPad.activeStroke.points;
+          for (let i = 0; i < events.length; i++) {
+            const pt = getLocalPoint(events[i]);
+            const prev = pts[pts.length - 1];
+            const dist = Math.hypot(pt.x - prev.x, pt.y - prev.y);
+            // Filter sub-pixel jitter so curves stay crisp and natural
+            if (dist >= 1.6) {
+              pts.push(pt);
+            }
+          }
+          redrawSigCanvas();
+        });
+
+        const endStroke = (e) => {
+          if (!sigPad.isDrawing) return;
+          sigPad.isDrawing = false;
+          sigPad.activeStroke = null;
+          try { canvas.releasePointerCapture(e.pointerId); } catch (_err) {}
+        };
+        canvas.addEventListener('pointerup', endStroke);
+        canvas.addEventListener('pointercancel', endStroke);
+
+        // Ink Color Selector
+        document.querySelectorAll('.sig-ink-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sigPad.inkColor = btn.dataset.ink;
+            document.querySelectorAll('.sig-ink-btn').forEach((b) => {
+              const active = b === btn;
+              b.className = active
+                ? 'sig-ink-btn px-2.5 py-1 rounded-md border border-slate-900 bg-slate-900 text-white text-[11px] font-semibold cursor-pointer'
+                : 'sig-ink-btn px-2.5 py-1 rounded-md border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold cursor-pointer';
+            });
+          });
+        });
+
+        document.getElementById('btn-sig-undo').addEventListener('click', () => {
+          sigPad.strokes.pop();
+          redrawSigCanvas();
+        });
+
+        document.getElementById('btn-sig-clear').addEventListener('click', () => {
+          sigPad.strokes = [];
+          redrawSigCanvas();
+        });
+
+        document.getElementById('btn-sig-remove').addEventListener('click', () => {
+          const key = sigPad.targetKey;
+          if (!key) return;
+          if (key.startsWith('tsRow:')) {
+            const idx = parseInt(key.split(':')[1], 10);
+            if (state.timesheetRows[idx]) state.timesheetRows[idx].signatureImg = '';
+            renderTimesheetRows();
+          } else {
+            state.signatures[key] = '';
+            renderAllSignaturePreviews();
+          }
+          saveDraftToStorage();
+          closeSignatureModal();
+          showToast('Signature cleared from this line.', 'REMOVED');
+        });
+
+        document.getElementById('btn-sig-close').addEventListener('click', closeSignatureModal);
+        document.getElementById('btn-sig-cancel').addEventListener('click', closeSignatureModal);
+        document.getElementById('sig-modal').addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) closeSignatureModal();
+        });
+
+        document.getElementById('btn-sig-apply').addEventListener('click', () => {
+          const dataUrl = exportTrimmedSignaturePng();
+          if (!dataUrl) {
+            showToast('Please draw your signature inside the box first.', 'EMPTY SIGNATURE');
+            return;
+          }
+          const key = sigPad.targetKey;
+          const applyAllSup = document.getElementById('sig-apply-all-check').checked;
+
+          if (key && key.startsWith('tsRow:')) {
+            const idx = parseInt(key.split(':')[1], 10);
+            if (state.timesheetRows[idx]) state.timesheetRows[idx].signatureImg = dataUrl;
+            renderTimesheetRows();
+          } else if (key) {
+            state.signatures[key] = dataUrl;
+            if (applyAllSup && (key === 'evalSupervisor' || key === 'tsSupervisorFinal')) {
+              state.signatures.evalSupervisor = dataUrl;
+              state.signatures.tsSupervisorFinal = dataUrl;
+              state.timesheetRows.forEach((r) => { r.signatureImg = dataUrl; });
+              renderTimesheetRows();
+            }
+            renderAllSignaturePreviews();
+          }
+
+          saveDraftToStorage();
+          closeSignatureModal();
+          showToast('Smooth signature applied and ready for PDF export.', 'SIGNED');
+        });
+
+        window.addEventListener('resize', () => {
+          if (!document.getElementById('sig-modal').classList.contains('hidden')) {
+            resizeSigCanvas();
+          }
+        });
+      }
+
+      function parseTimeToMinutes(timeStr) {
+        const m = String(timeStr || '').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
+        if (!m) return null;
+        let hr = parseInt(m[1], 10);
+        const min = parseInt(m[2] || '0', 10);
+        const ampm = (m[3] || '').toLowerCase();
+        if (hr < 0 || hr > 23 || min < 0 || min > 59) return null;
+        if (ampm === 'pm' && hr < 12) hr += 12;
+        if (ampm === 'am' && hr === 12) hr = 0;
+        return hr * 60 + min;
+      }
+
+      function calculateEvalTotals() {
+        let total = 0;
+        let ratedCount = 0;
+        WORK_HABIT_PAIRS.flat().forEach((item) => {
+          const v = state.ratings[item.id];
+          if (v === 1 || v === 2 || v === 3) {
+            total += v;
+            ratedCount++;
+          }
+        });
+        const pct = ratedCount > 0 ? Math.round((total / 66) * 100) : null;
+        return { total, ratedCount, pct };
+      }
+
+      function computeGradeFromPct(pct) {
+        if (pct === null) return '';
+        if (pct >= 90) return 'Excellent';
+        if (pct >= 75) return 'Good';
+        if (pct >= 55) return 'Average';
+        return 'Unsatisfactory';
+      }
+
+      function calculateTotalHours() {
+        return state.timesheetRows.reduce((sum, r) => {
+          const n = parseFloat(r.hours);
+          return sum + (isNaN(n) ? 0 : n);
+        }, 0);
+      }
+
+      function buildStudentIdString() {
+        const n = (state.studentName || '').trim();
+        const id = (state.studentId || '').trim();
+        if (n && id) return `${n} — ID# ${id}`;
+        if (n) return n;
+        if (id) return `ID# ${id}`;
+        return '';
+      }
+
+      function buildSupervisorContactString() {
+        const parts = [];
+        if ((state.supervisorName || '').trim()) parts.push(state.supervisorName.trim());
+        else parts.push('Founder / Creative Director (Minimalistic Me Design Agency)');
+        if ((state.supervisorEmail || '').trim()) parts.push(state.supervisorEmail.trim());
+        if ((state.supervisorPhone || '').trim()) parts.push(state.supervisorPhone.trim());
+        return parts.join('  |  ');
+      }
+
+      /* =======================================================================
+         5. RENDER EVALUATION FORM & TIMESHEET TABLE
+         ======================================================================= */
+      function syncAllSharedFieldsToDom() {
+        document.getElementById('shared-student-name').value = state.studentName;
+        document.getElementById('shared-student-id').value = state.studentId;
+        document.getElementById('shared-date').value = state.evalDate;
+        document.getElementById('shared-sup-name').value = state.supervisorName;
+        document.getElementById('shared-sup-email').value = state.supervisorEmail;
+        document.getElementById('shared-sup-phone').value = state.supervisorPhone;
+
+        document.getElementById('eval-student-name').value = state.studentName;
+        document.getElementById('eval-placement-site').value = state.placementSite;
+        document.getElementById('eval-position').value = state.position;
+        document.getElementById('eval-duties').value = state.duties;
+        document.getElementById('eval-sup-name').value = state.supervisorName;
+        document.getElementById('eval-sup-email').value = state.supervisorEmail;
+        document.getElementById('eval-sup-phone').value = state.supervisorPhone;
+        document.getElementById('eval-comments').value = state.comments;
+        document.getElementById('eval-recommendations').value = state.recommendations;
+        document.getElementById('eval-date').value = state.evalDate;
+
+        document.getElementById('ts-student-info').value = buildStudentIdString();
+        document.getElementById('ts-placement-site').value = state.placementSite;
+        document.getElementById('ts-supervisor-info').value = buildSupervisorContactString();
+        const tsDateEl = document.getElementById('ts-final-date');
+        if (tsDateEl) tsDateEl.value = state.tsFinalDate || state.evalDate;
+        renderAllSignaturePreviews();
+      }
+
+      function renderWorkHabitsGrid() {
+        const tbody = document.getElementById('eval-habits-tbody');
+        while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+
+        WORK_HABIT_PAIRS.forEach(([leftItem, rightItem]) => {
+          const tr = document.createElement('tr');
+          tr.className = 'border-b border-black';
+
+          [leftItem, rightItem].forEach((item, colIdx) => {
+            const tdLabel = document.createElement('td');
+            tdLabel.className = `py-1 px-2 ${colIdx === 0 ? 'border-l border-black' : ''}`;
+            tdLabel.textContent = item.label;
+
+            const tdRate = document.createElement('td');
+            tdRate.className = 'py-0.5 px-1 text-center border-r border-black whitespace-nowrap';
+
+            [3, 2, 1].forEach((num) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = `rating-circle-btn ${state.ratings[item.id] === num ? 'is-circled' : ''}`;
+              btn.textContent = String(num);
+              btn.setAttribute('aria-label', `${item.label} rating ${num}`);
+              btn.addEventListener('click', () => {
+                // Clicking an already-circled rating un-circles it cleanly
+                state.ratings[item.id] = state.ratings[item.id] === num ? null : num;
+                const { pct } = calculateEvalTotals();
+                state.selectedGrade = computeGradeFromPct(pct);
+                renderWorkHabitsGrid();
+                updateEvaluationSummaryUi();
+                saveDraftToStorage();
+              });
+              tdRate.appendChild(btn);
+            });
+
+            tr.appendChild(tdLabel);
+            tr.appendChild(tdRate);
+          });
+
+          tbody.appendChild(tr);
+        });
+
+        updateEvaluationSummaryUi();
+      }
+
+      function updateEvaluationSummaryUi() {
+        const { total, ratedCount, pct } = calculateEvalTotals();
+        const totalEl = document.getElementById('eval-total-points');
+        const badgeEl = document.getElementById('sync-score-badge');
+
+        if (ratedCount === 0) {
+          totalEl.textContent = '______ / 66';
+          badgeEl.textContent = 'Blank (For Founder)';
+        } else {
+          const text = `${total} / 66 (${pct}%)`;
+          totalEl.textContent = text;
+          badgeEl.textContent = text;
+        }
+
+        document.querySelectorAll('.grade-cell-btn').forEach((btn) => {
+          btn.classList.toggle('is-circled', btn.dataset.grade === state.selectedGrade);
+        });
+      }
+
+      function renderTimesheetRows() {
+        const tbody = document.getElementById('timesheet-tbody');
+        while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+
+        state.timesheetRows.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+
+          // 1. Date
+          const tdDate = document.createElement('td');
+          const inpDate = document.createElement('input');
+          inpDate.type = 'text';
+          inpDate.className = 'ts-cell-input text-center';
+          inpDate.value = row.date || '';
+          inpDate.placeholder = 'YYYY-MM-DD';
+          inpDate.addEventListener('input', () => {
+            row.date = inpDate.value;
+            saveDraftToStorage();
+          });
+          tdDate.appendChild(inpDate);
+
+          // 2. Time Started
+          const tdStart = document.createElement('td');
+          const inpStart = document.createElement('input');
+          inpStart.type = 'text';
+          inpStart.className = 'ts-cell-input text-center';
+          inpStart.value = row.start || '';
+          inpStart.placeholder = '9:00 AM';
+          tdStart.appendChild(inpStart);
+
+          // 3. Time Finished
+          const tdEnd = document.createElement('td');
+          const inpEnd = document.createElement('input');
+          inpEnd.type = 'text';
+          inpEnd.className = 'ts-cell-input text-center';
+          inpEnd.value = row.end || '';
+          inpEnd.placeholder = '4:00 PM';
+          tdEnd.appendChild(inpEnd);
+
+          // 4. Number of Hours
+          const tdHours = document.createElement('td');
+          const inpHours = document.createElement('input');
+          inpHours.type = 'number';
+          inpHours.step = '0.5';
+          inpHours.min = '0';
+          inpHours.max = '24';
+          inpHours.className = 'ts-cell-input text-center font-bold';
+          inpHours.value = row.hours !== '' && row.hours !== undefined ? String(row.hours) : '';
+          inpHours.addEventListener('input', () => {
+            row.hours = inpHours.value;
+            updateTotalHoursUi();
+            saveDraftToStorage();
+          });
+          tdHours.appendChild(inpHours);
+
+          // Auto-calculate hours when start/end times are valid
+          const recalcRowHours = () => {
+            row.start = inpStart.value;
+            row.end = inpEnd.value;
+            const sMin = parseTimeToMinutes(row.start);
+            const eMin = parseTimeToMinutes(row.end);
+            if (sMin !== null && eMin !== null && eMin > sMin) {
+              const diffHrs = Math.round(((eMin - sMin) / 60) * 2) / 2;
+              row.hours = diffHrs;
+              inpHours.value = String(diffHrs);
+              updateTotalHoursUi();
+            }
+            saveDraftToStorage();
+          };
+          inpStart.addEventListener('blur', recalcRowHours);
+          inpEnd.addEventListener('blur', recalcRowHours);
+
+          // 5. Summary of Task Accomplished
+          const tdTask = document.createElement('td');
+          const taTask = document.createElement('textarea');
+          taTask.rows = 2;
+          taTask.className = 'ts-cell-input resize-y leading-snug';
+          taTask.value = row.task || '';
+          taTask.placeholder = 'Summarize work completed during this session...';
+          taTask.addEventListener('input', () => {
+            row.task = taTask.value;
+            saveDraftToStorage();
+          });
+          tdTask.appendChild(taTask);
+
+          // 6. Supervisor's Signature (Tap-to-Sign Smooth Pad)
+          const tdSig = document.createElement('td');
+          tdSig.className = 'align-middle';
+          const sigBtn = document.createElement('button');
+          sigBtn.type = 'button';
+          sigBtn.className = 'ts-row-sig-btn';
+          sigBtn.setAttribute('aria-label', `Tap to sign row ${idx + 1}`);
+          if (row.signatureImg) {
+            const img = document.createElement('img');
+            img.src = row.signatureImg;
+            img.alt = 'Supervisor signature';
+            img.className = 'ts-row-sig-img';
+            sigBtn.appendChild(img);
+          } else {
+            const hint = document.createElement('span');
+            hint.className = 'sig-slot-hint no-print text-[9.5px]';
+            hint.textContent = 'Tap to sign';
+            sigBtn.appendChild(hint);
+          }
+          sigBtn.addEventListener('click', () => {
+            openSignatureModal(`tsRow:${idx}`, `Timesheet Row ${idx + 1} — Supervisor Signature`, false);
+          });
+          tdSig.appendChild(sigBtn);
+
+          // 7. Remarks (Editable + Subtle Remove Row Action on Screen Only)
+          const tdRem = document.createElement('td');
+          tdRem.className = 'relative group';
+          const taRem = document.createElement('textarea');
+          taRem.rows = 2;
+          taRem.className = 'ts-cell-input resize-y leading-snug';
+          taRem.value = row.remarks || '';
+          taRem.placeholder = '';
+          taRem.addEventListener('input', () => {
+            row.remarks = taRem.value;
+            saveDraftToStorage();
+          });
+          tdRem.appendChild(taRem);
+
+          if (state.timesheetRows.length > 1) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'no-print absolute top-1 right-1 opacity-0 group-hover:opacity-100 focus:opacity-100 bg-red-600 text-white text-[10px] font-bold w-4 h-4 rounded flex items-center justify-center cursor-pointer transition';
+            delBtn.textContent = '×';
+            delBtn.title = 'Remove this row';
+            delBtn.addEventListener('click', () => {
+              state.timesheetRows.splice(idx, 1);
+              renderTimesheetRows();
+              saveDraftToStorage();
+            });
+            tdRem.appendChild(delBtn);
+          }
+
+          tr.appendChild(tdDate);
+          tr.appendChild(tdStart);
+          tr.appendChild(tdEnd);
+          tr.appendChild(tdHours);
+          tr.appendChild(tdTask);
+          tr.appendChild(tdSig);
+          tr.appendChild(tdRem);
+          tbody.appendChild(tr);
+        });
+
+        updateTotalHoursUi();
+      }
+
+      function updateTotalHoursUi() {
+        const total = calculateTotalHours();
+        const formatted = Number.isInteger(total) ? `${total}.0` : total.toFixed(1);
+        document.getElementById('ts-total-hours').textContent = formatted;
+        document.getElementById('sync-hours-badge').textContent = `${formatted} hrs`;
+      }
+
+      /* =======================================================================
+         6. DIRECT VECTOR PDF GENERATORS (CANVAS-PREVIEW SAFE DOWNLOADS)
+         Uses jsPDF vector drawing + Blob <a download> so downloads never fail
+         inside sandboxed iframes and produce razor-sharp selectable PDF text.
+         ======================================================================= */
+      function triggerCanvasSafeBlobDownload(pdfDoc, filename) {
+        try {
+          const blob = pdfDoc.output('blob');
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          return true;
+        } catch (err) {
+          // Secondary fallback to jsPDF built-in save
+          try {
+            pdfDoc.save(filename);
+            return true;
+          } catch (_e2) {
+            throw err;
+          }
+        }
+      }
+
+      /**
+       * Generates Official Form 1: Supervisor Evaluation Form (US Letter Portrait)
+       * Exact 1-page faithful replica of Supervisor Evaluation Form Fieldwork 3B.pdf
+       */
+      function downloadEvaluationPdf() {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('PDF library is still loading. Please wait a second and try again.', 'PDF ENGINE');
+          return;
+        }
+
+        try {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+          const pageW = doc.internal.pageSize.getWidth(); // 215.9mm
+          const margin = 14;
+          const contentW = pageW - margin * 2; // 187.9mm
+          let y = 14;
+
+          doc.setTextColor(0, 0, 0);
+          doc.setDrawColor(0, 0, 0);
+
+          // 1. Official Centered Header
+          doc.setFont('times', 'bold');
+          doc.setFontSize(13);
+          doc.text('THE MICO UNIVERSITY COLLEGE', pageW / 2, y, { align: 'center' });
+          y += 5.2;
+          doc.setFontSize(11);
+          doc.text('COMPUTER STUDIES DEPARTMENT', pageW / 2, y, { align: 'center' });
+          y += 5.2;
+          doc.text('FIELDWORK EVALUATION FORM', pageW / 2, y, { align: 'center' });
+          const titleW = doc.getTextWidth('FIELDWORK EVALUATION FORM');
+          doc.setLineWidth(0.35);
+          doc.line((pageW - titleW) / 2, y + 1, (pageW + titleW) / 2, y + 1);
+          y += 7;
+
+          // Helper for Label + Underlined Field
+          const drawLineField = (label, value, xStart, widthTotal, yPos, subLabel = '') => {
+            doc.setFont('times', 'bold');
+            doc.setFontSize(9.5);
+            doc.text(label, xStart, yPos);
+            let offset = doc.getTextWidth(label) + 1.5;
+            if (subLabel) {
+              doc.setFont('times', 'italic');
+              doc.setFontSize(8.5);
+              doc.text(subLabel, xStart + offset, yPos);
+              offset += doc.getTextWidth(subLabel) + 1.5;
+            }
+            const lineStart = xStart + offset;
+            const lineEnd = xStart + widthTotal;
+            doc.setLineWidth(0.25);
+            doc.line(lineStart, yPos + 0.8, lineEnd, yPos + 0.8);
+            if (value) {
+              doc.setFont('times', 'normal');
+              doc.setFontSize(9.5);
+              doc.text(String(value).trim(), lineStart + 1.5, yPos);
+            }
+          };
+
+          // 2. Metadata Section
+          drawLineField('Student name:', state.studentName, margin, contentW, y);
+          y += 5.8;
+          drawLineField('Placement site:', state.placementSite, margin, contentW, y);
+          y += 5.8;
+          drawLineField('Position assigned to Student Apprentice:', state.position, margin, contentW, y);
+          y += 5.8;
+
+          // Summary of duties involved
+          doc.setFont('times', 'bold');
+          doc.setFontSize(9.5);
+          doc.text('Summary of duties involved:', margin, y);
+          y += 4.2;
+          doc.setFont('times', 'normal');
+          doc.setFontSize(8.8);
+          const dutiesLines = doc.splitTextToSize(state.duties || '', contentW - 2).slice(0, 4);
+          dutiesLines.forEach((ln) => {
+            doc.text(ln, margin + 1, y);
+            doc.setLineWidth(0.15);
+            doc.setDrawColor(160, 160, 160);
+            doc.line(margin, y + 1, margin + contentW, y + 1);
+            y += 4.1;
+          });
+          doc.setDrawColor(0, 0, 0);
+          y += 2;
+
+          // Supervisor Info
+          drawLineField("Supervisor's Name:", state.supervisorName, margin, contentW, y, '(please print)');
+          y += 5.8;
+          drawLineField('Email:', state.supervisorEmail, margin, contentW * 0.56, y);
+          drawLineField('Phone Number:', state.supervisorPhone, margin + contentW * 0.59, contentW * 0.41, y);
+          y += 6.2;
+
+          // 3. Official Rating Key Box
+          doc.setFillColor(248, 248, 248);
+          doc.setLineWidth(0.25);
+          doc.rect(margin, y - 3, contentW, 17.5, 'FD');
+          doc.setFont('times', 'bold');
+          doc.setFontSize(8.5);
+          doc.text('RATING:', margin + 2, y + 0.8);
+          doc.setFont('times', 'normal');
+          doc.setFontSize(8.2);
+          doc.text('3 = Able to perform entry-level Computer Science skills. Limited additional training may be required.', margin + 2, y + 4.8);
+          doc.text('2 = Additional training is required to develop entry-level Computer Science skills required for the industry.', margin + 2, y + 8.8);
+          doc.text('1 = Is familiar with process, but is unable to perform job with entry-level skill.', margin + 2, y + 12.8);
+          y += 19.5;
+
+          // 4. Official 22-Item Work Habits Table
+          doc.setFont('times', 'bold');
+          doc.setFontSize(9.5);
+          doc.text('Work Habits', margin, y);
+          doc.line(margin, y + 0.8, margin + doc.getTextWidth('Work Habits'), y + 0.8);
+          y += 2.5;
+
+          const rowH = 5.6;
+          const halfW = contentW / 2;
+          const labelW = halfW - 24;
+          const rateW = 24;
+
+          // Header strip
+          doc.setFillColor(242, 242, 242);
+          doc.setLineWidth(0.25);
+          doc.rect(margin, y, contentW, 5.2, 'FD');
+          doc.setFont('times', 'bold');
+          doc.setFontSize(8.2);
+          doc.text('Criteria', margin + 2, y + 3.6);
+          doc.text('Rating', margin + labelW + rateW / 2, y + 3.6, { align: 'center' });
+          doc.text('Criteria', margin + halfW + 2, y + 3.6);
+          doc.text('Rating', margin + halfW + labelW + rateW / 2, y + 3.6, { align: 'center' });
+          doc.line(margin + halfW, y, margin + halfW, y + 5.2);
+          y += 5.2;
+
+          WORK_HABIT_PAIRS.forEach(([leftItem, rightItem]) => {
+            doc.setLineWidth(0.2);
+            doc.rect(margin, y, contentW, rowH);
+            doc.line(margin + halfW, y, margin + halfW, y + rowH);
+
+            [leftItem, rightItem].forEach((item, side) => {
+              const xBase = margin + side * halfW;
+              doc.setFont('times', 'normal');
+              doc.setFontSize(8.8);
+              doc.text(item.label, xBase + 2, y + 3.9);
+
+              // Draw 3  2  1 with optional circle
+              const nums = [3, 2, 1];
+              nums.forEach((n, nIdx) => {
+                const cx = xBase + labelW + 4.5 + nIdx * 7.5;
+                const cy = y + 2.85;
+                doc.setFont('times', state.ratings[item.id] === n ? 'bold' : 'normal');
+                doc.setFontSize(8.8);
+                doc.text(String(n), cx, y + 3.9, { align: 'center' });
+                if (state.ratings[item.id] === n) {
+                  doc.setLineWidth(0.45);
+                  doc.circle(cx, cy, 2.35, 'S');
+                }
+              });
+            });
+            y += rowH;
+          });
+
+          // 5. Total Points Line
+          y += 5;
+          const { total, ratedCount, pct } = calculateEvalTotals();
+          doc.setFont('times', 'bold');
+          doc.setFontSize(9.5);
+          const totalText = ratedCount > 0 ? `${total} / 66  (${pct}%)` : '';
+          drawLineField('TOTAL POINTS:', totalText, margin, 78, y);
+          doc.setFont('times', 'italic');
+          doc.setFontSize(8.2);
+          doc.text('(Maximum: 66 points across 22 work habits)', margin + 82, y);
+          y += 6.2;
+
+          // 6. General Comments
+          doc.setFont('times', 'bold');
+          doc.setFontSize(9.2);
+          doc.text('GENERAL COMMENTS:', margin, y);
+          y += 2;
+          const commentBoxH = 24;
+          doc.setLineWidth(0.25);
+          doc.rect(margin, y, contentW, commentBoxH);
+          if ((state.comments || '').trim()) {
+            doc.setFont('times', 'normal');
+            doc.setFontSize(8.6);
+            const cLines = doc.splitTextToSize(state.comments.trim(), contentW - 4).slice(0, 6);
+            doc.text(cLines, margin + 2, y + 4.2);
+          }
+          y += commentBoxH + 5;
+
+          // 7. General Rating of Student 4-Cell Grade Box
+          doc.setFont('times', 'bold');
+          doc.setFontSize(9.2);
+          doc.text('GENERAL RATING OF STUDENT', margin, y);
+          doc.setFont('times', 'italic');
+          doc.setFontSize(8.5);
+          doc.text('(Please circle the most appropriate grade):', margin + 52, y);
+          y += 2;
+
+          const gradeH = 12;
+          const colW = contentW / 4;
+          const grades = [
+            ['Excellent', '100%-90%'],
+            ['Good', '89%-75%'],
+            ['Average', '74%-55%'],
+            ['Unsatisfactory', 'Below 55%']
+          ];
+          doc.setLineWidth(0.3);
+          doc.rect(margin, y, contentW, gradeH);
+          grades.forEach(([gName, gRange], gIdx) => {
+            const gx = margin + gIdx * colW;
+            if (gIdx > 0) doc.line(gx, y, gx, y + gradeH);
+            const cx = gx + colW / 2;
+            const isSel = state.selectedGrade === gName;
+            doc.setFont('times', isSel ? 'bold' : 'normal');
+            doc.setFontSize(9);
+            doc.text(gName, cx, y + 4.8, { align: 'center' });
+            doc.setFontSize(8.2);
+            doc.text(gRange, cx, y + 9.2, { align: 'center' });
+            if (isSel) {
+              doc.setLineWidth(0.55);
+              doc.ellipse(cx, y + gradeH / 2, colW * 0.42, gradeH * 0.42, 'S');
+            }
+          });
+          y += gradeH + 5.5;
+
+          // 8. Recommendations for Improvement
+          doc.setFont('times', 'bold');
+          doc.setFontSize(9.2);
+          doc.text('Recommendations for improvement:', margin, y);
+          y += 2;
+          const recBoxH = 17.5;
+          doc.setLineWidth(0.25);
+          doc.rect(margin, y, contentW, recBoxH);
+          if ((state.recommendations || '').trim()) {
+            doc.setFont('times', 'normal');
+            doc.setFontSize(8.6);
+            const rLines = doc.splitTextToSize(state.recommendations.trim(), contentW - 4).slice(0, 4);
+            doc.text(rLines, margin + 2, y + 4.2);
+          }
+          y += recBoxH + 8;
+
+          // 9. Supervisor Signature & Date
+          drawLineField("Supervisor's Signature:", '', margin, contentW * 0.64, y);
+          if (state.signatures && state.signatures.evalSupervisor) {
+            try {
+              const sigProps = doc.getImageProperties(state.signatures.evalSupervisor);
+              const maxSigW = 58;
+              const maxSigH = 11.5;
+              const ratio = Math.min(maxSigW / sigProps.width, maxSigH / sigProps.height);
+              const drawW = sigProps.width * ratio;
+              const drawH = sigProps.height * ratio;
+              doc.addImage(
+                state.signatures.evalSupervisor,
+                'PNG',
+                margin + 38,
+                y - drawH + 1.2,
+                drawW,
+                drawH
+              );
+            } catch (_sigErr) {}
+          }
+          drawLineField('Date:', state.evalDate, margin + contentW * 0.68, contentW * 0.32, y);
+
+          const safeStudent = (state.studentName || 'MinimalisticMe').replace(/[^A-Za-z0-9_-]+/g, '_');
+          const fileName = `Mico_Fieldwork_3B_Evaluation_${safeStudent}.pdf`;
+          triggerCanvasSafeBlobDownload(doc, fileName);
+          showToast(`Downloaded "${fileName}" cleanly.`, 'PDF READY');
+        } catch (err) {
+          showToast(`PDF export error: ${err.message || 'Please try again.'}`, 'EXPORT ERROR');
+        }
+      }
+
+      /**
+       * Generates Official Form 2: Fieldwork Practicum Timesheet (US Letter Landscape)
+       * Exact 7-column replica of FIELDWORK TIMESHEET.pdf with crisp AutoTable pagination.
+       */
+      function downloadTimesheetPdf() {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('PDF library is still loading. Please wait a second and try again.', 'PDF ENGINE');
+          return;
+        }
+
+        try {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+          const pageW = doc.internal.pageSize.getWidth(); // 279.4mm
+          const margin = 12;
+          const contentW = pageW - margin * 2; // 255.4mm
+          let y = 13;
+
+          doc.setTextColor(0, 0, 0);
+          doc.setDrawColor(0, 0, 0);
+
+          // 1. Official Centered Header
+          doc.setFont('times', 'bold');
+          doc.setFontSize(12.5);
+          doc.text('THE MICO UNIVERSITY COLLEGE - COMPUTER STUDIES DEPARTMENT', pageW / 2, y, { align: 'center' });
+          y += 5.5;
+          doc.setFontSize(11.5);
+          doc.text('FIELDWORK PRACTICUM TIMESHEET', pageW / 2, y, { align: 'center' });
+          const tw = doc.getTextWidth('FIELDWORK PRACTICUM TIMESHEET');
+          doc.setLineWidth(0.35);
+          doc.line((pageW - tw) / 2, y + 1, (pageW + tw) / 2, y + 1);
+          y += 5;
+
+          // 2. Top Metadata Table (Student, Placement Site, Supervisor)
+          doc.autoTable({
+            startY: y,
+            margin: { left: margin, right: margin },
+            theme: 'grid',
+            styles: {
+              font: 'times',
+              fontSize: 9,
+              textColor: [0, 0, 0],
+              lineColor: [0, 0, 0],
+              lineWidth: 0.25,
+              cellPadding: 2.2
+            },
+            columnStyles: {
+              0: { cellWidth: 68, fontStyle: 'bold', fillColor: [243, 244, 246] },
+              1: { cellWidth: contentW - 68 }
+            },
+            body: [
+              ["STUDENT'S NAME & ID#", buildStudentIdString() || ''],
+              ['NAME OF PLACEMENT SITE', state.placementSite || 'Minimalistic Me Design Agency'],
+              ['NAME OF SUPERVISOR & CONTACT INFORMATION', buildSupervisorContactString()]
+            ]
+          });
+
+          const tableStartY = doc.lastAutoTable.finalY + 4;
+          const totalHrs = calculateTotalHours();
+          const totalStr = Number.isInteger(totalHrs) ? `${totalHrs}.0` : totalHrs.toFixed(1);
+
+          // 3. Official 7-Column Practicum Hours Table
+          const bodyRows = state.timesheetRows.map((r) => [
+            r.date || '',
+            r.start || '',
+            r.end || '',
+            r.hours !== '' && r.hours !== undefined ? String(r.hours) : '',
+            r.task || '',
+            r.signature || '',
+            r.remarks || ''
+          ]);
+
+          bodyRows.push([
+            { content: 'TOTAL PRACTICUM HOURS COMPLETED:', colSpan: 3, styles: { halign: 'right', fontStyle: 'bold', fillColor: [243, 244, 246] } },
+            { content: totalStr, styles: { halign: 'center', fontStyle: 'bold', fillColor: [243, 244, 246] } },
+            { content: 'Verified for Minimalistic Me Design Agency production booking platform & dashboard.', colSpan: 3, styles: { fontStyle: 'italic', fillColor: [243, 244, 246], fontSize: 8.2 } }
+          ]);
+
+          doc.autoTable({
+            startY: tableStartY,
+            margin: { left: margin, right: margin, bottom: 22 },
+            theme: 'grid',
+            headStyles: {
+              font: 'times',
+              fontStyle: 'bold',
+              fontSize: 8.3,
+              fillColor: [243, 244, 246],
+              textColor: [0, 0, 0],
+              lineColor: [0, 0, 0],
+              lineWidth: 0.25,
+              halign: 'center',
+              valign: 'middle'
+            },
+            styles: {
+              font: 'times',
+              fontSize: 8.4,
+              textColor: [0, 0, 0],
+              lineColor: [0, 0, 0],
+              lineWidth: 0.22,
+              cellPadding: 2,
+              valign: 'top',
+              overflow: 'linebreak'
+            },
+            columnStyles: {
+              0: { cellWidth: 23, halign: 'center' },
+              1: { cellWidth: 20, halign: 'center' },
+              2: { cellWidth: 20, halign: 'center' },
+              3: { cellWidth: 18, halign: 'center', fontStyle: 'bold' },
+              4: { cellWidth: 98 },
+              5: { cellWidth: 34, halign: 'center' },
+              6: { cellWidth: 42.4 }
+            },
+            head: [[
+              'DATE',
+              'TIME\nSTARTED',
+              'TIME\nFINISHED',
+              'NUMBER\nOF HOURS',
+              'SUMMARY OF TASK ACCOMPLISHED',
+              "SUPERVISOR'S\nSIGNATURE",
+              'REMARKS'
+            ]],
+            body: bodyRows,
+            didDrawCell: function (data) {
+              if (data.section === 'body' && data.column.index === 5 && data.row.index < state.timesheetRows.length) {
+                const rowObj = state.timesheetRows[data.row.index];
+                if (rowObj && rowObj.signatureImg) {
+                  try {
+                    const props = doc.getImageProperties(rowObj.signatureImg);
+                    const maxW = data.cell.width - 4;
+                    const maxH = Math.min(data.cell.height - 2.5, 11);
+                    const scale = Math.min(maxW / props.width, maxH / props.height);
+                    const dw = props.width * scale;
+                    const dh = props.height * scale;
+                    const dx = data.cell.x + (data.cell.width - dw) / 2;
+                    const dy = data.cell.y + (data.cell.height - dh) / 2;
+                    doc.addImage(rowObj.signatureImg, 'PNG', dx, dy, dw, dh);
+                  } catch (_rowSigErr) {}
+                }
+              }
+            }
+          });
+
+          // 4. Final Signature Verification Line
+          let sigY = doc.lastAutoTable.finalY + 12;
+          const pageH = doc.internal.pageSize.getHeight();
+          if (sigY > pageH - 12) {
+            doc.addPage();
+            sigY = 24;
+          }
+
+          doc.setFont('times', 'bold');
+          doc.setFontSize(9.5);
+          doc.setLineWidth(0.25);
+
+          const drawPdfSigOnLine = (imgDataUrl, xLineStart, lineW, baseY) => {
+            if (!imgDataUrl) return;
+            try {
+              const props = doc.getImageProperties(imgDataUrl);
+              const maxW = lineW - 6;
+              const maxH = 11;
+              const scale = Math.min(maxW / props.width, maxH / props.height);
+              const dw = props.width * scale;
+              const dh = props.height * scale;
+              doc.addImage(imgDataUrl, 'PNG', xLineStart + 4, baseY - dh + 0.6, dw, dh);
+            } catch (_e) {}
+          };
+
+          doc.text('Student Signature:', margin, sigY);
+          doc.line(margin + 30, sigY + 0.8, margin + 96, sigY + 0.8);
+          drawPdfSigOnLine(state.signatures && state.signatures.tsStudent, margin + 30, 66, sigY);
+
+          doc.text("Supervisor's Final Signature:", margin + 104, sigY);
+          doc.line(margin + 148, sigY + 0.8, margin + 216, sigY + 0.8);
+          drawPdfSigOnLine(state.signatures && state.signatures.tsSupervisorFinal, margin + 148, 68, sigY);
+
+          doc.text('Date:', margin + 222, sigY);
+          doc.line(margin + 232, sigY + 0.8, margin + contentW, sigY + 0.8);
+          if (state.tsFinalDate || state.evalDate) {
+            doc.setFont('times', 'normal');
+            doc.setFontSize(9);
+            doc.text(String(state.tsFinalDate || state.evalDate), margin + 233, sigY);
+          }
+
+          const safeStudent = (state.studentName || 'MinimalisticMe').replace(/[^A-Za-z0-9_-]+/g, '_');
+          const fileName = `Mico_Fieldwork_Practicum_Timesheet_${safeStudent}.pdf`;
+          triggerCanvasSafeBlobDownload(doc, fileName);
+          showToast(`Downloaded "${fileName}" cleanly.`, 'PDF READY');
+        } catch (err) {
+          showToast(`Timesheet PDF export error: ${err.message || 'Please try again.'}`, 'EXPORT ERROR');
+        }
+      }
+
+      /* =======================================================================
+         7. VIEW SWITCHING, SUPERVISOR MODES & EVENT BINDINGS
+         ======================================================================= */
+      function applySupervisorMode(mode) {
+        state.supervisorMode = mode;
+        const btnDraft = document.getElementById('btn-mode-draft');
+        const btnBlank = document.getElementById('btn-mode-blank');
+
+        if (mode === 'blank') {
+          WORK_HABIT_PAIRS.flat().forEach((item) => { state.ratings[item.id] = null; });
+          state.selectedGrade = '';
+          state.comments = '';
+          state.recommendations = '';
+          btnBlank.className = 'px-3 py-1.5 rounded-lg font-semibold bg-amber-400/20 text-amber-300 border border-amber-400/50 transition cursor-pointer';
+          btnDraft.className = 'px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer';
+          showToast('Ratings, grade circle, and comments cleared so the Founder can fill them in directly.', 'BLANK SUPERVISOR MODE');
+        } else {
+          state.ratings = buildDefaultRatings();
+          const { pct } = calculateEvalTotals();
+          state.selectedGrade = computeGradeFromPct(pct);
+          state.comments = DEFAULT_EVAL_TEXT.comments;
+          state.recommendations = DEFAULT_EVAL_TEXT.recommendations;
+          btnDraft.className = 'px-3 py-1.5 rounded-lg font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition cursor-pointer';
+          btnBlank.className = 'px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer';
+          showToast('Loaded realistic suggested Founder evaluation draft (all fields remain editable).', 'SUGGESTED DRAFT');
+        }
+
+        syncAllSharedFieldsToDom();
+        renderWorkHabitsGrid();
+        saveDraftToStorage();
+      }
+
+      function applyViewTab(view) {
+        state.activeView = view;
+        document.querySelectorAll('.view-tab-btn').forEach((b) => {
+          const active = b.dataset.view === view;
+          b.className = active
+            ? 'view-tab-btn px-3 py-1.5 rounded-md font-semibold bg-white text-slate-950 transition'
+            : 'view-tab-btn px-3 py-1.5 rounded-md font-semibold text-slate-300 hover:text-white transition';
+        });
+        document.getElementById('section-eval-form').classList.toggle('hidden', view === 'timesheet');
+        document.getElementById('section-timesheet-form').classList.toggle('hidden', view === 'eval');
+      }
+
+      function bindEvents() {
+        document.getElementById('toast-close').addEventListener('click', () => {
+          document.getElementById('app-toast').classList.remove('is-open');
+        });
+
+        // PDF Export Buttons
+        document.getElementById('btn-dl-eval').addEventListener('click', downloadEvaluationPdf);
+        document.getElementById('btn-dl-timesheet').addEventListener('click', downloadTimesheetPdf);
+        document.getElementById('btn-dl-both').addEventListener('click', () => {
+          downloadEvaluationPdf();
+          setTimeout(() => {
+            downloadTimesheetPdf();
+            showToast('Both official Mico University College PDFs downloaded!', 'BOTH PDFS SAVED');
+          }, 550);
+        });
+
+        // View Switcher
+        document.querySelectorAll('.view-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => applyViewTab(btn.dataset.view));
+        });
+
+        // Supervisor Review Mode Buttons
+        document.getElementById('btn-mode-draft').addEventListener('click', () => applySupervisorMode('draft'));
+        document.getElementById('btn-mode-blank').addEventListener('click', () => applySupervisorMode('blank'));
+
+        document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+          state.studentId = HARDCODED_STUDENT_ID;
+          state.placementSite = 'Minimalistic Me Design Agency';
+          state.position = 'Web Development Intern';
+          state.duties = DEFAULT_EVAL_TEXT.duties;
+          state.ratings = buildDefaultRatings();
+          state.selectedGrade = 'Excellent';
+          state.comments = DEFAULT_EVAL_TEXT.comments;
+          state.recommendations = DEFAULT_EVAL_TEXT.recommendations;
+          state.evalDate = 'December 31, 2026';
+          state.tsFinalDate = 'December 31, 2026';
+          state.signatures = { evalSupervisor: '', tsStudent: '', tsSupervisorFinal: '' };
+          state.timesheetRows = JSON.parse(JSON.stringify(DEFAULT_TIMESHEET_ROWS));
+          syncAllSharedFieldsToDom();
+          renderWorkHabitsGrid();
+          renderTimesheetRows();
+          saveDraftToStorage();
+          showToast('Restored default Minimalistic Me internship draft & 45-hour timesheet.', 'DRAFT RESTORED');
+        });
+
+        // Shared Quick-Sync Bar Listeners
+        const bindShared = (inputId, prop) => {
+          document.getElementById(inputId).addEventListener('input', (e) => {
+            state[prop] = e.target.value;
+            syncAllSharedFieldsToDom();
+            saveDraftToStorage();
+          });
+        };
+        bindShared('shared-student-name', 'studentName');
+        bindShared('shared-date', 'evalDate');
+        bindShared('shared-sup-name', 'supervisorName');
+        bindShared('shared-sup-email', 'supervisorEmail');
+        bindShared('shared-sup-phone', 'supervisorPhone');
+
+        // Inline Evaluation Form Listeners
+        const bindEval = (inputId, prop, syncShared = false) => {
+          document.getElementById(inputId).addEventListener('input', (e) => {
+            state[prop] = e.target.value;
+            if (syncShared) syncAllSharedFieldsToDom();
+            saveDraftToStorage();
+          });
+        };
+        bindEval('eval-student-name', 'studentName', true);
+        bindEval('eval-placement-site', 'placementSite', true);
+        bindEval('eval-position', 'position');
+        bindEval('eval-duties', 'duties');
+        bindEval('eval-sup-name', 'supervisorName', true);
+        bindEval('eval-sup-email', 'supervisorEmail', true);
+        bindEval('eval-sup-phone', 'supervisorPhone', true);
+        bindEval('eval-comments', 'comments');
+        bindEval('eval-recommendations', 'recommendations');
+        bindEval('eval-date', 'evalDate', true);
+
+        // Grade Box Click-to-Circle
+        document.querySelectorAll('.grade-cell-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedGrade = state.selectedGrade === btn.dataset.grade ? '' : btn.dataset.grade;
+            updateEvaluationSummaryUi();
+            saveDraftToStorage();
+          });
+        });
+
+        // Inline Timesheet Top Fields
+        document.getElementById('ts-placement-site').addEventListener('input', (e) => {
+          state.placementSite = e.target.value;
+          document.getElementById('eval-placement-site').value = state.placementSite;
+          saveDraftToStorage();
+        });
+
+        document.getElementById('ts-final-date').addEventListener('input', (e) => {
+          state.tsFinalDate = e.target.value;
+          saveDraftToStorage();
+        });
+
+        // Tap-to-Sign Triggers (Evaluation Supervisor + Timesheet Student & Final Supervisor)
+        document.getElementById('btn-sign-eval-sup').addEventListener('click', () => {
+          openSignatureModal('evalSupervisor', "Supervisor's Signature (Evaluation Form)", true);
+        });
+        document.getElementById('btn-sign-ts-student').addEventListener('click', () => {
+          openSignatureModal('tsStudent', 'Student Signature (Timesheet)', false);
+        });
+        document.getElementById('btn-sign-ts-sup').addEventListener('click', () => {
+          openSignatureModal('tsSupervisorFinal', "Supervisor's Final Signature (Timesheet)", true);
+        });
+
+        // Add Timesheet Row
+        document.getElementById('btn-add-ts-row').addEventListener('click', () => {
+          state.timesheetRows.push({
+            date: '2026-12-31',
+            start: '9:00 AM',
+            end: '1:00 PM',
+            hours: 4,
+            task: '',
+            signature: '',
+            signatureImg: '',
+            remarks: ''
+          });
+          renderTimesheetRows();
+          saveDraftToStorage();
+          showToast('Added a new editable row to your Practicum Timesheet.', 'ROW ADDED');
+        });
+      }
+
+      /* =======================================================================
+         8. BOOTSTRAP ON WINDOW LOAD
+         ======================================================================= */
+      window.addEventListener('DOMContentLoaded', () => {
+        loadDraftFromStorage();
+        syncAllSharedFieldsToDom();
+        renderWorkHabitsGrid();
+        renderTimesheetRows();
+        bindEvents();
+        bindSignaturePadEvents();
+      });
+    })();
+  </script>
+</body>
+</html>
